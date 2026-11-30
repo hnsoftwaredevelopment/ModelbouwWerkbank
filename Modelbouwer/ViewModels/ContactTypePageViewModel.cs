@@ -24,8 +24,7 @@ public class ContactTypePageViewModel : EntityPageViewModel<ContactTypeModel>
 	// Constructor
 	public ContactTypePageViewModel(
 		IContactTypeService dataService,
-		IEntityValidator<ContactTypeModel> validator
-	) : base( validator )
+		IEntityValidator<ContactTypeModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_dataService = dataService;
 
@@ -100,6 +99,12 @@ public class ContactTypePageViewModel : EntityPageViewModel<ContactTypeModel>
 	}
 
 	protected override int GetId( ContactTypeModel item ) => item.ContactTypeId;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.ContactType;
+
+	protected override bool ShowsUsageCount => true;
+
+	protected override string GetDisplayName( ContactTypeModel item ) => item.ContactTypeName ?? string.Empty;
 	protected override void SetId( ContactTypeModel item, int id ) => item.ContactTypeId = id;
 
 	protected override ContactTypeModel CreateNewItem() => new()

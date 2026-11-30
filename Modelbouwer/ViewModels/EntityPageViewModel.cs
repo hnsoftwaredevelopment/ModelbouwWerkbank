@@ -7,10 +7,106 @@ namespace Modelbouwer.ViewModels;
 public abstract partial class EntityPageViewModel<T> : AsyncObservableObject
 {
 	protected readonly IEntityValidator<T> Validator;
+	private readonly IWhereUsedService? _whereUsedService;
 
-	protected EntityPageViewModel( IEntityValidator<T> validator )
+	protected EntityPageViewModel( IEntityValidator<T> validator, IWhereUsedService? whereUsedService = null )
 	{
 		Validator = validator;
+		_whereUsedService = whereUsedService;
+	}
+
+	// -----------------------------
+	// Where used & go to item (KAN-149)
+	// -----------------------------
+
+	/// <summary>The screen this view model belongs to, for "go to item" and the used count. Null when neither applies.</summary>
+	protected virtual MasterDataKind? NavigationKind => null;
+
+	/// <summary>True when this screen shows a "Used" column.</summary>
+	protected virtual bool ShowsUsageCount => false;
+
+	/// <summary>
+	/// Number of places each item is used, by id. Kept apart from the models so loading it never marks an item as changed.
+	/// Null while the count is unknown (not loaded yet, or loading failed): the column then stays empty instead of showing 0.
+	/// </summary>
+	[ObservableProperty]
+	private IReadOnlyDictionary<int, int>? _usageCounts;
+
+	/// <summary>Only the latest count load may set <see cref="UsageCounts"/>, whatever order the loads finish in.</summary>
+	private int _usageCountsGeneration;
+
+	public IAsyncRelayCommand<object?> ShowWhereUsedCommand => _showWhereUsedCommand ??= new AsyncRelayCommand<object?>( ShowWhereUsedAsync );
+	private IAsyncRelayCommand<object?>? _showWhereUsedCommand;
+
+	/// <summary>Shows the where-used list; returns the line the user wants to open, or null. Replaced in tests.</summary>
+	internal Func<string, List<WhereUsedItemModel>, WhereUsedItemModel?> ShowWhereUsedDialog { get; set; } = WhereUsedDialogs.Show;
+
+	private async Task LoadUsageCountsAsync( CancellationToken cancellationToken )
+	{
+		if ( !ShowsUsageCount || _whereUsedService == null || NavigationKind is not { } kind )
+			return;
+
+		var generation = Interlocked.Increment( ref _usageCountsGeneration );
+		try
+		{
+			var counts = await _whereUsedService.GetUsageCountsAsync( kind, cancellationToken ) ?? new Dictionary<int, int>();
+			if ( generation == Volatile.Read( ref _usageCountsGeneration ) )
+				UsageCounts = counts;
+		}
+		catch ( Exception ex ) when ( ex is not OperationCanceledException )
+		{
+			// The count is extra information; the screen must keep working without it, but must not show stale or zero counts.
+			Debug.WriteLine( $"Error loading usage counts for {kind}: {ex.Message}" );
+			if ( generation == Volatile.Read( ref _usageCountsGeneration ) )
+				UsageCounts = null;
+		}
+	}
+
+	private async Task ShowWhereUsedAsync( object? parameter, CancellationToken cancellationToken )
+	{
+		if ( parameter is not T item || _whereUsedService == null || NavigationKind is not { } kind )
+			return;
+
+		var id = GetId( item );
+		if ( id == 0 )
+			return;
+
+		List<WhereUsedItemModel> usages;
+		try
+		{
+			usages = await _whereUsedService.GetUsagesAsync( kind, id, cancellationToken ) ?? [];
+		}
+		catch ( Exception ex ) when ( ex is not OperationCanceledException )
+		{
+			// A failing lookup must not take the application down.
+			MessageBox.Show( ex.Message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Error );
+			return;
+		}
+
+		var target = ShowWhereUsedDialog( GetDisplayName( item ), usages );
+		if ( target != null )
+			ItemNavigator.Request( target.Kind, target.TargetId );
+	}
+
+	/// <summary>Name of the item for the where-used window title.</summary>
+	protected virtual string GetDisplayName( T item ) => item?.ToString() ?? string.Empty;
+
+	/// <summary>
+	/// Takes the "go to item" request for this screen, if any. Called before loading, so a request belongs to the load
+	/// it was made for and never lingers for a later, unrelated reload when this load fails.
+	/// </summary>
+	private int? TakePendingSelection() =>
+		NavigationKind is { } kind && ItemNavigator.TryTake( kind, out var id ) ? id : null;
+
+	/// <summary>Selects the requested item after loading.</summary>
+	private void ApplyPendingSelection( int? id )
+	{
+		if ( id == null )
+			return;
+
+		var target = Items.FirstOrDefault( i => GetId( i ) == id.Value );
+		if ( target != null )
+			SelectedItem = target;
 	}
 
 	// -----------------------------
@@ -186,6 +282,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject
 
 	protected async Task ReloadAsync( CancellationToken cancellationToken )
 	{
+		var pendingSelection = TakePendingSelection();
 		IsLoading = true;
 		try
 		{
@@ -199,11 +296,14 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject
 				SelectedItem = Items.First();
 
 			OnItemsLoaded();
+			ApplyPendingSelection( pendingSelection );
 		}
 		finally
 		{
 			IsLoading = false;
 		}
+
+		await LoadUsageCountsAsync( cancellationToken );
 	}
 
 	private async Task DeleteCommandAsync( CancellationToken cancellationToken )

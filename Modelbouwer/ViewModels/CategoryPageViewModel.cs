@@ -46,7 +46,7 @@ public partial class CategoryPageViewModel : EntityPageViewModel<CategoryModel>
 	internal FilterChanged? _filterChanged;
 
 	// Constructor
-	public CategoryPageViewModel( ICategoryService dataService, IEntityValidator<CategoryModel> validator ) : base( validator )
+	public CategoryPageViewModel( ICategoryService dataService, IEntityValidator<CategoryModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_dataService = dataService;
 
@@ -156,6 +156,12 @@ public partial class CategoryPageViewModel : EntityPageViewModel<CategoryModel>
 	}
 
 	protected override int GetId( CategoryModel item ) => item.CategoryId;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.Category;
+
+	protected override bool ShowsUsageCount => true;
+
+	protected override string GetDisplayName( CategoryModel item ) => item.CategoryName ?? string.Empty;
 	protected override void SetId( CategoryModel item, int id ) => item.CategoryId = id;
 
 	protected override CategoryModel CreateNewItem() => new()

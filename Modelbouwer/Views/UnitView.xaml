@@ -267,6 +267,39 @@
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
                 <!--#endregion-->
+                <!--#region Used (KAN-149)-->
+                <syncfusion:GridTemplateColumn
+                    Width="90"
+                    ColumnSizer="None"
+                    AllowSorting="False"
+                    AllowFiltering="False"
+                    HeaderText="{x:Static language:Language.WhereUsedColumnHeader}"
+                    MappingName="WhereUsedCount">
+                    <syncfusion:GridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock
+                                Margin="0,0,8,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                ToolTip="{x:Static language:Language.WhereUsedColumnTooltip}">
+                                <Hyperlink Command="{Binding DataContext.ShowWhereUsedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                    <Run>
+                                        <Run.Text>
+                                            <MultiBinding Mode="OneWay">
+                                                <MultiBinding.Converter>
+                                                    <converters:UsageCountConverter />
+                                                </MultiBinding.Converter>
+                                                <Binding Path="UnitId" />
+                                                <Binding Path="DataContext.UsageCounts" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                            </MultiBinding>
+                                        </Run.Text>
+                                    </Run>
+                                </Hyperlink>
+                            </TextBlock>
+                        </DataTemplate>
+                    </syncfusion:GridTemplateColumn.CellTemplate>
+                </syncfusion:GridTemplateColumn>
+                <!--#endregion-->
             </syncfusion:SfDataGrid.Columns>
         </syncfusion:SfDataGrid>
         <!--#endregion-->

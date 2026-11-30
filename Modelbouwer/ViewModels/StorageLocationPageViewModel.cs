@@ -46,7 +46,7 @@ public partial class StorageLocationPageViewModel : EntityPageViewModel<StorageL
 	internal FilterChanged? _filterChanged;
 
 	// Constructor
-	public StorageLocationPageViewModel( IStorageLocationService dataService, IEntityValidator<StorageLocationModel> validator ) : base( validator )
+	public StorageLocationPageViewModel( IStorageLocationService dataService, IEntityValidator<StorageLocationModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_dataService = dataService;
 
@@ -152,6 +152,12 @@ public partial class StorageLocationPageViewModel : EntityPageViewModel<StorageL
 	}
 
 	protected override int GetId( StorageLocationModel item ) => item.StorageId;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.StorageLocation;
+
+	protected override bool ShowsUsageCount => true;
+
+	protected override string GetDisplayName( StorageLocationModel item ) => item.StorageName ?? string.Empty;
 	protected override void SetId( StorageLocationModel item, int id ) => item.StorageId = id;
 
 	protected override StorageLocationModel CreateNewItem() => new()

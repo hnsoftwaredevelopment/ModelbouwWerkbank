@@ -55,7 +55,29 @@ public class NavigationViewModel : INotifyPropertyChanged
 		if ( settingsService != null )
 			settingsService.SettingsChanged += OnSettingsChanged;
 
+		ItemNavigator.Requested += OpenScreen;
+
 		_ = LoadNavigationItemsAsync();
+	}
+
+	/// <summary>Opens the screen for a "go to item" request (KAN-149); the screen selects the item after loading.</summary>
+	internal void OpenScreen( MasterDataKind kind )
+	{
+		switch ( kind )
+		{
+			case MasterDataKind.Brand: LoadBrandView(); break;
+			case MasterDataKind.Category: LoadCategoryView(); break;
+			case MasterDataKind.ContactType: LoadContactTypeView(); break;
+			case MasterDataKind.Country: LoadCountryView(); break;
+			case MasterDataKind.Currency: LoadCurrencyView(); break;
+			case MasterDataKind.StorageLocation: LoadStorageLocationView(); break;
+			case MasterDataKind.Supplier: LoadSupplierView(); break;
+			case MasterDataKind.Unit: LoadUnitView(); break;
+			case MasterDataKind.WorkType: LoadWorktypeView(); break;
+			case MasterDataKind.Product: LoadProductView(); break;
+			case MasterDataKind.Project: LoadProjectView(); break;
+			case MasterDataKind.Order: LoadStockOrderManagementView(); break;
+		}
 	}
 
 	private void OnSettingsChanged( object? sender, EventArgs e )

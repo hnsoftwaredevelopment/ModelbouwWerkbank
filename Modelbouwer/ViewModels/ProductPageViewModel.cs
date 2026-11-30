@@ -109,8 +109,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 			IStorageLocationService storageLocationService,
 			ISupplierService supplierService,
 			IStockService stockService,
-			IEntityValidator<ProductModel> validator
-		) : base( validator )
+			IEntityValidator<ProductModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_stockService = stockService;
 		_dataService = dataService;
@@ -604,6 +603,12 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	}
 
 	protected override int GetId( ProductModel item ) => item.ProductId;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.Product;
+
+	protected override bool ShowsUsageCount => true;
+
+	protected override string GetDisplayName( ProductModel item ) => item.ProductName ?? string.Empty;
 	protected override void SetId( ProductModel item, int id ) => item.ProductId = id;
 
 	protected override ProductModel CreateNewItem() => new()

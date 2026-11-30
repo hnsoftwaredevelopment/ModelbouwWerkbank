@@ -15077,5 +15077,194 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("toolbarVisibleRowLabelUnit", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sluiten.
+        /// </summary>
+        public static string WhereUsedClose {
+            get {
+                return ResourceManager.GetString("WhereUsedClose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gebruikt.
+        /// </summary>
+        public static string WhereUsedColumnHeader {
+            get {
+                return ResourceManager.GetString("WhereUsedColumnHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Aantal plaatsen waar dit item gebruikt wordt. Klik op het getal om ze te tonen..
+        /// </summary>
+        public static string WhereUsedColumnTooltip {
+            get {
+                return ResourceManager.GetString("WhereUsedColumnTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verbruikt.
+        /// </summary>
+        public static string WhereUsedHeaderAmountUsed {
+            get {
+                return ResourceManager.GetString("WhereUsedHeaderAmountUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code.
+        /// </summary>
+        public static string WhereUsedHeaderCode {
+            get {
+                return ResourceManager.GetString("WhereUsedHeaderCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contactpersoon.
+        /// </summary>
+        public static string WhereUsedHeaderContactName {
+            get {
+                return ResourceManager.GetString("WhereUsedHeaderContactName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Omschrijving.
+        /// </summary>
+        public static string WhereUsedHeaderDescription {
+            get {
+                return ResourceManager.GetString("WhereUsedHeaderDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Besteldatum.
+        /// </summary>
+        public static string WhereUsedHeaderOrderDate {
+            get {
+                return ResourceManager.GetString("WhereUsedHeaderOrderDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Artikelnummer leverancier.
+        /// </summary>
+        public static string WhereUsedHeaderSupplierProductNumber {
+            get {
+                return ResourceManager.GetString("WhereUsedHeaderSupplierProductNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Urenregistraties.
+        /// </summary>
+        public static string WhereUsedHeaderTimeEntries {
+            get {
+                return ResourceManager.GetString("WhereUsedHeaderTimeEntries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Soort.
+        /// </summary>
+        public static string WhereUsedHeaderType {
+            get {
+                return ResourceManager.GetString("WhereUsedHeaderType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dubbelklik op een regel om dat item te openen..
+        /// </summary>
+        public static string WhereUsedHint {
+            get {
+                return ResourceManager.GetString("WhereUsedHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Onderliggend item.
+        /// </summary>
+        public static string WhereUsedKindChild {
+            get {
+                return ResourceManager.GetString("WhereUsedKindChild", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Land.
+        /// </summary>
+        public static string WhereUsedKindCountry {
+            get {
+                return ResourceManager.GetString("WhereUsedKindCountry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bestelling.
+        /// </summary>
+        public static string WhereUsedKindOrder {
+            get {
+                return ResourceManager.GetString("WhereUsedKindOrder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Product.
+        /// </summary>
+        public static string WhereUsedKindProduct {
+            get {
+                return ResourceManager.GetString("WhereUsedKindProduct", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Project.
+        /// </summary>
+        public static string WhereUsedKindProject {
+            get {
+                return ResourceManager.GetString("WhereUsedKindProject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leverancier.
+        /// </summary>
+        public static string WhereUsedKindSupplier {
+            get {
+                return ResourceManager.GetString("WhereUsedKindSupplier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dit item wordt nergens gebruikt..
+        /// </summary>
+        public static string WhereUsedNone {
+            get {
+                return ResourceManager.GetString("WhereUsedNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Openen.
+        /// </summary>
+        public static string WhereUsedOpen {
+            get {
+                return ResourceManager.GetString("WhereUsedOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waar gebruikt: {0}.
+        /// </summary>
+        public static string WhereUsedWindowTitle {
+            get {
+                return ResourceManager.GetString("WhereUsedWindowTitle", resourceCulture);
+            }
+        }
     }
 }

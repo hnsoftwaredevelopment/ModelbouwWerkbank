@@ -5022,4 +5022,67 @@ PowerShell:
   <data name="ProjectCostsGrandTotal" xml:space="preserve">
     <value>TOTAAL</value>
   </data>
+  <data name="WhereUsedKindChild" xml:space="preserve">
+    <value>Onderliggend item</value>
+  </data>
+  <data name="WhereUsedKindProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="WhereUsedKindSupplier" xml:space="preserve">
+    <value>Leverancier</value>
+  </data>
+  <data name="WhereUsedKindCountry" xml:space="preserve">
+    <value>Land</value>
+  </data>
+  <data name="WhereUsedKindOrder" xml:space="preserve">
+    <value>Bestelling</value>
+  </data>
+  <data name="WhereUsedKindProject" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="WhereUsedColumnHeader" xml:space="preserve">
+    <value>Gebruikt</value>
+  </data>
+  <data name="WhereUsedColumnTooltip" xml:space="preserve">
+    <value>Aantal plaatsen waar dit item gebruikt wordt. Klik op het getal om ze te tonen.</value>
+  </data>
+  <data name="WhereUsedWindowTitle" xml:space="preserve">
+    <value>Waar gebruikt: {0}</value>
+  </data>
+  <data name="WhereUsedHeaderType" xml:space="preserve">
+    <value>Soort</value>
+  </data>
+  <data name="WhereUsedHeaderCode" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="WhereUsedHeaderDescription" xml:space="preserve">
+    <value>Omschrijving</value>
+  </data>
+  <data name="WhereUsedNone" xml:space="preserve">
+    <value>Dit item wordt nergens gebruikt.</value>
+  </data>
+  <data name="WhereUsedHint" xml:space="preserve">
+    <value>Dubbelklik op een regel om dat item te openen.</value>
+  </data>
+  <data name="WhereUsedOpen" xml:space="preserve">
+    <value>Openen</value>
+  </data>
+  <data name="WhereUsedClose" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="WhereUsedHeaderContactName" xml:space="preserve">
+    <value>Contactpersoon</value>
+  </data>
+  <data name="WhereUsedHeaderSupplierProductNumber" xml:space="preserve">
+    <value>Artikelnummer leverancier</value>
+  </data>
+  <data name="WhereUsedHeaderOrderDate" xml:space="preserve">
+    <value>Besteldatum</value>
+  </data>
+  <data name="WhereUsedHeaderTimeEntries" xml:space="preserve">
+    <value>Urenregistraties</value>
+  </data>
+  <data name="WhereUsedHeaderAmountUsed" xml:space="preserve">
+    <value>Verbruikt</value>
+  </data>
 </root>

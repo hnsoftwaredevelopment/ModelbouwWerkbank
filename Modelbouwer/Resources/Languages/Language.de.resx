@@ -5022,4 +5022,67 @@ PowerShell:
   <data name="ProjectCostsGrandTotal" xml:space="preserve">
     <value>GESAMT</value>
   </data>
+  <data name="WhereUsedKindChild" xml:space="preserve">
+    <value>Untergeordnetes Element</value>
+  </data>
+  <data name="WhereUsedKindProduct" xml:space="preserve">
+    <value>Produkt</value>
+  </data>
+  <data name="WhereUsedKindSupplier" xml:space="preserve">
+    <value>Lieferant</value>
+  </data>
+  <data name="WhereUsedKindCountry" xml:space="preserve">
+    <value>Land</value>
+  </data>
+  <data name="WhereUsedKindOrder" xml:space="preserve">
+    <value>Bestellung</value>
+  </data>
+  <data name="WhereUsedKindProject" xml:space="preserve">
+    <value>Projekt</value>
+  </data>
+  <data name="WhereUsedColumnHeader" xml:space="preserve">
+    <value>Verwendet</value>
+  </data>
+  <data name="WhereUsedColumnTooltip" xml:space="preserve">
+    <value>Anzahl der Stellen, an denen dieses Element verwendet wird. Klicken Sie auf die Zahl, um sie anzuzeigen.</value>
+  </data>
+  <data name="WhereUsedWindowTitle" xml:space="preserve">
+    <value>Verwendet in: {0}</value>
+  </data>
+  <data name="WhereUsedHeaderType" xml:space="preserve">
+    <value>Art</value>
+  </data>
+  <data name="WhereUsedHeaderCode" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="WhereUsedHeaderDescription" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
+  <data name="WhereUsedNone" xml:space="preserve">
+    <value>Dieses Element wird nirgends verwendet.</value>
+  </data>
+  <data name="WhereUsedHint" xml:space="preserve">
+    <value>Doppelklicken Sie auf eine Zeile, um das Element zu öffnen.</value>
+  </data>
+  <data name="WhereUsedOpen" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="WhereUsedClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="WhereUsedHeaderContactName" xml:space="preserve">
+    <value>Ansprechpartner</value>
+  </data>
+  <data name="WhereUsedHeaderSupplierProductNumber" xml:space="preserve">
+    <value>Artikelnummer Lieferant</value>
+  </data>
+  <data name="WhereUsedHeaderOrderDate" xml:space="preserve">
+    <value>Bestelldatum</value>
+  </data>
+  <data name="WhereUsedHeaderTimeEntries" xml:space="preserve">
+    <value>Zeiteinträge</value>
+  </data>
+  <data name="WhereUsedHeaderAmountUsed" xml:space="preserve">
+    <value>Verbraucht</value>
+  </data>
 </root>

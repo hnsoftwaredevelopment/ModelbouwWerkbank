@@ -22,8 +22,7 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 			IContactService contactService,
 			IContactTypeService contactTypeService,
 			IStockOrderService stockOrderService,
-			IEntityValidator<SupplierModel> validator
-		) : base( validator )
+			IEntityValidator<SupplierModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_stockOrderService = stockOrderService;
 		_dataService = dataService;
@@ -401,6 +400,12 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 	}
 
 	protected override int GetId( SupplierModel item ) => item.Id;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.Supplier;
+
+	protected override bool ShowsUsageCount => true;
+
+	protected override string GetDisplayName( SupplierModel item ) => item.Name ?? string.Empty;
 	protected override void SetId( SupplierModel item, int id ) => item.Id = id;
 
 	protected override SupplierModel CreateNewItem() => new()

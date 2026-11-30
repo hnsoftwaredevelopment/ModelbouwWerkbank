@@ -26,8 +26,7 @@ public partial class CurrencyPageViewModel : EntityPageViewModel<CurrencyModel>
 	// Constructor
 	public CurrencyPageViewModel(
 		ICurrencyService dataService,
-		IEntityValidator<CurrencyModel> validator
-	) : base( validator )
+		IEntityValidator<CurrencyModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_dataService = dataService;
 
@@ -107,6 +106,12 @@ public partial class CurrencyPageViewModel : EntityPageViewModel<CurrencyModel>
 	}
 
 	protected override int GetId( CurrencyModel item ) => item.CurrencyId;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.Currency;
+
+	protected override bool ShowsUsageCount => true;
+
+	protected override string GetDisplayName( CurrencyModel item ) => item.CurrencyName ?? string.Empty;
 	protected override void SetId( CurrencyModel item, int id ) => item.CurrencyId = id;
 
 	protected override CurrencyModel CreateNewItem() => new()
