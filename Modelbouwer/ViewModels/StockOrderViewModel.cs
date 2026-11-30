@@ -407,22 +407,25 @@ public partial class StockOrderViewModel : AsyncObservableObject
 	#region Reference data and product list
 	public async Task InitializeAsync()
 	{
+		// Taken before loading: the request belongs to this load, also when the load fails.
+		int? pendingOrderId = ItemNavigator.TryTake( MasterDataKind.Order, out var id ) ? id : null;
 		await LoadReferenceDataAsync();
 		await LoadOrdersAsync( null );
-		ApplyPendingSelection();
+		ApplyPendingSelection( pendingOrderId );
 	}
 
 	public async Task InitializeAsync( CancellationToken cancellationToken )
 	{
+		int? pendingOrderId = ItemNavigator.TryTake( MasterDataKind.Order, out var id ) ? id : null;
 		await LoadReferenceDataAsync();
 		await LoadOrdersAsync( cancellationToken );
-		ApplyPendingSelection();
+		ApplyPendingSelection( pendingOrderId );
 	}
 
 	/// <summary>Selects the order a "go to item" request asked for (KAN-149); shows closed orders when it is closed.</summary>
-	private void ApplyPendingSelection()
+	private void ApplyPendingSelection( int? pendingOrderId )
 	{
-		if ( !ItemNavigator.TryTake( MasterDataKind.Order, out var orderId ) )
+		if ( pendingOrderId is not { } orderId )
 			return;
 
 		var order = _allOrders.FirstOrDefault( o => o.Id == orderId );

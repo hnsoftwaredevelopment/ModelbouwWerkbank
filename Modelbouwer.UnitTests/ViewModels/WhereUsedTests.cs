@@ -131,8 +131,8 @@ public class WhereUsedTests
 
 		var viewModel = CreateBrandViewModel( whereUsed.Object, Brands() );
 
-		await WaitUntilAsync( () => viewModel.UsageCounts.Count == 1 );
-		Assert.AreEqual( 5, viewModel.UsageCounts [ 1 ] );
+		await WaitUntilAsync( () => viewModel.UsageCounts?.Count == 1 );
+		Assert.AreEqual( 5, viewModel.UsageCounts! [ 1 ] );
 		Assert.IsFalse( viewModel.HasUnsavedChanges );
 	}
 
@@ -148,7 +148,7 @@ public class WhereUsedTests
 		await WaitUntilAsync( () => viewModel.Items.Count == 2 && !viewModel.IsLoading );
 		await Task.Delay( 50 );
 		Assert.IsNull( viewModel.LastAsyncError );
-		Assert.AreEqual( 0, viewModel.UsageCounts.Count );
+		Assert.IsNull( viewModel.UsageCounts );
 	}
 
 	[TestMethod]
@@ -160,6 +160,49 @@ public class WhereUsedTests
 
 		await WaitUntilAsync( () => viewModel.SelectedItem?.BrandId == 2 );
 		Assert.IsFalse( ItemNavigator.TryTake( MasterDataKind.Brand, out _ ) );
+	}
+
+	[TestMethod]
+	public void UsageCountConverter_UnknownCountShowsNothing()
+	{
+		var converter = new UsageCountConverter();
+
+		Assert.AreEqual( string.Empty, converter.Convert( [ 3, null! ], typeof( string ), null!, CultureInfo.InvariantCulture ) );
+	}
+
+	[TestMethod]
+	public async Task Reload_OlderCountFinishingLast_DoesNotOverwriteNewerCount()
+	{
+		var older = new TaskCompletionSource<Dictionary<int, int>>();
+		var whereUsed = new Mock<IWhereUsedService>();
+		whereUsed.SetupSequence( s => s.GetUsageCountsAsync( MasterDataKind.Brand, It.IsAny<CancellationToken>() ) )
+			.Returns( older.Task )
+			.ReturnsAsync( new Dictionary<int, int> { [ 1 ] = 9 } );
+
+		var viewModel = CreateBrandViewModel( whereUsed.Object, Brands() );
+		await WaitUntilAsync( () => viewModel.Items.Count == 2 && !viewModel.IsLoading );
+
+		await viewModel.ReloadCommand.ExecuteAsync( null );
+		older.SetResult( new Dictionary<int, int> { [ 1 ] = 1 } );
+		await Task.Delay( 50 );
+
+		Assert.AreEqual( 9, viewModel.UsageCounts! [ 1 ] );
+	}
+
+	[TestMethod]
+	public async Task PendingRequest_IsConsumedByFailedLoad()
+	{
+		ItemNavigator.Request( MasterDataKind.Brand, 2 );
+		var brandService = new Mock<IBrandService>();
+		brandService.SetupSequence( s => s.GetAllBrandsAsync( It.IsAny<CancellationToken>() ) )
+			.ThrowsAsync( new InvalidOperationException( "db down" ) )
+			.ReturnsAsync( Brands() );
+		var viewModel = new BrandPageViewModel( brandService.Object, new Mock<IEntityValidator<BrandModel>>().Object, new Mock<IWhereUsedService>().Object );
+		await WaitUntilAsync( () => viewModel.LastAsyncError != null );
+
+		await viewModel.ReloadCommand.ExecuteAsync( null );
+
+		Assert.AreEqual( 1, viewModel.SelectedItem?.BrandId, "A later reload must not apply the old request." );
 	}
 
 	[TestMethod]

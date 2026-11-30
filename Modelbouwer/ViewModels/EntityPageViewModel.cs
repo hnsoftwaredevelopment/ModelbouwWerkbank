@@ -25,9 +25,15 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject
 	/// <summary>True when this screen shows a "Used" column.</summary>
 	protected virtual bool ShowsUsageCount => false;
 
-	/// <summary>Number of places each item is used, by id. Kept apart from the models so loading it never marks an item as changed.</summary>
+	/// <summary>
+	/// Number of places each item is used, by id. Kept apart from the models so loading it never marks an item as changed.
+	/// Null while the count is unknown (not loaded yet, or loading failed): the column then stays empty instead of showing 0.
+	/// </summary>
 	[ObservableProperty]
-	private IReadOnlyDictionary<int, int> _usageCounts = new Dictionary<int, int>();
+	private IReadOnlyDictionary<int, int>? _usageCounts;
+
+	/// <summary>Only the latest count load may set <see cref="UsageCounts"/>, whatever order the loads finish in.</summary>
+	private int _usageCountsGeneration;
 
 	public IAsyncRelayCommand<object?> ShowWhereUsedCommand => _showWhereUsedCommand ??= new AsyncRelayCommand<object?>( ShowWhereUsedAsync );
 	private IAsyncRelayCommand<object?>? _showWhereUsedCommand;
@@ -40,14 +46,19 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject
 		if ( !ShowsUsageCount || _whereUsedService == null || NavigationKind is not { } kind )
 			return;
 
+		var generation = Interlocked.Increment( ref _usageCountsGeneration );
 		try
 		{
-			UsageCounts = await _whereUsedService.GetUsageCountsAsync( kind, cancellationToken ) ?? new Dictionary<int, int>();
+			var counts = await _whereUsedService.GetUsageCountsAsync( kind, cancellationToken ) ?? new Dictionary<int, int>();
+			if ( generation == Volatile.Read( ref _usageCountsGeneration ) )
+				UsageCounts = counts;
 		}
 		catch ( Exception ex ) when ( ex is not OperationCanceledException )
 		{
-			// The count is extra information; the screen must keep working without it.
+			// The count is extra information; the screen must keep working without it, but must not show stale or zero counts.
 			Debug.WriteLine( $"Error loading usage counts for {kind}: {ex.Message}" );
+			if ( generation == Volatile.Read( ref _usageCountsGeneration ) )
+				UsageCounts = null;
 		}
 	}
 
@@ -80,13 +91,20 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject
 	/// <summary>Name of the item for the where-used window title.</summary>
 	protected virtual string GetDisplayName( T item ) => item?.ToString() ?? string.Empty;
 
-	/// <summary>Selects the item a "go to item" request asked for, if there is one for this screen.</summary>
-	private void ApplyPendingSelection()
+	/// <summary>
+	/// Takes the "go to item" request for this screen, if any. Called before loading, so a request belongs to the load
+	/// it was made for and never lingers for a later, unrelated reload when this load fails.
+	/// </summary>
+	private int? TakePendingSelection() =>
+		NavigationKind is { } kind && ItemNavigator.TryTake( kind, out var id ) ? id : null;
+
+	/// <summary>Selects the requested item after loading.</summary>
+	private void ApplyPendingSelection( int? id )
 	{
-		if ( NavigationKind is not { } kind || !ItemNavigator.TryTake( kind, out var id ) )
+		if ( id == null )
 			return;
 
-		var target = Items.FirstOrDefault( i => GetId( i ) == id );
+		var target = Items.FirstOrDefault( i => GetId( i ) == id.Value );
 		if ( target != null )
 			SelectedItem = target;
 	}
@@ -264,6 +282,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject
 
 	protected async Task ReloadAsync( CancellationToken cancellationToken )
 	{
+		var pendingSelection = TakePendingSelection();
 		IsLoading = true;
 		try
 		{
@@ -277,7 +296,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject
 				SelectedItem = Items.First();
 
 			OnItemsLoaded();
-			ApplyPendingSelection();
+			ApplyPendingSelection( pendingSelection );
 		}
 		finally
 		{
