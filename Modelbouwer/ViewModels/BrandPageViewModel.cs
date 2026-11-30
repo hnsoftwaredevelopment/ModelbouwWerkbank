@@ -24,8 +24,7 @@ public class BrandPageViewModel : EntityPageViewModel<BrandModel>
 	// Constructor
 	public BrandPageViewModel(
 		IBrandService dataService,
-		IEntityValidator<BrandModel> validator
-	) : base( validator )
+		IEntityValidator<BrandModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_dataService = dataService;
 
@@ -100,6 +99,12 @@ public class BrandPageViewModel : EntityPageViewModel<BrandModel>
 	}
 
 	protected override int GetId( BrandModel item ) => item.BrandId;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.Brand;
+
+	protected override bool ShowsUsageCount => true;
+
+	protected override string GetDisplayName( BrandModel item ) => item.BrandName ?? string.Empty;
 	protected override void SetId( BrandModel item, int id ) => item.BrandId = id;
 
 	protected override BrandModel CreateNewItem() => new()

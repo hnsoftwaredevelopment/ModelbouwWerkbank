@@ -46,7 +46,7 @@ public partial class WorkTypePageViewModel : EntityPageViewModel<WorkTypeModel>
 	internal FilterChanged? _filterChanged;
 
 	// Constructor
-	public WorkTypePageViewModel( IWorkTypeService dataService, IEntityValidator<WorkTypeModel> validator ) : base( validator )
+	public WorkTypePageViewModel( IWorkTypeService dataService, IEntityValidator<WorkTypeModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_dataService = dataService;
 
@@ -154,6 +154,12 @@ public partial class WorkTypePageViewModel : EntityPageViewModel<WorkTypeModel>
 	}
 
 	protected override int GetId( WorkTypeModel item ) => item.WorktypeId;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.WorkType;
+
+	protected override bool ShowsUsageCount => true;
+
+	protected override string GetDisplayName( WorkTypeModel item ) => item.WorktypeName ?? string.Empty;
 	protected override void SetId( WorkTypeModel item, int id ) => item.WorktypeId = id;
 
 	protected override WorkTypeModel CreateNewItem() => new()

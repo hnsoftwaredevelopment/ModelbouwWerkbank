@@ -409,12 +409,30 @@ public partial class StockOrderViewModel : AsyncObservableObject
 	{
 		await LoadReferenceDataAsync();
 		await LoadOrdersAsync( null );
+		ApplyPendingSelection();
 	}
 
 	public async Task InitializeAsync( CancellationToken cancellationToken )
 	{
 		await LoadReferenceDataAsync();
 		await LoadOrdersAsync( cancellationToken );
+		ApplyPendingSelection();
+	}
+
+	/// <summary>Selects the order a "go to item" request asked for (KAN-149); shows closed orders when it is closed.</summary>
+	private void ApplyPendingSelection()
+	{
+		if ( !ItemNavigator.TryTake( MasterDataKind.Order, out var orderId ) )
+			return;
+
+		var order = _allOrders.FirstOrDefault( o => o.Id == orderId );
+		if ( order == null )
+			return;
+
+		if ( order.Closed && !ShowClosedOrders )
+			ShowClosedOrders = true;
+
+		SelectedOrder = Orders.FirstOrDefault( o => o.Id == orderId ) ?? order;
 	}
 
 	private async Task LoadReferenceDataAsync()

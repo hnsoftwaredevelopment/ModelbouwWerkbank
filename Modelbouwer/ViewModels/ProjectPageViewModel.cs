@@ -43,7 +43,7 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 	private IRelayCommand? _clearSearchCommand;
 
 	// Constructor
-	public ProjectPageViewModel( IProjectService dataService, IEntityValidator<ProjectModel> validator, ITimeRegistrationService timeRegistrationService ) : base( validator )
+	public ProjectPageViewModel( IProjectService dataService, IEntityValidator<ProjectModel> validator, ITimeRegistrationService timeRegistrationService, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_dataService = dataService;
 		_timeRegistrationService = timeRegistrationService;
@@ -354,6 +354,10 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 	}
 
 	protected override int GetId( ProjectModel item ) => item.ProjectId;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.Project;
+
+	protected override string GetDisplayName( ProjectModel item ) => item.ProjectName ?? string.Empty;
 	protected override void SetId( ProjectModel item, int id ) => item.ProjectId = id;
 
 	protected override ProjectModel CreateNewItem() => new()

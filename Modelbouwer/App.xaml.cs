@@ -124,6 +124,7 @@ public partial class App : Application
 		services.AddScoped<ITimeRegistrationService, TimeRegistrationService>();
 		services.AddScoped<IUnitService, UnitService>();
 		services.AddScoped<IWorkTypeService, WorkTypeService>();
+		services.AddScoped<IWhereUsedService, WhereUsedService>();
 
 		services.AddScoped<IEntityValidator<BrandModel>, BrandValidator>();
 		services.AddScoped<IEntityValidator<CategoryModel>, CategoryValidator>();

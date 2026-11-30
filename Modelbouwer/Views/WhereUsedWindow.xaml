@@ -1,0 +1,50 @@
+<Window x:Class="Modelbouwer.Views.WhereUsedWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
+        xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
+        Width="760"
+        Height="420"
+        MinWidth="420"
+        MinHeight="240"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="HintText" Margin="0,0,0,8" TextWrapping="Wrap" />
+
+        <syncfusion:SfDataGrid
+            x:Name="UsageGrid"
+            Grid.Row="1"
+            AutoGenerateColumns="False"
+            AllowEditing="False"
+            AllowSorting="True"
+            ColumnSizer="Auto"
+            SelectionMode="Single"
+            NavigationMode="Row"
+            CellDoubleTapped="UsageGrid_CellDoubleTapped"
+            SelectionChanged="UsageGrid_SelectionChanged">
+            <syncfusion:SfDataGrid.Columns>
+                <syncfusion:GridTextColumn MappingName="KindText" HeaderText="{x:Static language:Language.WhereUsedHeaderType}" />
+                <syncfusion:GridTextColumn MappingName="Code" HeaderText="{x:Static language:Language.WhereUsedHeaderCode}" />
+                <syncfusion:GridTextColumn MappingName="Description" HeaderText="{x:Static language:Language.WhereUsedHeaderDescription}" ColumnSizer="Star" />
+                <syncfusion:GridTextColumn MappingName="ContactName" HeaderText="{x:Static language:Language.WhereUsedHeaderContactName}" />
+                <syncfusion:GridTextColumn MappingName="SupplierProductNumber" HeaderText="{x:Static language:Language.WhereUsedHeaderSupplierProductNumber}" />
+                <syncfusion:GridDateTimeColumn MappingName="OrderDate" HeaderText="{x:Static language:Language.WhereUsedHeaderOrderDate}" Pattern="ShortDate" AllowNullValue="True" />
+                <syncfusion:GridNumericColumn MappingName="TimeEntries" HeaderText="{x:Static language:Language.WhereUsedHeaderTimeEntries}" NumberDecimalDigits="0" AllowNullValue="True" />
+                <syncfusion:GridNumericColumn MappingName="AmountUsed" HeaderText="{x:Static language:Language.WhereUsedHeaderAmountUsed}" NumberDecimalDigits="2" AllowNullValue="True" />
+            </syncfusion:SfDataGrid.Columns>
+        </syncfusion:SfDataGrid>
+
+        <StackPanel Grid.Row="2" Margin="0,8,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="OpenButton" MinWidth="90" Margin="0,0,8,0" IsDefault="True" IsEnabled="False"
+                    Content="{x:Static language:Language.WhereUsedOpen}" Click="OpenClick" />
+            <Button MinWidth="90" IsCancel="True" Content="{x:Static language:Language.WhereUsedClose}" />
+        </StackPanel>
+    </Grid>
+</Window>

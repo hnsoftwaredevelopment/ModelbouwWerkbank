@@ -24,8 +24,7 @@ public class UnitPageViewModel : EntityPageViewModel<UnitModel>
 	// Constructor
 	public UnitPageViewModel(
 		IUnitService dataService,
-		IEntityValidator<UnitModel> validator
-	) : base( validator )
+		IEntityValidator<UnitModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_dataService = dataService;
 
@@ -100,6 +99,12 @@ public class UnitPageViewModel : EntityPageViewModel<UnitModel>
 	}
 
 	protected override int GetId( UnitModel item ) => item.UnitId;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.Unit;
+
+	protected override bool ShowsUsageCount => true;
+
+	protected override string GetDisplayName( UnitModel item ) => item.UnitName ?? string.Empty;
 	protected override void SetId( UnitModel item, int id ) => item.UnitId = id;
 
 	protected override UnitModel CreateNewItem() => new()

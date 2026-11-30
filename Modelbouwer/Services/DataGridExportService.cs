@@ -19,7 +19,7 @@ public static class DataGridExportService
 
 		// --- HEADER ROW ---
 		var exportColumns = dataGrid.Columns
-			.Where(c => !string.IsNullOrEmpty(c.MappingName))
+			.Where(c => !string.IsNullOrEmpty(c.MappingName) && !ExportHeaders.IsNotExported(c.MappingName))
 			.ToList();
 
 		// Write header line

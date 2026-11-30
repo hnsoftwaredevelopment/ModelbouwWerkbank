@@ -29,8 +29,7 @@ public partial class CountryPageViewModel : EntityPageViewModel<CountryModel>
 	public CountryPageViewModel(
 		ICountryService countryService,
 		ICurrencyService currencyService,
-		IEntityValidator<CountryModel> validator
-	) : base( validator )
+		IEntityValidator<CountryModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
 	{
 		_countryService = countryService;
 		_currencyService = currencyService;
@@ -150,6 +149,12 @@ public partial class CountryPageViewModel : EntityPageViewModel<CountryModel>
 	//}
 
 	protected override int GetId( CountryModel item ) => item.CountryId;
+
+	protected override MasterDataKind? NavigationKind => MasterDataKind.Country;
+
+	protected override bool ShowsUsageCount => true;
+
+	protected override string GetDisplayName( CountryModel item ) => item.CountryName ?? string.Empty;
 	protected override void SetId( CountryModel item, int id ) => item.CountryId = id;
 
 	protected override CountryModel CreateNewItem() => new()

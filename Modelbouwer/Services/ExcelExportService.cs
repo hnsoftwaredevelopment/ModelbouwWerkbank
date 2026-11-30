@@ -76,7 +76,7 @@ public class ExcelExportService : IExportService
 
 		foreach ( var column in grid.Columns )
 		{
-			if ( !column.IsHidden && column.MappingName != null )
+			if ( !column.IsHidden && column.MappingName != null && !ExportHeaders.IsNotExported( column.MappingName ) )
 			{
 				exportData.ColumnInfos.Add( new ColumnInfo
 				{
@@ -104,7 +104,7 @@ public class ExcelExportService : IExportService
 
 		foreach ( var column in treeGrid.Columns )
 		{
-			if ( !column.IsHidden && column.MappingName != null )
+			if ( !column.IsHidden && column.MappingName != null && !ExportHeaders.IsNotExported( column.MappingName ) )
 			{
 				exportData.ColumnInfos.Add( new ColumnInfo
 				{
