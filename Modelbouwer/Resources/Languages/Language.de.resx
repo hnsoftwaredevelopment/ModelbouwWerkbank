@@ -5085,4 +5085,19 @@ PowerShell:
   <data name="WhereUsedHeaderAmountUsed" xml:space="preserve">
     <value>Verbraucht</value>
   </data>
+  <data name="ProjectReportsHoursCategory" xml:space="preserve">
+    <value>Stunden</value>
+  </data>
+  <data name="ProjectReportsOtherProducts" xml:space="preserve">
+    <value>Sonstige</value>
+  </data>
+  <data name="ProjectChartsTabTitle" xml:space="preserve">
+    <value>Diagramme</value>
+  </data>
+  <data name="ProjectChartsSelectLabel" xml:space="preserve">
+    <value>Diagramm</value>
+  </data>
+  <data name="ProjectChartsNoData" xml:space="preserve">
+    <value>Für dieses Projekt wurden noch keine Stunden oder Materialien gebucht.</value>
+  </data>
 </root>

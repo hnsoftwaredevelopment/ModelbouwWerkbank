@@ -47,9 +47,37 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 	{
 		_dataService = dataService;
 		_timeRegistrationService = timeRegistrationService;
+		Charts = new ProjectChartsViewModel( timeRegistrationService );
 
 		ObserveBackgroundTask( ReloadAsync() );
 	}
+
+	#region Charts tab (KAN-151)
+	/// <summary>The Grafieken tab: the charts of Overzichten for the selected project.</summary>
+	public ProjectChartsViewModel Charts { get; }
+
+	/// <summary>
+	/// Set by the view when the Grafieken tab is selected. The charts only load while the tab is visible, and load
+	/// again each time it is opened, so they include hours or materials booked in the meantime.
+	/// </summary>
+	public bool IsChartsTabSelected
+	{
+		get;
+		set
+		{
+			if ( SetProperty( ref field, value ) && value )
+				RefreshCharts();
+		}
+	}
+
+	private void RefreshCharts()
+	{
+		if ( !IsChartsTabSelected )
+			return;
+
+		ObserveBackgroundTask( Charts.LoadAsync( SelectedProject?.ProjectId ) );
+	}
+	#endregion
 
 	#region Hours and materials tabs (KAN-147)
 	private readonly ITimeRegistrationService _timeRegistrationService;
@@ -201,6 +229,9 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 
 		// Hours and material tabs (KAN-147)
 		ObserveBackgroundTask( LoadProjectDetailsAsync( newValue ) );
+
+		// Charts tab (KAN-151)
+		RefreshCharts();
 	}
 
 	private void SelectedProject_PropertyChanged( object? sender, PropertyChangedEventArgs e )
