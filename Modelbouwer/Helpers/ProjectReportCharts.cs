@@ -20,7 +20,8 @@ public sealed record ReportChartSeries( string Label, Color Color, IReadOnlyList
 public static class ProjectReportCharts
 {
 	internal static readonly Color MaterialColor = Color.FromRgb( 47, 128, 237 );
-	internal static readonly Color HoursColor = Color.FromRgb( 39, 174, 96 );
+	/// <summary>Reserved for hours: not in <see cref="Palette"/>, so the hours series never shares a colour with a product series.</summary>
+	internal static readonly Color HoursColor = Color.FromRgb( 30, 110, 60 );
 	private static readonly Color OtherColor = Color.FromRgb( 111, 125, 142 );
 
 	/// <summary>Number of products the declarations chart shows by name; the rest is grouped as "other".</summary>
@@ -181,7 +182,7 @@ public static class ProjectReportCharts
 	private static ReportChartPoint CurrencyPoint( string category, double value ) =>
 		new( category, value, value.ToString( "C2", CultureInfo.CurrentCulture ) );
 
-	private static Color [] Palette =>
+	internal static Color [] Palette =>
 	[
 		Color.FromRgb( 47, 128, 237 ),
 		Color.FromRgb( 39, 174, 96 ),

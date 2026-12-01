@@ -203,6 +203,60 @@ public class ProjectChartsTests
 	}
 
 	[TestMethod]
+	public void HoursSeries_HasAColourNoProductSeriesUses()
+	{
+		// Found by CodeRabbit in PR #64: the second product and the hours had the same green.
+		CollectionAssert.DoesNotContain( ProjectReportCharts.Palette, ProjectReportCharts.HoursColor );
+
+		var lines = Enumerable.Range( 1, 12 ).Select( i => Declaration( "Hout", $"Product {i}", i ) ).ToList();
+		var series = ProjectReportCharts.CostDeclarations( lines, 25 );
+
+		var hours = series.Single( s => s.Label == Lang.ProjectReportsTimeCostsHeader );
+		Assert.AreEqual( 1, series.Count( s => s.Color == hours.Color ) );
+	}
+
+	[TestMethod]
+	public async Task Clear_DropsARunningLoadAndItsError()
+	{
+		// Found by CodeRabbit in PR #64: project switched while the tab is closed and the old load still running.
+		var slow = new TaskCompletionSource<ProjectReportsDataModel>();
+		_time.Setup( s => s.GetProjectReportsAsync( 1, It.IsAny<bool>(), It.IsAny<double>(), It.IsAny<CancellationToken>() ) ).Returns( slow.Task );
+		var charts = CreateCharts();
+
+		var first = charts.LoadAsync( 1 );
+		charts.Clear();
+		slow.SetException( new InvalidOperationException( "database gone" ) );
+
+		await first;
+		Assert.IsFalse( charts.HasData );
+		Assert.IsFalse( charts.IsLoading );
+	}
+
+	[TestMethod]
+	public async Task ProjectScreen_ClosedTab_ClearsChartsOnProjectSwitchWithoutLoading()
+	{
+		var a = new ProjectModel { ProjectId = 4 };
+		var b = new ProjectModel { ProjectId = 5 };
+		var projects = new Mock<IProjectService>();
+		projects.Setup( s => s.GetAllProjectsAsync( It.IsAny<CancellationToken>() ) ).ReturnsAsync( [ a, b ] );
+		_time.Setup( s => s.GetProjectReportsAsync( 4, It.IsAny<bool>(), It.IsAny<double>(), It.IsAny<CancellationToken>() ) ).ReturnsAsync( Reports() );
+		var vm = new ProjectPageViewModel( projects.Object, new Mock<IEntityValidator<ProjectModel>>().Object, _time.Object );
+		vm.Charts.SeriesFactory = _ => new ChartSeriesCollection();
+		await WaitUntilAsync( () => vm.SelectedProject != null );
+		vm.SelectedProject = a;
+		vm.IsChartsTabSelected = true;
+		await WaitUntilAsync( () => vm.Charts.HasData || vm.LastAsyncError != null );
+		Assert.IsNull( vm.LastAsyncError, vm.LastAsyncError?.ToString() );
+		Assert.IsTrue( vm.Charts.HasData );
+
+		vm.IsChartsTabSelected = false;
+		vm.SelectedProject = b;
+
+		Assert.IsFalse( vm.Charts.HasData, "Project 4's charts are gone." );
+		_time.Verify( s => s.GetProjectReportsAsync( 5, It.IsAny<bool>(), It.IsAny<double>(), It.IsAny<CancellationToken>() ), Times.Never );
+	}
+
+	[TestMethod]
 	public async Task NewProject_ShowsNothingAndDoesNotLoad()
 	{
 		var charts = CreateCharts();

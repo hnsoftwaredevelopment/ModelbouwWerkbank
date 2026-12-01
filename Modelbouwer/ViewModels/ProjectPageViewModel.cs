@@ -73,7 +73,11 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 	private void RefreshCharts()
 	{
 		if ( !IsChartsTabSelected )
+		{
+			// No queries while the tab is closed, but drop the old project's charts and any load still running.
+			Charts.Clear();
 			return;
+		}
 
 		ObserveBackgroundTask( Charts.LoadAsync( SelectedProject?.ProjectId ) );
 	}

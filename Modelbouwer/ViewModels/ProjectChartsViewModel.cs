@@ -128,6 +128,20 @@ public partial class ProjectChartsViewModel : AsyncObservableObject
 
 	private Task ReloadAsync() => LoadAsync( _projectId );
 
+	/// <summary>
+	/// Forgets the shown project without loading another one (project switched while the tab is closed). A load that
+	/// is still running is dropped, including its error, so it can never end up with the next project.
+	/// </summary>
+	public void Clear()
+	{
+		++_loadVersion;
+		_projectId = null;
+		_reports = null;
+		IsLoading = false;
+		ShowChart();
+		OnPropertyChanged( nameof( ShowsNoData ) );
+	}
+
 	/// <summary>Shows the selected chart from the loaded data; empty while nothing is loaded.</summary>
 	private void ShowChart()
 	{
