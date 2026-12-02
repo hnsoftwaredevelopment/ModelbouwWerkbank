@@ -15266,5 +15266,45 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("WhereUsedWindowTitle", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Uren.
+        /// </summary>
+        public static string ProjectReportsHoursCategory {
+            get {
+                return ResourceManager.GetString("ProjectReportsHoursCategory", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Overig.
+        /// </summary>
+        public static string ProjectReportsOtherProducts {
+            get {
+                return ResourceManager.GetString("ProjectReportsOtherProducts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Grafieken.
+        /// </summary>
+        public static string ProjectChartsTabTitle {
+            get {
+                return ResourceManager.GetString("ProjectChartsTabTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Grafiek.
+        /// </summary>
+        public static string ProjectChartsSelectLabel {
+            get {
+                return ResourceManager.GetString("ProjectChartsSelectLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Er zijn nog geen uren of materialen geboekt op dit project..
+        /// </summary>
+        public static string ProjectChartsNoData {
+            get {
+                return ResourceManager.GetString("ProjectChartsNoData", resourceCulture);
+            }
+        }
     }
 }

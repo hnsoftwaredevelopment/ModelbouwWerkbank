@@ -21,6 +21,7 @@
                 <ResourceDictionary Source="Resources/Styles/GeneralStyle.xaml" />
                 <ResourceDictionary Source="Resources/Styles/ImageStyle.xaml" />
                 <ResourceDictionary Source="Resources/Styles/NavigationStyle.xaml" />
+                <ResourceDictionary Source="Resources/Styles/ReportChartStyle.xaml" />
                 <ResourceDictionary Source="Resources/Styles/RtfToolbarStyle.xaml" />
                 <ResourceDictionary Source="Resources/Styles/SfDataGridStyle.xaml" />
                 <ResourceDictionary Source="Resources/Styles/SfTreeGridStyle.xaml" />

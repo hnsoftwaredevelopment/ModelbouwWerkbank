@@ -12,6 +12,7 @@
     xmlns:helpers="clr-namespace:Modelbouwer.Helpers"
     xmlns:converters="clr-namespace:Modelbouwer.Converters"
     xmlns:controls="clr-namespace:Modelbouwer.Controls"
+    xmlns:chart="clr-namespace:Syncfusion.UI.Xaml.Charts;assembly=Syncfusion.SfChart.WPF"
     d:DataContext="{d:DesignInstance Type=viewmodels:ProjectPageViewModel}"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
@@ -456,6 +457,91 @@
                             <syncfusion:GridNumericColumn MappingName="Costs" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderCosts}" NumberDecimalDigits="2" Width="90" ColumnSizer="Auto" />
                         </syncfusion:SfDataGrid.Columns>
                     </syncfusion:SfDataGrid>
+                </Grid>
+            </syncfusion:TabItemExt>
+            <!--#endregion-->
+
+            <!--#region Charts (KAN-151: the charts of Overzichten for this project)-->
+            <syncfusion:TabItemExt
+                Header="{x:Static language:Language.ProjectChartsTabTitle}"
+                Image="{StaticResource Report}"
+                ImageWidth="17"
+                ImageHeight="17"
+                IsSelected="{Binding IsChartsTabSelected, Mode=OneWayToSource}">
+                <Grid Margin="15,8,15,5" DataContext="{Binding Charts}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold"
+                                   Text="{x:Static language:Language.ProjectChartsSelectLabel}" />
+                        <ComboBox Margin="8,0,0,0" MinWidth="220" VerticalAlignment="Center"
+                                  ItemsSource="{Binding ChartOptions}"
+                                  DisplayMemberPath="Name"
+                                  SelectedItem="{Binding SelectedChart, Mode=TwoWay}" />
+                        <StackPanel Margin="20,0,0,0" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Visibility="{Binding IsCostChart, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock VerticalAlignment="Center" FontWeight="SemiBold"
+                                       Text="{x:Static language:Language.TimeRegistrationIncludeHoursLabel}" />
+                            <ToggleButton Margin="8,0,0,0"
+                                          Style="{StaticResource ToggleSwitchStyle}"
+                                          IsChecked="{Binding IncludeHoursInCosts, Mode=TwoWay}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="1" Margin="5" Foreground="Gray" FontStyle="Italic"
+                               Text="{x:Static language:Language.ProjectChartsNoData}"
+                               Visibility="{Binding ShowsNoData, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                    <Grid Grid.Row="1" Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <chart:SfChart3D Margin="0,4"
+                                         Background="Transparent"
+                                         Rotation="35"
+                                         Tilt="-25"
+                                         Depth="70"
+                                         PerspectiveAngle="55"
+                                         EnableRotation="True"
+                                         chart:DoughnutSeries3D.DoughnutHoleSize="0.2"
+                                         Visibility="{Binding IsDoughnutChart, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <chart:SfChart3D.Legend>
+                                <chart:ChartLegend DockPosition="Right" CheckBoxVisibility="Collapsed" />
+                            </chart:SfChart3D.Legend>
+                            <chart:DoughnutSeries3D ItemsSource="{Binding DoughnutItems}"
+                                                    XBindingPath="Name"
+                                                    YBindingPath="Hours"
+                                                    DoughnutCoefficient="0.95"
+                                                    CircleCoefficient="0.78"
+                                                    EnableAnimation="True"
+                                                    AnimationDuration="0:0:0.7"
+                                                    ShowTooltip="True"
+                                                    TooltipTemplate="{StaticResource TimePieTooltipTemplate}"
+                                                    chart:ChartTooltip.EnableAnimation="True" />
+                        </chart:SfChart3D>
+
+                        <chart:SfChart Margin="0,4"
+                                       AreaBorderThickness="0"
+                                       Background="Transparent"
+                                       Series="{Binding Series}"
+                                       Visibility="{Binding IsColumnChart, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <chart:SfChart.Legend>
+                                <chart:ChartLegend DockPosition="Right" CheckBoxVisibility="Collapsed" />
+                            </chart:SfChart.Legend>
+                            <chart:SfChart.Behaviors>
+                                <chart:ChartTooltipBehavior Position="Pointer"
+                                                            EnableAnimation="True"
+                                                            Style="{StaticResource TimePieTooltipPathStyle}"
+                                                            ShowDuration="4000" />
+                            </chart:SfChart.Behaviors>
+                            <chart:SfChart.PrimaryAxis>
+                                <chart:CategoryAxis LabelsIntersectAction="MultipleRows" LabelRotationAngle="35" />
+                            </chart:SfChart.PrimaryAxis>
+                            <chart:SfChart.SecondaryAxis>
+                                <chart:NumericalAxis Header="{Binding AxisHeader}" />
+                            </chart:SfChart.SecondaryAxis>
+                        </chart:SfChart>
+                    </Grid>
                 </Grid>
             </syncfusion:TabItemExt>
             <!--#endregion-->
