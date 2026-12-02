@@ -5100,4 +5100,22 @@ PowerShell:
   <data name="ProjectChartsNoData" xml:space="preserve">
     <value>Er zijn nog geen uren of materialen geboekt op dit project.</value>
   </data>
+  <data name="ContactValidationFunctionRequired" xml:space="preserve">
+    <value>Kies een functie voor de contactpersoon</value>
+  </data>
+  <data name="SupplierContactUnsavedQuestion" xml:space="preserve">
+    <value>De contactpersoon &apos;{0}&apos; is nog niet opgeslagen. Wat wil je doen?</value>
+  </data>
+  <data name="SupplierContactNewName" xml:space="preserve">
+    <value>nieuwe contactpersoon</value>
+  </data>
+  <data name="UnsavedChoiceSave" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="UnsavedChoiceDiscard" xml:space="preserve">
+    <value>Negeren</value>
+  </data>
+  <data name="UnsavedChoiceCancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
 </root>

@@ -22,11 +22,18 @@ public class ContactValidator : IEntityValidator<SupplierContactModel>
 			result.Errors.Add( Lang.ExportValidationMessageNameLength );
 		}
 
-		// ❗ Duplicate checks
-		if ( contact.ContactId == 0 )
+		// Duplicate name within the same supplier (KAN-299): two suppliers may each have a contact "Algemeen", and an
+		// existing contact does not clash with itself.
+		if ( !string.IsNullOrWhiteSpace( contact.Name ) &&
+			await _dataService.NameExistsForSupplierAsync( contact.SupplierId, contact.Name, contact.SupplierContactId, cancellationToken ) )
 		{
-			if ( await _dataService.NameExistsAsync( contact.Name, cancellationToken ) )
-				result.Errors.Add( Lang.ExportValidationContactNameExists );
+			result.Errors.Add( Lang.ExportValidationContactNameExists );
+		}
+
+		// Function
+		if ( contact.ContactTypeId <= 0 )
+		{
+			result.Errors.Add( Lang.ContactValidationFunctionRequired );
 		}
 
 		return result;

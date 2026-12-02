@@ -2,7 +2,7 @@
 
 namespace Modelbouwer.ViewModels;
 
-public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
+public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>, ILeaveGuard
 {
 	private readonly ISupplierService _dataService;
 	private readonly ICountryService _countryService;
@@ -22,8 +22,10 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 			IContactService contactService,
 			IContactTypeService contactTypeService,
 			IStockOrderService stockOrderService,
-			IEntityValidator<SupplierModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
+			IEntityValidator<SupplierModel> validator, IWhereUsedService? whereUsedService = null,
+			IEntityValidator<SupplierContactModel>? contactValidator = null ) : base( validator, whereUsedService )
 	{
+		_contactValidator = contactValidator;
 		_stockOrderService = stockOrderService;
 		_dataService = dataService;
 		_countryService = countryService;
@@ -75,16 +77,176 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 		get => _selectedContact;
 		set
 		{
-			if ( SetProperty( ref _selectedContact, value ) )
+			if ( ReferenceEquals( _selectedContact, value ) )
+				return;
+
+			// Leaving a contact with unsaved changes: ask first (KAN-299).
+			if ( !_suppressContactQuestion && !ConfirmLeaveContact( () => SelectedContact = value ) )
 			{
-				if ( value != null )
-				{
-					// Zet de combobox SelectedContactFunction automatisch
-					SelectedContactFunction = SupplierContactFunctions.FirstOrDefault( ct => ct.ContactTypeId == value.ContactTypeId );
-				}
+				// Stay: let the contacts grid select the old row again.
+				RunOnUi( () => OnPropertyChanged( nameof( SelectedContact ) ) );
+				return;
 			}
+
+			var oldValue = _selectedContact;
+			SetProperty( ref _selectedContact, value );
+
+			if ( oldValue != null )
+				oldValue.PropertyChanged -= SelectedContact_PropertyChanged;
+
+			if ( value != null )
+			{
+				// Zet de combobox SelectedContactFunction automatisch
+				SelectedContactFunction = SupplierContactFunctions.FirstOrDefault( ct => ct.ContactTypeId == value.ContactTypeId );
+				TakeSnapshot( value );
+				value.PropertyChanged += SelectedContact_PropertyChanged;
+			}
+
+			RaiseContactState();
 		}
 	}
+
+	/// <summary>The selected contact is new or has edits that are not saved yet (KAN-299).</summary>
+	public bool HasUnsavedContactChanges => SelectedContact is { } contact && IsUnsaved( contact );
+
+	/// <summary>Contacts with saved values in the database and edits on screen.</summary>
+	private readonly HashSet<SupplierContactModel> _editedContacts = [];
+
+	/// <summary>The values of a contact as last loaded or saved, to put back when its edits are discarded.</summary>
+	private readonly Dictionary<SupplierContactModel, (string? Name, string? Mail, string? Phone, int ContactTypeId)> _contactSnapshots = [];
+
+	/// <summary>True while the view model itself changes the selection, so that does not ask about unsaved changes.</summary>
+	private bool _suppressContactQuestion;
+
+	private static bool IsNew( SupplierContactModel contact ) => contact.SupplierContactId == 0;
+
+	private bool IsUnsaved( SupplierContactModel contact ) => IsNew( contact ) || _editedContacts.Contains( contact );
+
+	private void TakeSnapshot( SupplierContactModel contact )
+	{
+		if ( !IsUnsaved( contact ) )
+			_contactSnapshots [ contact ] = (contact.Name, contact.Mail, contact.Phone, contact.ContactTypeId);
+	}
+
+	private void SelectedContact_PropertyChanged( object? sender, System.ComponentModel.PropertyChangedEventArgs e )
+	{
+		// Display helpers change without an edit.
+		if ( sender is not SupplierContactModel contact ||
+			e.PropertyName is nameof( SupplierContactModel.ContactTypeName ) or nameof( SupplierContactModel.ContactTypeList ) or nameof( SupplierContactModel.SupplierContactId ) )
+			return;
+
+		if ( !IsNew( contact ) && _editedContacts.Add( contact ) )
+			RaiseContactState();
+	}
+
+	private void RaiseContactState()
+	{
+		OnPropertyChanged( nameof( HasUnsavedContactChanges ) );
+		NotifyContactCommandsCanExecuteChanged();
+	}
+
+	/// <summary>Asks what to do with unsaved contact changes. Replaced in tests.</summary>
+	internal Func<string, UnsavedChoice> AskUnsavedContact { get; set; } = UnsavedChangesDialog.Ask;
+
+	/// <summary>
+	/// True when the selected contact has no unsaved changes, or the user discarded them. False means stay; when the
+	/// user chose to save, the contact is saved and <paramref name="continueLeaving"/> runs after a successful save.
+	/// </summary>
+	private bool ConfirmLeaveContact( Action continueLeaving )
+	{
+		var contact = _selectedContact;
+		if ( contact == null || !IsUnsaved( contact ) )
+			return true;
+
+		// A save is running: stay until it is done. Asking now could discard a contact that is being inserted, or
+		// start a second insert of the same contact (CodeRabbit, PR #65).
+		if ( IsSavingContact )
+			return false;
+
+		var name = string.IsNullOrWhiteSpace( contact.Name ) ? Lang.SupplierContactNewName : contact.Name;
+		switch ( AskUnsavedContact( string.Format( CultureInfo.CurrentCulture, Lang.SupplierContactUnsavedQuestion, name ) ) )
+		{
+			case UnsavedChoice.Discard:
+				DiscardContactChanges( contact );
+				return true;
+
+			case UnsavedChoice.Save:
+				ObserveBackgroundTask( SaveThenContinueAsync( contact, continueLeaving ) );
+				return false;
+
+			default:
+				return false;
+		}
+	}
+
+	private async Task SaveThenContinueAsync( SupplierContactModel contact, Action continueLeaving )
+	{
+		// Let the caller first finish "stay here" (for example going back to the old supplier), then save and leave.
+		await Task.Yield();
+
+		if ( await SaveContactCoreAsync( contact, CancellationToken.None ) )
+			RunOnUi( continueLeaving );
+	}
+
+	/// <summary>A new contact leaves the list; an existing contact gets its saved values back.</summary>
+	private void DiscardContactChanges( SupplierContactModel contact )
+	{
+		if ( IsNew( contact ) )
+		{
+			RemoveContactFromLists( contact );
+		}
+		else if ( _contactSnapshots.TryGetValue( contact, out var saved ) )
+		{
+			contact.Name = saved.Name;
+			contact.Mail = saved.Mail;
+			contact.Phone = saved.Phone;
+			contact.ContactTypeId = saved.ContactTypeId;
+			contact.RefreshContactTypeName();
+			if ( ReferenceEquals( contact, _selectedContact ) )
+				SelectedContactFunction = SupplierContactFunctions.FirstOrDefault( ct => ct.ContactTypeId == saved.ContactTypeId );
+		}
+
+		_editedContacts.Remove( contact );
+		RaiseContactState();
+	}
+
+	/// <summary>
+	/// Takes a contact out of the lists. The grid drops its selection when the row goes; that is not the user leaving
+	/// a contact, so it asks nothing. Another contact of the supplier is selected.
+	/// </summary>
+	private void RemoveContactFromLists( SupplierContactModel contact )
+	{
+		var previous = _suppressContactQuestion;
+		_suppressContactQuestion = true;
+		try
+		{
+			_editedContacts.Remove( contact );
+			_contactSnapshots.Remove( contact );
+			Contacts.Remove( contact );
+			FilteredContacts.Remove( contact );
+			if ( ReferenceEquals( _selectedContact, contact ) || _selectedContact == null )
+				SelectedContact = FilteredContacts.FirstOrDefault();
+		}
+		finally
+		{
+			_suppressContactQuestion = previous;
+		}
+
+		RaiseContactCounters();
+	}
+
+	/// <summary>Runs after the current UI work (selection changes) when there is a UI; directly in tests.</summary>
+	private static void RunOnUi( Action action )
+	{
+		var dispatcher = Application.Current?.Dispatcher;
+		if ( dispatcher == null )
+			action();
+		else
+			dispatcher.BeginInvoke( action );
+	}
+
+	/// <summary>Asked by the navigation before another screen opens (KAN-299).</summary>
+	public bool ConfirmLeave( Action continueLeaving ) => ConfirmLeaveContact( continueLeaving );
 
 	private ContactTypeModel? _selectedContactFunction;
 	public ContactTypeModel? SelectedContactFunction
@@ -158,10 +320,26 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 
 	private void UpdateFilteredContacts()
 	{
+		// Clearing the list makes the grid drop its selection; that is not the user leaving a contact.
+		var previous = _suppressContactQuestion;
+		_suppressContactQuestion = true;
+		try
+		{
+			FillFilteredContacts();
+		}
+		finally
+		{
+			_suppressContactQuestion = previous;
+		}
+	}
+
+	private void FillFilteredContacts()
+	{
 		FilteredContacts.Clear();
 
 		if ( SelectedItem == null )
 		{
+			SelectContactWithoutQuestion( null );
 			RaiseContactCounters();
 			return;
 		}
@@ -169,8 +347,26 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 		foreach ( var c in Contacts.Where( c => c.SupplierId == SelectedItem.Id ) )
 			FilteredContacts.Add( c );
 
+		// The selected contact always belongs to the shown supplier, so Delete never hits another supplier's contact (KAN-299).
+		if ( SelectedContact == null || !FilteredContacts.Contains( SelectedContact ) )
+			SelectContactWithoutQuestion( FilteredContacts.FirstOrDefault() );
 
 		RaiseContactCounters();
+	}
+
+	/// <summary>Changes the selected contact without asking about unsaved changes (already asked, or nothing to ask).</summary>
+	private void SelectContactWithoutQuestion( SupplierContactModel? contact )
+	{
+		var previous = _suppressContactQuestion;
+		_suppressContactQuestion = true;
+		try
+		{
+			SelectedContact = contact;
+		}
+		finally
+		{
+			_suppressContactQuestion = previous;
+		}
 	}
 
 	private void RaiseContactCounters()
@@ -183,13 +379,43 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 
 	#region CRUD Contacts
 	private IRelayCommand? _addContactCommand;
-	public IRelayCommand AddContactCommand => _addContactCommand ??= new RelayCommand( AddContact );
+	public IRelayCommand AddContactCommand => _addContactCommand ??= new RelayCommand( AddContact, () => !IsSavingContact );
 
-	private IRelayCommand? _deleteContactCommand;
-	public IRelayCommand DeleteContactCommand => _deleteContactCommand ??= new RelayCommand( DeleteContact, () => SelectedContact != null );
+	private IAsyncRelayCommand? _deleteContactCommand;
+	public IAsyncRelayCommand DeleteContactCommand => _deleteContactCommand ??= new AsyncRelayCommand( DeleteContactAsync, () => SelectedContact != null && !IsSavingContact );
 
-	private IRelayCommand? _saveContactCommand;
-	public IRelayCommand SaveContactCommand => _saveContactCommand ??= new RelayCommand( SaveContact );
+	private IAsyncRelayCommand? _saveContactCommand;
+	public IAsyncRelayCommand SaveContactCommand => _saveContactCommand ??= new AsyncRelayCommand( SaveContactAsync, () => SelectedContact != null && HasUnsavedContactChanges && !IsSavingContact );
+
+	private readonly IEntityValidator<SupplierContactModel>? _contactValidator;
+
+	private bool IsSavingContact
+	{
+		get;
+		set
+		{
+			field = value;
+			NotifyContactCommandsCanExecuteChanged();
+		}
+	}
+
+	/// <summary>Asks to delete a contact; true means yes. Replaced in tests.</summary>
+	internal Func<string, bool> ConfirmDeleteContact { get; set; } = name => MessageBox.Show(
+		$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{name}' {Lang.toolbarButtonActionDeleteMessageQuestionSuffix}",
+		Lang.toolbarButtonActionDeleteMessageButtonText,
+		MessageBoxButton.YesNo,
+		MessageBoxImage.Warning ) == MessageBoxResult.Yes;
+
+	/// <summary>Shows a validation or delete message. Replaced in tests.</summary>
+	internal Action<string> ShowContactMessage { get; set; } = message => MessageBox.Show(
+		message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+
+	private void NotifyContactCommandsCanExecuteChanged()
+	{
+		_addContactCommand?.NotifyCanExecuteChanged();
+		_deleteContactCommand?.NotifyCanExecuteChanged();
+		_saveContactCommand?.NotifyCanExecuteChanged();
+	}
 
 	#region Relay command for going to the supplier website
 	[RelayCommand( CanExecute = nameof( CanOpenWebsite ) )]
@@ -216,7 +442,12 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 
 	private void AddContact()
 	{
-		if ( SelectedItem == null )
+		// A contact belongs to a saved supplier: the database needs the supplier's id (KAN-299).
+		if ( SelectedItem is not { Id: > 0 } )
+			return;
+
+		// The contact on screen has unsaved changes: ask first; after a save the add continues.
+		if ( !_suppressContactQuestion && !ConfirmLeaveContact( AddContact ) )
 			return;
 
 		var newContact = new SupplierContactModel
@@ -224,32 +455,108 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 			SupplierContactId = 0,
 			SupplierId = SelectedItem.Id,
 			Name = string.Empty,
-			ContactTypeId = SupplierContactFunctions.FirstOrDefault()?.ContactTypeId ?? 0
+			ContactTypeId = SupplierContactFunctions.FirstOrDefault()?.ContactTypeId ?? 0,
+			ContactTypeList = SupplierContactFunctions
 		};
 		Contacts.Add( newContact );
 		FilteredContacts.Add( newContact );
 
-		SelectedContact = newContact;
+		SelectContactWithoutQuestion( newContact );
 
 		RaiseContactCounters();
 	}
 
-	private void DeleteContact()
+	/// <summary>
+	/// Deletes the selected contact from the database after confirmation (KAN-299). A new contact that was never
+	/// saved only leaves the list.
+	/// </summary>
+	private async Task DeleteContactAsync( CancellationToken cancellationToken )
 	{
-		if ( SelectedContact == null )
+		var contact = SelectedContact;
+		if ( contact == null )
 			return;
 
-		Contacts.Remove( SelectedContact );
-		FilteredContacts.Remove( SelectedContact );
+		if ( contact.SupplierContactId > 0 )
+		{
+			if ( !ConfirmDeleteContact( contact.Name ?? string.Empty ) )
+				return;
 
-		RaiseContactCounters();
+			IsSavingContact = true;
+			try
+			{
+				await _contactService.DeleteContactAsync( contact.SupplierContactId, cancellationToken );
+			}
+			catch ( EntityInUseException ex )
+			{
+				ShowContactMessage( ex.Message );
+				return;
+			}
+			finally
+			{
+				IsSavingContact = false;
+			}
+		}
+
+		RemoveContactFromLists( contact );
 	}
 
-	private void SaveContact()
+	/// <summary>Validates and saves the selected contact: insert for a new one, update for an existing one (KAN-299).</summary>
+	private async Task SaveContactAsync( CancellationToken cancellationToken )
 	{
-		// Implement contact save logic here
-		// This would typically call a service method to persist the contact
+		if ( SelectedContact is { } contact )
+			await SaveContactCoreAsync( contact, cancellationToken );
 	}
+
+	/// <summary>Saves a contact; false when validation stopped it (the errors are shown).</summary>
+	private async Task<bool> SaveContactCoreAsync( SupplierContactModel contact, CancellationToken cancellationToken )
+	{
+		IsSavingContact = true;
+		try
+		{
+			if ( _contactValidator != null )
+			{
+				var validation = await _contactValidator.ValidateAsync( contact, cancellationToken );
+				if ( !validation.IsValid )
+				{
+					ShowContactMessage( string.Join( "\n", validation.Errors ) );
+					return false;
+				}
+			}
+
+			// The values that go to the database. The fields stay editable while the save runs, so afterwards the
+			// contact only counts as saved when it still has these values (CodeRabbit, PR #65).
+			var sent = (contact.Name, contact.Mail, contact.Phone, contact.ContactTypeId);
+			var parameters = CreateContactParameters( contact );
+			if ( IsNew( contact ) )
+				contact.SupplierContactId = await _contactService.InsertNewContactAsync( parameters, cancellationToken );
+			else
+				await _contactService.UpdateContactAsync( parameters, cancellationToken );
+
+			contact.RefreshContactTypeName();
+			_contactSnapshots [ contact ] = sent;
+			if ( (contact.Name, contact.Mail, contact.Phone, contact.ContactTypeId) == sent )
+				_editedContacts.Remove( contact );
+			else
+				_editedContacts.Add( contact );
+
+			RaiseContactState();
+			return true;
+		}
+		finally
+		{
+			IsSavingContact = false;
+		}
+	}
+
+	internal static Dictionary<string, object?> CreateContactParameters( SupplierContactModel contact ) => new()
+	{
+		{ $"@{DBNames.SupplierContactFieldNameId}", contact.SupplierContactId },
+		{ $"@{DBNames.SupplierContactFieldNameSupplierId}", contact.SupplierId },
+		{ $"@{DBNames.SupplierContactFieldNameTypeId}", contact.ContactTypeId == 0 ? null : contact.ContactTypeId },
+		{ $"@{DBNames.SupplierContactFieldNameName}", contact.Name?.Trim() },
+		{ $"@{DBNames.SupplierContactFieldNameMail}", string.IsNullOrWhiteSpace( contact.Mail ) ? null : contact.Mail.Trim() },
+		{ $"@{DBNames.SupplierContactFieldNamePhone}", string.IsNullOrWhiteSpace( contact.Phone ) ? null : contact.Phone.Trim() }
+	};
 	#endregion
 
 
@@ -266,6 +573,12 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 	// Override SelectedItem changed om DefaultSupplier te zetten
 	protected override void OnSelectedItemChanged( SupplierModel? oldValue, SupplierModel? newValue )
 	{
+		// Switching supplier while a contact of the old one has unsaved changes: ask first (KAN-299). The grid has
+		// already moved, so "stay" (or "save", which continues after the save) goes back to the old supplier below.
+		var pendingContact = _selectedContact;
+		var stay = !_suppressContactQuestion && oldValue != null && pendingContact?.SupplierId == oldValue.Id &&
+			!ConfirmLeaveContact( () => SelectedItem = newValue );
+
 		base.OnSelectedItemChanged( oldValue, newValue );
 
 		SelectedCurrency = SupplierCurrency.FirstOrDefault( c => c.CurrencyId == newValue?.CurrencyId );
@@ -276,6 +589,15 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 		ObserveBackgroundTask( LoadOrderHistoryAsync( newValue ) );
 
 		OpenWebsiteCommand.NotifyCanExecuteChanged();
+
+		if ( stay )
+		{
+			RunOnUi( () =>
+			{
+				SelectedItem = oldValue;
+				SelectContactWithoutQuestion( pendingContact );
+			} );
+		}
 	}
 
 	#region Order history tab (KAN-81)

@@ -19,11 +19,25 @@ public class NavigationViewModel : INotifyPropertyChanged
 	readonly ObservableCollection<NavigationModel> MetadataCountriesSubItems = [];
 
 	private object? _currentView;
+	private int _navigationAttempt;
 	public object? CurrentView
 	{
 		get => _currentView;
 		set
 		{
+			if ( ReferenceEquals( _currentView, value ) )
+				return;
+
+			// The screen on display may hold unsaved changes: it asks first (KAN-299). After a save it opens the new
+			// screen itself, but only when the user did not navigate again in the meantime (CodeRabbit, PR #65).
+			var attempt = ++_navigationAttempt;
+			if ( _currentView is FrameworkElement { DataContext: ILeaveGuard guard } && !guard.ConfirmLeave( () =>
+				{
+					if ( attempt == _navigationAttempt )
+						CurrentView = value;
+				} ) )
+				return;
+
 			_currentView = value;
 			OnPropertyChanged();
 		}

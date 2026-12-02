@@ -15306,5 +15306,53 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("ProjectChartsNoData", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Kies een functie voor de contactpersoon.
+        /// </summary>
+        public static string ContactValidationFunctionRequired {
+            get {
+                return ResourceManager.GetString("ContactValidationFunctionRequired", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De contactpersoon &apos;{0}&apos; is nog niet opgeslagen.\n\nJa: opslaan\nNee: wijzigingen negeren\nAnnuleren: terug naar de contactpersoon.
+        /// </summary>
+        public static string SupplierContactUnsavedQuestion {
+            get {
+                return ResourceManager.GetString("SupplierContactUnsavedQuestion", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to nieuwe contactpersoon.
+        /// </summary>
+        public static string SupplierContactNewName {
+            get {
+                return ResourceManager.GetString("SupplierContactNewName", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opslaan.
+        /// </summary>
+        public static string UnsavedChoiceSave {
+            get {
+                return ResourceManager.GetString("UnsavedChoiceSave", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Negeren.
+        /// </summary>
+        public static string UnsavedChoiceDiscard {
+            get {
+                return ResourceManager.GetString("UnsavedChoiceDiscard", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Annuleren.
+        /// </summary>
+        public static string UnsavedChoiceCancel {
+            get {
+                return ResourceManager.GetString("UnsavedChoiceCancel", resourceCulture);
+            }
+        }
     }
 }
