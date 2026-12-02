@@ -140,4 +140,30 @@ public class ContactService : IContactService
 		return count > 0;
 	}
 
+	public string ContactNameExistsForSupplierQuery =
+		$"SELECT COUNT({DBNames.SupplierContactFieldNameId}) " +
+		$"FROM {DBNames.Database}.{DBNames.SupplierContactTable} " +
+		$"WHERE {DBNames.SupplierContactFieldNameSupplierId} = @{DBNames.SupplierContactFieldNameSupplierId} " +
+		$"AND {DBNames.SupplierContactFieldNameId} <> @{DBNames.SupplierContactFieldNameId} " +
+		$"AND LOWER({DBNames.SupplierContactFieldNameName}) = LOWER(@{DBNames.SupplierContactFieldNameName})";
+
+	public Task<bool> NameExistsForSupplierAsync( int supplierId, string? contactName, int excludeContactId ) =>
+		NameExistsForSupplierAsync( supplierId, contactName, excludeContactId, CancellationToken.None );
+
+	public async Task<bool> NameExistsForSupplierAsync( int supplierId, string? contactName, int excludeContactId, CancellationToken cancellationToken )
+	{
+		if ( string.IsNullOrWhiteSpace( contactName ) )
+			return false;
+
+		var parameters = new Dictionary<string, object>
+		{
+			{ $"@{DBNames.SupplierContactFieldNameSupplierId}", supplierId },
+			{ $"@{DBNames.SupplierContactFieldNameId}", excludeContactId },
+			{ $"@{DBNames.SupplierContactFieldNameName}", contactName.Trim() }
+		};
+
+		var count = await _dataService.ExecuteScalarAsync<int>( ContactNameExistsForSupplierQuery, parameters, cancellationToken );
+		return count > 0;
+	}
+
 }

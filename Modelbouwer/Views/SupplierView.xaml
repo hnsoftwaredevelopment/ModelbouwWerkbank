@@ -618,6 +618,13 @@
                                     ToolTip="{x:Static language:Language.toolbarButtonActionSaveContact}">
                                     <Image Style="{DynamicResource ToolBarSaveIcon}" />
                                 </Button>
+
+                                <!-- KAN-299: the contact on screen is new or edited and not saved yet -->
+                                <TextBlock Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Text="{x:Static language:Language.generalUnsavedChanges}"
+                                           Visibility="{Binding HasUnsavedContactChanges, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                           Style="{DynamicResource TextBlockUnsavedChangesWarning}" />
                             </StackPanel>
                             <!--#endregion-->
 

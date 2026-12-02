@@ -491,7 +491,7 @@ public class SupplierPageViewModelTests
 	}
 
 	[TestMethod]
-	public void DeleteContactCommand_RemovesContact()
+	public async Task DeleteContactCommand_RemovesContact()
 	{
 		// Arrange
 		var supplier = new SupplierModel { Id = 1 };
@@ -500,13 +500,15 @@ public class SupplierPageViewModelTests
 		_viewModel.Contacts.Add( contact );
 		_viewModel.FilteredContacts.Add( contact );
 		_viewModel.SelectedContact = contact;
+		_viewModel.ConfirmDeleteContact = _ => true;
 
 		// Act
-		_viewModel.DeleteContactCommand.Execute( null );
+		await _viewModel.DeleteContactCommand.ExecuteAsync( null );
 
 		// Assert
 		Assert.AreEqual( 0, _viewModel.FilteredContacts.Count );
 		Assert.AreEqual( 0, _viewModel.Contacts.Count );
+		_mockContactService.Verify( s => s.DeleteContactAsync( 1, It.IsAny<CancellationToken>() ), Times.Once, "KAN-299: the delete reaches the database." );
 	}
 
 	[TestMethod]

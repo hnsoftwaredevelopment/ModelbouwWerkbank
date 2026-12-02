@@ -5100,4 +5100,22 @@ PowerShell:
   <data name="ProjectChartsNoData" xml:space="preserve">
     <value>No hours or materials have been booked on this project yet.</value>
   </data>
+  <data name="ContactValidationFunctionRequired" xml:space="preserve">
+    <value>Choose a function for the contact person</value>
+  </data>
+  <data name="SupplierContactUnsavedQuestion" xml:space="preserve">
+    <value>The contact person &apos;{0}&apos; has not been saved yet. What do you want to do?</value>
+  </data>
+  <data name="SupplierContactNewName" xml:space="preserve">
+    <value>new contact person</value>
+  </data>
+  <data name="UnsavedChoiceSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="UnsavedChoiceDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="UnsavedChoiceCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
 </root>

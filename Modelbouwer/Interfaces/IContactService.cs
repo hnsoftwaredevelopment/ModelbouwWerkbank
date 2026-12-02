@@ -13,5 +13,9 @@ public interface IContactService
 	Task<bool> NameExistsAsync( string? contactName );
 	Task<bool> NameExistsAsync( string? contactName, CancellationToken cancellationToken );
 
+	/// <summary>True when the supplier already has another contact with this name (KAN-299).</summary>
+	Task<bool> NameExistsForSupplierAsync( int supplierId, string? contactName, int excludeContactId );
+	Task<bool> NameExistsForSupplierAsync( int supplierId, string? contactName, int excludeContactId, CancellationToken cancellationToken );
+
 
 }

@@ -24,6 +24,14 @@ public class NavigationViewModel : INotifyPropertyChanged
 		get => _currentView;
 		set
 		{
+			if ( ReferenceEquals( _currentView, value ) )
+				return;
+
+			// The screen on display may hold unsaved changes: it asks first (KAN-299). After a save it opens the new
+			// screen itself.
+			if ( _currentView is FrameworkElement { DataContext: ILeaveGuard guard } && !guard.ConfirmLeave( () => CurrentView = value ) )
+				return;
+
 			_currentView = value;
 			OnPropertyChanged();
 		}
