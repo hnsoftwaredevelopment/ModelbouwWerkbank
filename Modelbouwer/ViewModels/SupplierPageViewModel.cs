@@ -158,6 +158,11 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>,
 		if ( contact == null || !IsUnsaved( contact ) )
 			return true;
 
+		// A save is running: stay until it is done. Asking now could discard a contact that is being inserted, or
+		// start a second insert of the same contact (CodeRabbit, PR #65).
+		if ( IsSavingContact )
+			return false;
+
 		var name = string.IsNullOrWhiteSpace( contact.Name ) ? Lang.SupplierContactNewName : contact.Name;
 		switch ( AskUnsavedContact( string.Format( CultureInfo.CurrentCulture, Lang.SupplierContactUnsavedQuestion, name ) ) )
 		{
@@ -374,7 +379,7 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>,
 
 	#region CRUD Contacts
 	private IRelayCommand? _addContactCommand;
-	public IRelayCommand AddContactCommand => _addContactCommand ??= new RelayCommand( AddContact );
+	public IRelayCommand AddContactCommand => _addContactCommand ??= new RelayCommand( AddContact, () => !IsSavingContact );
 
 	private IAsyncRelayCommand? _deleteContactCommand;
 	public IAsyncRelayCommand DeleteContactCommand => _deleteContactCommand ??= new AsyncRelayCommand( DeleteContactAsync, () => SelectedContact != null && !IsSavingContact );
@@ -407,6 +412,7 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>,
 
 	private void NotifyContactCommandsCanExecuteChanged()
 	{
+		_addContactCommand?.NotifyCanExecuteChanged();
 		_deleteContactCommand?.NotifyCanExecuteChanged();
 		_saveContactCommand?.NotifyCanExecuteChanged();
 	}
@@ -517,6 +523,9 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>,
 				}
 			}
 
+			// The values that go to the database. The fields stay editable while the save runs, so afterwards the
+			// contact only counts as saved when it still has these values (CodeRabbit, PR #65).
+			var sent = (contact.Name, contact.Mail, contact.Phone, contact.ContactTypeId);
 			var parameters = CreateContactParameters( contact );
 			if ( IsNew( contact ) )
 				contact.SupplierContactId = await _contactService.InsertNewContactAsync( parameters, cancellationToken );
@@ -524,8 +533,12 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>,
 				await _contactService.UpdateContactAsync( parameters, cancellationToken );
 
 			contact.RefreshContactTypeName();
-			_editedContacts.Remove( contact );
-			_contactSnapshots [ contact ] = (contact.Name, contact.Mail, contact.Phone, contact.ContactTypeId);
+			_contactSnapshots [ contact ] = sent;
+			if ( (contact.Name, contact.Mail, contact.Phone, contact.ContactTypeId) == sent )
+				_editedContacts.Remove( contact );
+			else
+				_editedContacts.Add( contact );
+
 			RaiseContactState();
 			return true;
 		}

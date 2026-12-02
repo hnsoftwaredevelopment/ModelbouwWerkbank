@@ -293,7 +293,56 @@ public class SupplierContactsTests
 	{
 		var source = File.ReadAllText( Path.Combine( RepoRoot(), "Modelbouwer", "ViewModels", "NavigationViewModel.cs" ) );
 
-		StringAssert.Contains( source, "DataContext: ILeaveGuard guard } && !guard.ConfirmLeave( () => CurrentView = value )" );
+		StringAssert.Contains( source, "DataContext: ILeaveGuard guard } && !guard.ConfirmLeave( () =>" );
+		StringAssert.Contains( source, "if ( attempt == _navigationAttempt )", "A save that finishes late does not undo a later navigation (CodeRabbit, PR #65)." );
+	}
+
+	[TestMethod]
+	public async Task WhileSaving_LeavingIsRefusedWithoutASecondSave()
+	{
+		// CodeRabbit, PR #65: a second "save" or a "discard" during the insert gave a double or a lost contact.
+		var vm = await CreateAsync();
+		var insert = new TaskCompletionSource<int>();
+		_contacts.Setup( s => s.InsertNewContactAsync( It.IsAny<Dictionary<string, object?>>(), It.IsAny<CancellationToken>() ) ).Returns( insert.Task );
+		vm.AddContactCommand.Execute( null );
+		var contact = vm.SelectedContact!;
+		contact.Name = "Matthias";
+
+		var save = vm.SaveContactCommand.ExecuteAsync( null );
+
+		Assert.IsFalse( vm.AddContactCommand.CanExecute( null ) );
+		Assert.IsFalse( vm.ConfirmLeave( () => Assert.Fail( "Must not continue." ) ), "Stay until the save is done; no question." );
+		vm.SelectedItem = Krikke;
+		Assert.AreSame( Cornwall, vm.SelectedItem );
+
+		insert.SetResult( 42 );
+		await save;
+
+		Assert.AreEqual( 42, contact.SupplierContactId );
+		_contacts.Verify( s => s.InsertNewContactAsync( It.IsAny<Dictionary<string, object?>>(), It.IsAny<CancellationToken>() ), Times.Once );
+		Assert.IsTrue( vm.Contacts.Contains( contact ) );
+	}
+
+	[TestMethod]
+	public async Task EditDuringTheSave_StaysUnsaved()
+	{
+		// CodeRabbit, PR #65: an edit made while the update ran was marked as saved.
+		var vm = await CreateAsync();
+		var update = new TaskCompletionSource();
+		_contacts.Setup( s => s.UpdateContactAsync( It.IsAny<Dictionary<string, object?>>(), It.IsAny<CancellationToken>() ) ).Returns( update.Task );
+		var contact = vm.SelectedContact!;
+		contact.Mail = "eerste@cornwall.co.uk";
+
+		var save = vm.SaveContactCommand.ExecuteAsync( null );
+		contact.Mail = "tweede@cornwall.co.uk";
+		update.SetResult();
+		await save;
+
+		Assert.IsTrue( vm.HasUnsavedContactChanges, "The second address is not in the database yet." );
+
+		vm.AskUnsavedContact = _ => UnsavedChoice.Discard;
+		Assert.IsTrue( vm.ConfirmLeave( () => { } ) );
+		Assert.AreEqual( "eerste@cornwall.co.uk", contact.Mail, "Discard goes back to what was saved." );
 	}
 
 	[TestMethod]
