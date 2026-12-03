@@ -166,9 +166,13 @@ public static partial class WebProductParser
 		// The same photo in another size (PrestaShop: 7072-home_default and 7072-thickbox_default; size suffixes;
 		// query strings): keep one, the later one, because shops list the large version last.
 		var key = ImageKey( absolute );
+		// Occre lists the same photo over https (JSON-LD) and http (og:image): keep the https one.
 		var same = info.Images.FindIndex( existing => ImageKey( new Uri( existing ) ) == key );
 		if ( same >= 0 )
-			info.Images [ same ] = text;
+		{
+			if ( absolute.Scheme == "https" || !info.Images [ same ].StartsWith( "https:", StringComparison.OrdinalIgnoreCase ) )
+				info.Images [ same ] = text;
+		}
 		else
 			info.Images.Add( text );
 	}
@@ -182,7 +186,10 @@ public static partial class WebProductParser
 	/// <summary>The image without size markers, to recognise the same photo in different sizes.</summary>
 	internal static string ImageKey( Uri image )
 	{
-		var path = ImageSizeMarker().Replace( image.GetLeftPart( UriPartial.Path ).ToLowerInvariant(), string.Empty );
+		// Without the scheme: http and https of the same photo are one photo. A port other than the standard one is a
+		// different source and stays in the key.
+		var host = image.IsDefaultPort ? image.Host : $"{image.Host}:{image.Port}";
+		var path = ImageSizeMarker().Replace( ( host + image.AbsolutePath ).ToLowerInvariant(), string.Empty );
 		var parameters = image.Query.TrimStart( '?' )
 			.Split( '&', StringSplitOptions.RemoveEmptyEntries )
 			.Where( parameter => !ImageSizeParameters.Contains( parameter.Split( '=' ) [ 0 ] ) )

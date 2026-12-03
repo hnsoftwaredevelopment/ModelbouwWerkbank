@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -44,12 +45,14 @@ public partial class ProductFromUrlViewModel : AsyncObservableObject
 	private readonly List<SupplierModel> _suppliers;
 	private readonly List<string?> _existingCodes;
 	private readonly string? _userCurrency;
+	private readonly IBrowserPageLoader? _browser;
 	private CancellationTokenSource? _fetch;
 
 	public ProductFromUrlViewModel( IWebPageClient client, IEnumerable<BrandModel> brands, IEnumerable<SupplierModel> suppliers,
-		IEnumerable<string?> existingCodes, string? userCurrency )
+		IEnumerable<string?> existingCodes, string? userCurrency, IBrowserPageLoader? browser = null )
 	{
 		_client = client;
+		_browser = browser;
 		_brands = brands.Where( b => b.BrandId > 0 ).OrderBy( b => b.BrandName ).ToList();
 		_suppliers = suppliers.Where( s => s.Id > 0 ).OrderBy( s => s.Name ).ToList();
 		_existingCodes = existingCodes.ToList();
@@ -159,7 +162,7 @@ public partial class ProductFromUrlViewModel : AsyncObservableObject
 		_fetchedUrl = url;
 		try
 		{
-			var html = await _client.GetPageAsync( url, token );
+			var html = await GetPageAsync( url, token );
 			var info = WebProductParser.Parse( html, url );
 			ApplyProposal( info );
 			Message = info.HasProductData ? Lang.ProductFromUrlHint : Lang.ProductFromUrlNoData;
@@ -178,6 +181,31 @@ public partial class ProductFromUrlViewModel : AsyncObservableObject
 		finally
 		{
 			IsBusy = false;
+		}
+	}
+
+	/// <summary>
+	/// The page with a plain request; when the shop refuses that (429 or 403, Shopify shops such as Occre), once more
+	/// through the built-in browser, which the shop does serve (KAN-304).
+	/// </summary>
+	private async Task<string> GetPageAsync( string url, CancellationToken token )
+	{
+		try
+		{
+			return await _client.GetPageAsync( url, token );
+		}
+		catch ( WebPageException refused ) when ( _browser != null && refused.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.Forbidden )
+		{
+			Message = Lang.ProductFromUrlTryingBrowser;
+			try
+			{
+				return await _browser.GetPageAsync( url, token );
+			}
+			catch ( Exception failed ) when ( failed is not OperationCanceledException )
+			{
+				// Also a browser that cannot start (COM error): the user gets the reason and fills in by hand.
+				throw new WebPageException( string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlBrowserFailed, refused.Message, failed.Message ), refused.StatusCode );
+			}
 		}
 	}
 

@@ -133,9 +133,11 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 			ISupplierService supplierService,
 			IStockService stockService,
 			IEntityValidator<ProductModel> validator, IWhereUsedService? whereUsedService = null,
-			IWebPageClient? webPageClient = null ) : base( validator, whereUsedService )
+			IWebPageClient? webPageClient = null,
+			IBrowserPageLoader? browserPageLoader = null ) : base( validator, whereUsedService )
 	{
 		_webPageClient = webPageClient;
+		_browserPageLoader = browserPageLoader;
 		_stockService = stockService;
 		_dataService = dataService;
 		_brandService = brandService;
@@ -354,6 +356,9 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	#region Product from URL (KAN-303)
 	private readonly IWebPageClient? _webPageClient;
 
+	/// <summary>Loads the page through the built-in browser when a shop refuses the plain request (KAN-304).</summary>
+	private readonly IBrowserPageLoader? _browserPageLoader;
+
 	/// <summary>The supplier link of a product taken over from a URL; saved right after the product is inserted.</summary>
 	private ProductSupplierModel? _pendingSupplierLink;
 
@@ -399,7 +404,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 			return;
 		}
 
-		var dialog = new ProductFromUrlViewModel( _webPageClient, ProductBrand, Suppliers, Items.Select( p => p.ProductCode ), UserCurrency() );
+		var dialog = new ProductFromUrlViewModel( _webPageClient, ProductBrand, Suppliers, Items.Select( p => p.ProductCode ), UserCurrency(), _browserPageLoader );
 		var result = ShowProductFromUrl( dialog );
 		if ( result == null )
 			return;

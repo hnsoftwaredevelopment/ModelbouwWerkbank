@@ -34,6 +34,7 @@
     <PackageReference Include="ClosedXML" Version="0.105.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="MySql.Data" Version="9.5.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3485.44" />
     <PackageReference Include="Syncfusion.DataGridExcelExport.Wpf" Version="32.1.21" />
     <PackageReference Include="Syncfusion.GridExcelExport.Wpf" Version="32.1.21" />
     <PackageReference Include="Syncfusion.Licensing" Version="32.1.21" />

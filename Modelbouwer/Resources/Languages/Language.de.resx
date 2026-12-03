@@ -5244,4 +5244,13 @@ PowerShell:
   <data name="ProductFromUrlSupplierLinkFailed" xml:space="preserve">
     <value>Das Produkt wurde gespeichert, die Verknüpfung mit dem Lieferanten jedoch nicht: {0}. Klicken Sie bei Lieferanten auf Speichern, um es erneut zu versuchen.</value>
   </data>
+  <data name="ProductFromUrlTryingBrowser" xml:space="preserve">
+    <value>Der Webshop lehnt eine normale Anfrage ab. Die Seite wird jetzt über den eingebauten Browser geladen...</value>
+  </data>
+  <data name="ProductFromUrlBrowserFailed" xml:space="preserve">
+    <value>{0} Auch über den eingebauten Browser hat es nicht geklappt: {1}</value>
+  </data>
+  <data name="ProductFromUrlBrowserMissing" xml:space="preserve">
+    <value>Der eingebaute Browser (WebView2 Runtime) ist nicht installiert.</value>
+  </data>
 </root>

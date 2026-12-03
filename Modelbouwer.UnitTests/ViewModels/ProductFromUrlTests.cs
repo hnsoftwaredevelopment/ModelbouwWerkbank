@@ -541,6 +541,12 @@ public class ProductFromUrlTests
 		Assert.AreEqual(
 			WebProductParser.ImageKey( new Uri( "https://shop.nl/foto.jpg?w=100&v=3" ) ),
 			WebProductParser.ImageKey( new Uri( "https://shop.nl/foto.jpg?width=800" ) ) );
+		Assert.AreNotEqual(
+			WebProductParser.ImageKey( new Uri( "http://shop.nl:8080/a.jpg" ) ),
+			WebProductParser.ImageKey( new Uri( "http://shop.nl:8081/a.jpg" ) ), "Another port is another source." );
+		Assert.AreEqual(
+			WebProductParser.ImageKey( new Uri( "http://shop.nl/a.jpg" ) ),
+			WebProductParser.ImageKey( new Uri( "https://shop.nl/a.jpg" ) ), "Standard ports: http and https are one photo." );
 	}
 
 	[TestMethod]
@@ -595,6 +601,86 @@ public class ProductFromUrlTests
 		{
 			CultureInfo.CurrentCulture = culture;
 		}
+	}
+
+	// ---- KAN-304: built-in browser for shops that refuse a plain request ----
+
+	private const string OccreUrl = "https://occre.com/en/products/negro-20-ml";
+
+	private const string OccrePage = """
+		<meta property="og:image" content="http://occre.com/cdn/shop/files/negro_19396.webp?v=1768549141">
+		<script type="application/ld+json">{ "@context": "http://schema.org/", "@type": "Product", "name": "Black Acrylic Paint 20 ml",
+		  "sku": "19396", "brand": { "@type": "Brand", "name": "OcCre" },
+		  "image": [ "https:\/\/occre.com\/cdn\/shop\/files\/negro_19396.webp?v=1768549141&width=1200" ],
+		  "offers": [ { "@type": "Offer", "price": "2.99", "priceCurrency": "EUR" } ] }</script>
+		""";
+
+	private static ProductFromUrlViewModel WindowWithBrowser( Mock<IWebPageClient> client, Mock<IBrowserPageLoader> browser )
+	{
+		ProductFromUrlViewModel.CreatePreview = _ => null;
+		return new ProductFromUrlViewModel( client.Object, [ Occre ], [ OccreSupplier ], [ ], "EUR", browser.Object );
+	}
+
+	[TestMethod]
+	[DataRow( HttpStatusCode.TooManyRequests )]
+	[DataRow( HttpStatusCode.Forbidden )]
+	public async Task Fetch_RefusedBySite_LoadsThePageThroughTheBrowser( HttpStatusCode status )
+	{
+		var client = new Mock<IWebPageClient>();
+		client.Setup( c => c.GetPageAsync( OccreUrl, It.IsAny<CancellationToken>() ) ).ThrowsAsync( new WebPageException( "geweigerd", status ) );
+		var browser = new Mock<IBrowserPageLoader>();
+		browser.Setup( b => b.GetPageAsync( OccreUrl, It.IsAny<CancellationToken>() ) ).ReturnsAsync( OccrePage );
+		var vm = WindowWithBrowser( client, browser );
+		vm.Url = OccreUrl;
+
+		await vm.FetchAsync();
+
+		Assert.AreEqual( Lang.ProductFromUrlHint, vm.Message );
+		Assert.AreEqual( "Black Acrylic Paint 20 ml", vm.Name );
+		Assert.AreEqual( "19396", vm.ArticleNumber );
+		Assert.AreEqual( 2.99.ToString( "0.00", CultureInfo.CurrentCulture ), vm.CostPriceText );
+		Assert.AreSame( Occre, vm.SelectedBrand );
+		Assert.AreSame( OccreSupplier, vm.SelectedSupplier );
+	}
+
+	[TestMethod]
+	public async Task Fetch_OtherHttpError_DoesNotUseTheBrowser()
+	{
+		var client = new Mock<IWebPageClient>();
+		client.Setup( c => c.GetPageAsync( OccreUrl, It.IsAny<CancellationToken>() ) ).ThrowsAsync( new WebPageException( "niet gevonden", HttpStatusCode.NotFound ) );
+		var browser = new Mock<IBrowserPageLoader>();
+		var vm = WindowWithBrowser( client, browser );
+		vm.Url = OccreUrl;
+
+		await vm.FetchAsync();
+
+		Assert.AreEqual( "niet gevonden", vm.Message );
+		browser.Verify( b => b.GetPageAsync( It.IsAny<string>(), It.IsAny<CancellationToken>() ), Times.Never );
+	}
+
+	[TestMethod]
+	public async Task Fetch_BrowserFailsToo_ShowsBothReasons()
+	{
+		var client = new Mock<IWebPageClient>();
+		client.Setup( c => c.GetPageAsync( OccreUrl, It.IsAny<CancellationToken>() ) ).ThrowsAsync( new WebPageException( "geweigerd.", HttpStatusCode.TooManyRequests ) );
+		var browser = new Mock<IBrowserPageLoader>();
+		browser.Setup( b => b.GetPageAsync( OccreUrl, It.IsAny<CancellationToken>() ) ).ThrowsAsync( new System.Runtime.InteropServices.COMException( "geen browser" ) );
+		var vm = WindowWithBrowser( client, browser );
+		vm.Url = OccreUrl;
+
+		await vm.FetchAsync();
+
+		StringAssert.Contains( vm.Message, "geweigerd." );
+		StringAssert.Contains( vm.Message, "geen browser" );
+		Assert.IsTrue( vm.HasResult, "The user can still fill in the fields by hand." );
+	}
+
+	[TestMethod]
+	public void Parser_SamePhotoOverHttpAndHttps_KeepsTheHttpsOne()
+	{
+		var info = WebProductParser.Parse( OccrePage, OccreUrl );
+
+		Assert.AreEqual( "https://occre.com/cdn/shop/files/negro_19396.webp?v=1768549141&width=1200", info.Images.Single() );
 	}
 
 	private static async Task WaitUntilAsync( Func<bool> condition )

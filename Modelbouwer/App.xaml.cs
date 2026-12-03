@@ -126,6 +126,7 @@ public partial class App : Application
 		services.AddScoped<IWorkTypeService, WorkTypeService>();
 		services.AddScoped<IWhereUsedService, WhereUsedService>();
 		services.AddSingleton<IWebPageClient, WebPageClient>();
+		services.AddSingleton<IBrowserPageLoader, WebView2PageLoader>();
 
 		services.AddScoped<IEntityValidator<BrandModel>, BrandValidator>();
 		services.AddScoped<IEntityValidator<CategoryModel>, CategoryValidator>();
