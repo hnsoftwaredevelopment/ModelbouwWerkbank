@@ -26,6 +26,7 @@ public partial class ProductView : UserControl
 		_csvExportService = csvExportService;
 		_excelExportService = excelExportService;
 		Loaded += ProductView_Loaded;
+		Unloaded += ( _, _ ) => viewModel.PropertyChanged -= ViewModel_PropertyChanged;
 	}
 
 	private void ProductView_Loaded( object sender, RoutedEventArgs e )
@@ -38,7 +39,33 @@ public partial class ProductView : UserControl
 				SfDataGrid.UpdateLayout();
 				vm.VisibleProductCount = SfDataGrid.View?.Records.Count ?? 0;
 			};
+
+			vm.PropertyChanged -= ViewModel_PropertyChanged;
+			vm.PropertyChanged += ViewModel_PropertyChanged;
 		}
+	}
+
+	/// <summary>
+	/// After a (re)load, the grid can keep its current row on the first product while the view model selected another
+	/// one (for example the product just saved). Puts the grid on the selected product and scrolls it into view.
+	/// </summary>
+	private void ViewModel_PropertyChanged( object? sender, System.ComponentModel.PropertyChangedEventArgs e )
+	{
+		if ( e.PropertyName != nameof( ProductPageViewModel.IsLoading ) || sender is not ProductPageViewModel { IsLoading: false } )
+			return;
+
+		_ = Dispatcher.BeginInvoke( new Action( () =>
+		{
+			if ( DataContext is not ProductPageViewModel { SelectedItem: { } selected } )
+				return;
+
+			SfDataGrid.SelectedItem = selected;
+			SfDataGrid.CurrentItem = selected;
+
+			var rowIndex = SfDataGrid.ResolveToRowIndex( selected );
+			if ( rowIndex >= 0 )
+				SfDataGrid.ScrollInView( new RowColumnIndex( rowIndex, 0 ) );
+		} ), DispatcherPriority.Background );
 	}
 
 	private void ProductDataGrid_Loaded( object sender, RoutedEventArgs e )

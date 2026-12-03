@@ -653,4 +653,79 @@ public class ProductPageViewModelTests
 			await Task.Delay( 10 );
 		}
 	}
+
+	[TestMethod]
+	public void AddSupplier_EmptyNewRow_DoesNotShowUnsavedMessage()
+	{
+		_viewModel.SelectedItem = new ProductModel { ProductId = 5, ProductName = "Walnut dowel" };
+
+		_viewModel.AddSupplierCommand.Execute( null );
+
+		Assert.IsNotNull( _viewModel.SelectedSupplier );
+		Assert.IsFalse( _viewModel.HasUnsavedSupplierChanges );
+	}
+
+	[TestMethod]
+	public void AddSupplier_FillingInTheRow_ShowsUnsavedMessage()
+	{
+		_viewModel.SelectedItem = new ProductModel { ProductId = 5, ProductName = "Walnut dowel" };
+		_viewModel.AddSupplierCommand.Execute( null );
+
+		_viewModel.SelectedSupplier!.ProductNumber = "13010";
+
+		Assert.IsTrue( _viewModel.HasUnsavedSupplierChanges );
+	}
+
+	[TestMethod]
+	public void AddSupplier_ValuesWrittenBackUnchanged_DoNotShowUnsavedMessage()
+	{
+		_viewModel.SelectedItem = new ProductModel { ProductId = 5, ProductName = "Walnut dowel" };
+		_viewModel.AddSupplierCommand.Execute( null );
+
+		// What a screen does when it binds an empty row: no text becomes empty text, zero stays zero.
+		_viewModel.SelectedSupplier!.ProductNumber = null;
+		_viewModel.SelectedSupplier.URL = null;
+		_viewModel.SelectedSupplier.DefaultSupplier = null;
+		_viewModel.SelectedSupplier.ProductNumber = string.Empty;
+
+		Assert.IsFalse( _viewModel.HasUnsavedSupplierChanges );
+	}
+
+	[TestMethod]
+	public void EditingSupplier_UndoingTheEdit_RemovesUnsavedMessage()
+	{
+		_viewModel.SelectedItem = new ProductModel { ProductId = 5, ProductName = "Walnut dowel" };
+		_viewModel.AddSupplierCommand.Execute( null );
+
+		_viewModel.SelectedSupplier!.Price = 2.5;
+		Assert.IsTrue( _viewModel.HasUnsavedSupplierChanges );
+
+		_viewModel.SelectedSupplier.Price = 0;
+		Assert.IsFalse( _viewModel.HasUnsavedSupplierChanges );
+	}
+
+	[TestMethod]
+	public async Task SaveSupplier_ClearsUnsavedMessage()
+	{
+		_mockSupplierService.Setup( s => s.UpsertProductSupplierAsync( It.IsAny<Modelbouwer.Model.ProductSupplierModel>() ) ).ReturnsAsync( 42 );
+		_viewModel.SelectedItem = new ProductModel { ProductId = 5, ProductName = "Walnut dowel" };
+		_viewModel.AddSupplierCommand.Execute( null );
+		_viewModel.SelectedSupplier!.SupplierId = 3;
+		_viewModel.SelectedSupplier.Price = 2.95;
+
+		await _viewModel.SaveSupplierCommand.ExecuteAsync( null );
+
+		Assert.AreEqual( 42, _viewModel.SelectedSupplier.ProductSupplierId );
+		Assert.IsFalse( _viewModel.HasUnsavedSupplierChanges );
+	}
+
+	[TestMethod]
+	public void IsUserEditableSupplierProperty_KeysAndDisplayValuesAreNoEdits()
+	{
+		Assert.IsTrue( ProductPageViewModel.IsUserEditableSupplierProperty( nameof( Modelbouwer.Model.ProductSupplierModel.Price ) ) );
+		Assert.IsTrue( ProductPageViewModel.IsUserEditableSupplierProperty( nameof( Modelbouwer.Model.ProductSupplierModel.SupplierId ) ) );
+		Assert.IsFalse( ProductPageViewModel.IsUserEditableSupplierProperty( nameof( Modelbouwer.Model.ProductSupplierModel.ProductSupplierId ) ) );
+		Assert.IsFalse( ProductPageViewModel.IsUserEditableSupplierProperty( nameof( Modelbouwer.Model.ProductSupplierModel.ProductId ) ) );
+		Assert.IsFalse( ProductPageViewModel.IsUserEditableSupplierProperty( nameof( Modelbouwer.Model.ProductSupplierModel.CurrencySymbol ) ) );
+	}
 }

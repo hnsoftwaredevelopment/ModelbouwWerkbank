@@ -15,6 +15,12 @@ public partial class StorageLocationPickerDialog : Window
 		InitializeComponent();
 		DataContext = vm;
 
+		TreePickerAccept.Attach( StorageLocationTreeGrid, item =>
+		{
+			vm.SelectedStorageLocation = (StorageLocationModel)item;
+			vm.OkCommand.Execute( null );
+		} );
+
 		vm.CloseRequested += result =>
 		{
 			DialogResult = result;

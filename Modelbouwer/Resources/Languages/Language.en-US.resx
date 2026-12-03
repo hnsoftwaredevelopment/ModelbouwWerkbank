@@ -5118,4 +5118,130 @@ PowerShell:
   <data name="UnsavedChoiceCancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
+  <data name="ProductFromUrlButtonTooltip" xml:space="preserve">
+    <value>Add a product from a web shop URL</value>
+  </data>
+  <data name="ProductFromUrlWindowTitle" xml:space="preserve">
+    <value>Product from URL</value>
+  </data>
+  <data name="ProductFromUrlUrlLabel" xml:space="preserve">
+    <value>URL of the product page</value>
+  </data>
+  <data name="ProductFromUrlFetch" xml:space="preserve">
+    <value>Fetch</value>
+  </data>
+  <data name="ProductFromUrlFetching" xml:space="preserve">
+    <value>Fetching data...</value>
+  </data>
+  <data name="ProductFromUrlHint" xml:space="preserve">
+    <value>Check and complete. Nothing is saved until you click Save in Products.</value>
+  </data>
+  <data name="ProductFromUrlNoData" xml:space="preserve">
+    <value>No product data was found on this page. Please fill in the data yourself.</value>
+  </data>
+  <data name="ProductFromUrlInvalidUrl" xml:space="preserve">
+    <value>Enter a full URL, starting with https://</value>
+  </data>
+  <data name="ProductFromUrlNotReachable" xml:space="preserve">
+    <value>The website cannot be reached: {0}</value>
+  </data>
+  <data name="ProductFromUrlTimeout" xml:space="preserve">
+    <value>The website does not respond within 30 seconds.</value>
+  </data>
+  <data name="ProductFromUrlRefused" xml:space="preserve">
+    <value>The website refuses requests from the application (HTTP {0}). Please fill in the data yourself.</value>
+  </data>
+  <data name="ProductFromUrlHttpError" xml:space="preserve">
+    <value>The website returns an error (HTTP {0}).</value>
+  </data>
+  <data name="ProductFromUrlImageTooLarge" xml:space="preserve">
+    <value>The image is larger than 10 MB.</value>
+  </data>
+  <data name="ProductFromUrlSectionProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="ProductFromUrlSectionSupplier" xml:space="preserve">
+    <value>Supplier</value>
+  </data>
+  <data name="ProductFromUrlCode" xml:space="preserve">
+    <value>Product code</value>
+  </data>
+  <data name="ProductFromUrlName" xml:space="preserve">
+    <value>Product name</value>
+  </data>
+  <data name="ProductFromUrlBrand" xml:space="preserve">
+    <value>Brand</value>
+  </data>
+  <data name="ProductFromUrlNewBrand" xml:space="preserve">
+    <value>Create new brand: {0}</value>
+  </data>
+  <data name="ProductFromUrlDimensions" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="ProductFromUrlCostPrice" xml:space="preserve">
+    <value>Cost price</value>
+  </data>
+  <data name="ProductFromUrlCostPriceOtherCurrency" xml:space="preserve">
+    <value>Left empty: the price on the page is in {0}.</value>
+  </data>
+  <data name="ProductFromUrlDescription" xml:space="preserve">
+    <value>Detailed description</value>
+  </data>
+  <data name="ProductFromUrlSupplier" xml:space="preserve">
+    <value>Supplier</value>
+  </data>
+  <data name="ProductFromUrlNewSupplier" xml:space="preserve">
+    <value>Create new supplier: {0}</value>
+  </data>
+  <data name="ProductFromUrlArticleNumber" xml:space="preserve">
+    <value>Supplier article number</value>
+  </data>
+  <data name="ProductFromUrlUnitPrice" xml:space="preserve">
+    <value>Unit price</value>
+  </data>
+  <data name="ProductFromUrlSupplierDescription" xml:space="preserve">
+    <value>Supplier description</value>
+  </data>
+  <data name="ProductFromUrlWebsite" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="ProductFromUrlEan" xml:space="preserve">
+    <value>EAN</value>
+  </data>
+  <data name="ProductFromUrlImages" xml:space="preserve">
+    <value>Image (click to choose)</value>
+  </data>
+  <data name="ProductFromUrlNoImage" xml:space="preserve">
+    <value>No image</value>
+  </data>
+  <data name="ProductFromUrlAccept" xml:space="preserve">
+    <value>Use</value>
+  </data>
+  <data name="ProductFromUrlCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ProductFromUrlCodeRequired" xml:space="preserve">
+    <value>Fill in a product code.</value>
+  </data>
+  <data name="ProductFromUrlNameRequired" xml:space="preserve">
+    <value>Fill in a product name.</value>
+  </data>
+  <data name="ProductFromUrlInvalidPrice" xml:space="preserve">
+    <value>Enter a valid price or leave the field empty.</value>
+  </data>
+  <data name="ProductFromUrlCompleteHint" xml:space="preserve">
+    <value>Now fill in category, unit and storage location and click Save.</value>
+  </data>
+  <data name="ProductFromUrlCodeExists" xml:space="preserve">
+    <value>Product code &apos;{0}&apos; already exists. Change the code.</value>
+  </data>
+  <data name="ProductFromUrlUnsavedDraft" xml:space="preserve">
+    <value>There is already a new product that has not been saved. Save or delete it first.</value>
+  </data>
+  <data name="ProductFromUrlUnitPriceOtherCurrency" xml:space="preserve">
+    <value>The price on the page is in {0}, the supplier uses {1}. The unit price has therefore been left empty.</value>
+  </data>
+  <data name="ProductFromUrlSupplierLinkFailed" xml:space="preserve">
+    <value>The product has been saved, but the link to the supplier has not: {0}. Click Save under Suppliers to try again.</value>
+  </data>
 </root>

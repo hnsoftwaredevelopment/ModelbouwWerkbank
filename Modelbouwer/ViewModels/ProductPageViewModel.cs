@@ -89,8 +89,11 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	{
 		ps.PropertyChanged += ( s, e ) =>
 		{
-			// Only mark supplier changes, not product changes
-			HasUnsavedSupplierChanges = true;
+			// Only mark supplier changes, not product changes. The message shows when the selected supplier differs
+			// from how it was selected or saved, so values the screen writes back unchanged (an empty field, a key
+			// set by saving) leave it alone, and undoing an edit removes it again.
+			if ( !IsSavingSupplier && ReferenceEquals( s, SelectedSupplier ) && IsUserEditableSupplierProperty( e.PropertyName ) )
+				HasUnsavedSupplierChanges = SupplierState.Of( SelectedSupplier ) != _savedSupplierState;
 
 			if ( e.PropertyName == nameof( ProductSupplierModel.SupplierId ) )
 			{
@@ -98,6 +101,26 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 			}
 		};
 	}
+
+	/// <summary>The values of a supplier link a user edits; empty text and no text count as the same.</summary>
+	private readonly record struct SupplierState( int SupplierId, string ProductNumber, string ProductName, double Price, string Url, bool DefaultSupplier )
+	{
+		public static SupplierState Of( ProductSupplierModel? s ) => s == null
+			? default
+			: new( s.SupplierId, s.ProductNumber ?? string.Empty, s.ProductName ?? string.Empty, s.Price, s.URL ?? string.Empty, s.DefaultSupplier ?? false );
+	}
+
+	/// <summary>The selected supplier as it was selected or last saved.</summary>
+	private SupplierState _savedSupplierState;
+
+	/// <summary>The supplier fields a user edits; ids, names and symbols follow from these or from saving.</summary>
+	internal static bool IsUserEditableSupplierProperty( string? propertyName ) => propertyName is
+		nameof( ProductSupplierModel.SupplierId ) or
+		nameof( ProductSupplierModel.ProductNumber ) or
+		nameof( ProductSupplierModel.ProductName ) or
+		nameof( ProductSupplierModel.Price ) or
+		nameof( ProductSupplierModel.URL ) or
+		nameof( ProductSupplierModel.DefaultSupplier );
 
 	// Constructor
 	public ProductPageViewModel
@@ -109,8 +132,10 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 			IStorageLocationService storageLocationService,
 			ISupplierService supplierService,
 			IStockService stockService,
-			IEntityValidator<ProductModel> validator, IWhereUsedService? whereUsedService = null ) : base( validator, whereUsedService )
+			IEntityValidator<ProductModel> validator, IWhereUsedService? whereUsedService = null,
+			IWebPageClient? webPageClient = null ) : base( validator, whereUsedService )
 	{
+		_webPageClient = webPageClient;
 		_stockService = stockService;
 		_dataService = dataService;
 		_brandService = brandService;
@@ -158,6 +183,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		{
 			if ( SetProperty( ref _selectedSupplier, value ) )
 			{
+				_savedSupplierState = SupplierState.Of( value );
 				HasUnsavedSupplierChanges = false;
 
 				OnPropertyChanged( nameof( SelectedSupplierSupplier ) );
@@ -324,6 +350,205 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 
 	// Commands
 	public IRelayCommand AddProductCommand => AddCommand;
+
+	#region Product from URL (KAN-303)
+	private readonly IWebPageClient? _webPageClient;
+
+	/// <summary>The supplier link of a product taken over from a URL; saved right after the product is inserted.</summary>
+	private ProductSupplierModel? _pendingSupplierLink;
+
+	/// <summary>A link that could not be saved with its product; shown as unsaved, so Save under Suppliers tries again.</summary>
+	private ProductSupplierModel? _unsavedSupplierLink;
+
+	public IAsyncRelayCommand ProductFromUrlCommand => _productFromUrlCommand ??= new AsyncRelayCommand( ProductFromUrlAsync, () => _webPageClient != null );
+	private IAsyncRelayCommand? _productFromUrlCommand;
+
+	/// <summary>Shows the window; returns what the user takes over, or null. Replaced in tests.</summary>
+	internal Func<ProductFromUrlViewModel, ProductFromUrlResult?> ShowProductFromUrl { get; set; } = viewModel =>
+	{
+		var window = new ProductFromUrlWindow( viewModel ) { Owner = Application.Current?.MainWindow };
+		return window.ShowDialog() == true ? window.Result : null;
+	};
+
+	/// <summary>Shows a message after taking a product over. Replaced in tests.</summary>
+	internal Action<string> ShowProductFromUrlMessage { get; set; } = message =>
+		MessageBox.Show( message, Lang.ProductFromUrlWindowTitle, MessageBoxButton.OK, MessageBoxImage.Information );
+
+	/// <summary>The ISO code of the user's currency (from the language setting), for the cost price rule.</summary>
+	internal static string? UserCurrency()
+	{
+		try
+		{
+			return new RegionInfo( CultureInfo.CurrentCulture.Name ).ISOCurrencySymbol;
+		}
+		catch ( ArgumentException )
+		{
+			return null;
+		}
+	}
+
+	private async Task ProductFromUrlAsync( CancellationToken cancellationToken )
+	{
+		if ( _webPageClient == null )
+			return;
+
+		// The proposal fills a new product; a new product the user is still working on is not overwritten.
+		if ( Items.Any( p => p.ProductId == 0 ) )
+		{
+			ShowProductFromUrlMessage( Lang.ProductFromUrlUnsavedDraft );
+			return;
+		}
+
+		var dialog = new ProductFromUrlViewModel( _webPageClient, ProductBrand, Suppliers, Items.Select( p => p.ProductCode ), UserCurrency() );
+		var result = ShowProductFromUrl( dialog );
+		if ( result == null )
+			return;
+
+		await ApplyProductFromUrlAsync( result, cancellationToken );
+	}
+
+	/// <summary>
+	/// Takes a product from a URL over as a new, unsaved product: brand and supplier are created when asked, the
+	/// supplier link waits until the product is saved. The user completes category, unit and storage and saves.
+	/// </summary>
+	internal async Task ApplyProductFromUrlAsync( ProductFromUrlResult result, CancellationToken cancellationToken )
+	{
+		var brand = result.Brand;
+		if ( brand == null && !string.IsNullOrWhiteSpace( result.NewBrandName ) )
+		{
+			var brandId = await _brandService.InsertNewBrandAsync(
+				new Dictionary<string, object?> { { $"@{DBNames.BrandFieldNameName}", result.NewBrandName } }, cancellationToken );
+			brand = new BrandModel { BrandId = brandId, BrandName = result.NewBrandName };
+			ProductBrand.Add( brand );
+		}
+
+		var supplier = result.Supplier;
+		if ( supplier == null && !string.IsNullOrWhiteSpace( result.NewSupplierName ) )
+			supplier = await CreateSupplierAsync( result, cancellationToken );
+
+		// The unit price is kept in the supplier's currency: a page price in another currency is not stored as such.
+		var unitPrice = result.UnitPrice;
+		string? priceNote = null;
+		if ( unitPrice != null && supplier is { CurrencyId: > 0 } && !string.IsNullOrWhiteSpace( result.Currency ) )
+		{
+			var currencies = await _supplierService.GetAllCurrenciesAsync( cancellationToken ) ?? [];
+			var supplierCurrency = currencies.FirstOrDefault( c => c.CurrencyId == supplier.CurrencyId )?.CurrencyCode;
+			if ( !string.IsNullOrWhiteSpace( supplierCurrency ) && !string.Equals( supplierCurrency, result.Currency, StringComparison.OrdinalIgnoreCase ) )
+			{
+				unitPrice = null;
+				priceNote = string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlUnitPriceOtherCurrency, result.Currency, supplierCurrency );
+			}
+		}
+
+		AddCommand.Execute( null );
+		if ( SelectedItem is not { ProductId: 0 } product )
+			return;
+
+		product.ProductCode = result.Code;
+		product.ProductName = result.Name;
+		product.ProductDimensions = result.Dimensions;
+		product.ProductPrice = result.CostPrice ?? 0;
+		product.ProductBrandId = brand?.BrandId ?? 0;
+		product.ProductImage = result.Image;
+		product.ProductImageRotationAngle = 0;
+		product.ProductMemo = string.IsNullOrWhiteSpace( result.Description ) ? null : RtfText.FromPlainText( result.Description );
+		SelectedBrand = brand;
+		OnPropertyChanged( nameof( SelectedBrand ) );
+
+		_pendingSupplierLink = null;
+		if ( supplier != null )
+		{
+			var link = new ProductSupplierModel
+			{
+				ProductSupplierId = 0,
+				ProductId = 0,
+				SupplierId = supplier.Id,
+				SupplierName = supplier.Name,
+				CurrencyId = supplier.CurrencyId,
+				ProductNumber = result.ArticleNumber ?? string.Empty,
+				ProductName = result.SupplierDescription ?? result.Name,
+				Price = unitPrice ?? 0,
+				URL = result.Url,
+				DefaultSupplier = true
+			};
+			ProductSuppliers.Add( link );
+			FilteredSuppliers.Add( link );
+			HookSupplierPropertyChanged( link );
+			SelectedSupplier = link;
+			_pendingSupplierLink = link;
+			UpdateAvailableSuppliers();
+			RaiseSupplierCounters();
+		}
+
+		HasUnsavedChanges = true;
+		ShowProductFromUrlMessage( priceNote == null ? Lang.ProductFromUrlCompleteHint : $"{Lang.ProductFromUrlCompleteHint}\n\n{priceNote}" );
+	}
+
+	private async Task<SupplierModel> CreateSupplierAsync( ProductFromUrlResult result, CancellationToken cancellationToken )
+	{
+		var currencies = await _supplierService.GetAllCurrenciesAsync( cancellationToken ) ?? [];
+		var currencyId = currencies.FirstOrDefault( c => string.Equals( c.CurrencyCode, result.Currency, StringComparison.OrdinalIgnoreCase ) )?.CurrencyId;
+		// The shop's home page as the supplier's website, so the next product of this shop finds the supplier.
+		var url = Uri.TryCreate( result.Url, UriKind.Absolute, out var page ) ? $"{page.Scheme}://{page.Host}/" : result.Url;
+
+		var parameters = new Dictionary<string, object?>
+		{
+			{ $"@{DBNames.SupplierFieldNameId}", 0 },
+			{ $"@{DBNames.SupplierFieldNameCode}", result.NewSupplierCode },
+			{ $"@{DBNames.SupplierFieldNameName}", result.NewSupplierName },
+			{ $"@{DBNames.SupplierFieldNameAddress1}", null },
+			{ $"@{DBNames.SupplierFieldNameAddress2}", null },
+			{ $"@{DBNames.SupplierFieldNameZip}", null },
+			{ $"@{DBNames.SupplierFieldNameCity}", null },
+			{ $"@{DBNames.SupplierFieldNameUrl}", url },
+			{ $"@{DBNames.SupplierFieldNameShippingCosts}", 0d },
+			{ $"@{DBNames.SupplierFieldNameMinShippingCosts}", 0d },
+			{ $"@{DBNames.SupplierFieldNameOrderCosts}", 0d },
+			{ $"@{DBNames.SupplierFieldNameMinOrderCosts}", 0d },
+			{ $"@{DBNames.SupplierFieldNameCurrencyId}", currencyId },
+			{ $"@{DBNames.SupplierFieldNameCountryId}", null },
+			{ $"@{DBNames.SupplierFieldNameGeneralEmail}", null },
+			{ $"@{DBNames.SupplierFieldNameGeneralPhone}", null },
+			{ $"@{DBNames.SupplierFieldNameMemo}", null }
+		};
+
+		var id = await _supplierService.InsertNewSupplierAsync( parameters, cancellationToken );
+		var supplier = new SupplierModel { Id = id, Code = result.NewSupplierCode, Name = result.NewSupplierName, Url = url, CurrencyId = currencyId ?? 0 };
+		Suppliers.Add( supplier );
+		UpdateAvailableSuppliers();
+		return supplier;
+	}
+
+	/// <summary>Inserts the product and then the waiting supplier link of a product from a URL (KAN-303).</summary>
+	private async Task<int> InsertProductAsync( ProductModel item, CancellationToken cancellationToken )
+	{
+		var id = await _dataService.InsertNewProductAsync( CreateParameters( item ), cancellationToken );
+		_lastSelectedProductId = id;
+
+		var link = _pendingSupplierLink;
+		_pendingSupplierLink = null;
+		if ( link == null || !ProductSuppliers.Contains( link ) )
+			return id;
+
+		// The product is in the database now: a failing link must not fail the save, or saving again would add the
+		// product twice. The link stays on the screen, unsaved, so Save under Suppliers tries again.
+		link.ProductId = id;
+		try
+		{
+			link.ProductSupplierId = await _supplierService.UpsertProductSupplierAsync( link, cancellationToken );
+			if ( ReferenceEquals( link, SelectedSupplier ) )
+				_savedSupplierState = SupplierState.Of( link );
+			HasUnsavedSupplierChanges = false;
+		}
+		catch ( Exception ex ) when ( ex is not OperationCanceledException )
+		{
+			_unsavedSupplierLink = link;
+			ShowProductFromUrlMessage( string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlSupplierLinkFailed, ex.Message ) );
+		}
+
+		return id;
+	}
+	#endregion
 	public IAsyncRelayCommand SaveProductCommand => SaveCommand;
 	public IRelayCommand DeleteProductCommand => DeleteCommand;
 	public new IRelayCommand ClearSearchCommand => _clearSearchCommand ??= new RelayCommand( () => SearchText = string.Empty );
@@ -389,9 +614,8 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 
 		HookSupplierPropertyChanged( newSupplier );
 
+		// An empty new row is no change yet: the message appears once the user fills it in.
 		SelectedSupplier = newSupplier;
-
-		HasUnsavedSupplierChanges = true;
 
 		UpdateAvailableSuppliers();
 
@@ -402,6 +626,9 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	{
 		if ( SelectedSupplier == null )
 			return;
+
+		if ( ReferenceEquals( SelectedSupplier, _unsavedSupplierLink ) )
+			_unsavedSupplierLink = null;
 
 		ProductSuppliers.Remove( SelectedSupplier );
 		FilteredSuppliers.Remove( SelectedSupplier );
@@ -431,7 +658,10 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 
 			var id = await _supplierService.UpsertProductSupplierAsync( SelectedSupplier );
 			SelectedSupplier.ProductSupplierId = id;
+			_savedSupplierState = SupplierState.Of( SelectedSupplier );
 			HasUnsavedSupplierChanges = false;
+			if ( ReferenceEquals( SelectedSupplier, _unsavedSupplierLink ) )
+				_unsavedSupplierLink = null;
 
 			RaiseSupplierCounters();
 		}
@@ -535,6 +765,13 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		SelectedStorageLocation = ProductStorageLocation.FirstOrDefault( c => c.StorageId == newValue?.ProductStorageId );
 
 		UpdateFilteredSuppliers();
+
+		if ( _unsavedSupplierLink is { } unsaved && newValue != null && unsaved.ProductId == newValue.ProductId && FilteredSuppliers.Contains( unsaved ) )
+		{
+			SelectedSupplier = unsaved;
+			HasUnsavedSupplierChanges = true;
+		}
+
 		ObserveBackgroundTask( LoadStockHistoryAsync( newValue ) );
 	}
 
@@ -563,7 +800,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 
 	// Abstract overrides voor CRUD
 	protected override Task<List<ProductModel>> LoadItemsAsync( CancellationToken cancellationToken ) => _dataService.GetAllProductsAsync( cancellationToken );
-	protected override Task<int> InsertAsync( ProductModel item, CancellationToken cancellationToken ) => _dataService.InsertNewProductAsync( CreateParameters( item ), cancellationToken );
+	protected override Task<int> InsertAsync( ProductModel item, CancellationToken cancellationToken ) => InsertProductAsync( item, cancellationToken );
 	protected override Task UpdateAsync( ProductModel item, CancellationToken cancellationToken )
 	{
 		if ( SelectedItem == null )

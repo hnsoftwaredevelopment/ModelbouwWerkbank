@@ -389,8 +389,9 @@
                                     HorizontalAlignment="Left"
                                     HorizontalContentAlignment="Right"
                                     Style="{DynamicResource DefaultTextBox}"
+                                    helpers:NumericEntry.IsEnabled="True"
                                     Tag="{x:Static language:Language.metadataProductTabGeneralTabItemProjectFieldCostPriceTag}"
-                                    Text="{Binding SelectedItem.ProductPrice, Mode=TwoWay, StringFormat={}{0:N4}, ConverterCulture='nl-NL', UpdateSourceTrigger=PropertyChanged}"
+                                    Text="{Binding SelectedItem.ProductPrice, Mode=TwoWay, StringFormat={}{0:N2}, ConverterCulture='nl-NL', UpdateSourceTrigger=LostFocus}"
                                     ToolTip="{x:Static language:Language.metadataProductTabGeneralTabItemProjectFieldCostPriceTooltip}" />
 
                                 <CheckBox
@@ -585,8 +586,9 @@
                                             HorizontalAlignment="Left"
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource DefaultTextBox}"
+                                            helpers:NumericEntry.IsEnabled="True"
                                             Tag="{x:Static language:Language.metadataProductSupplierTabInfoTabItemSupplierProductPriceTag}"
-                                            Text="{Binding SelectedSupplier.Price, Mode=TwoWay, StringFormat={}{0:N2}, ConverterCulture='nl-NL', UpdateSourceTrigger=PropertyChanged}"
+                                            Text="{Binding SelectedSupplier.Price, Mode=TwoWay, StringFormat={}{0:N2}, ConverterCulture='nl-NL', UpdateSourceTrigger=LostFocus}"
                                             ToolTip="{x:Static language:Language.metadataProductSupplierTabInfoTabItemSupplierProductPriceTooltip}" />
                                     </StackPanel>
                                     <!--#endregion-->
@@ -892,6 +894,14 @@
                     Command="{Binding AddProductCommand}"
                     ToolTip="{x:Static language:Language.toolbarButtonActionNew}">
                     <Image Style="{DynamicResource ToolBarAddIcon}" />
+                </Button>
+
+                <!-- KAN-303: new product from the URL of a web shop -->
+                <Button
+                    Style="{StaticResource ActionBarButtonStyle}"
+                    Command="{Binding ProductFromUrlCommand}"
+                    ToolTip="{x:Static language:Language.ProductFromUrlButtonTooltip}">
+                    <Image Style="{DynamicResource ToolBarWebImportIcon}" />
                 </Button>
 
                 <Button

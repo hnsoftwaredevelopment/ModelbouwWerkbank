@@ -5118,4 +5118,130 @@ PowerShell:
   <data name="UnsavedChoiceCancel" xml:space="preserve">
     <value>Annuleren</value>
   </data>
+  <data name="ProductFromUrlButtonTooltip" xml:space="preserve">
+    <value>Product toevoegen uit een URL van een webwinkel</value>
+  </data>
+  <data name="ProductFromUrlWindowTitle" xml:space="preserve">
+    <value>Product uit URL</value>
+  </data>
+  <data name="ProductFromUrlUrlLabel" xml:space="preserve">
+    <value>URL van de productpagina</value>
+  </data>
+  <data name="ProductFromUrlFetch" xml:space="preserve">
+    <value>Ophalen</value>
+  </data>
+  <data name="ProductFromUrlFetching" xml:space="preserve">
+    <value>Gegevens ophalen...</value>
+  </data>
+  <data name="ProductFromUrlHint" xml:space="preserve">
+    <value>Controleer en vul aan. Er wordt niets opgeslagen tot je in Producten op Opslaan klikt.</value>
+  </data>
+  <data name="ProductFromUrlNoData" xml:space="preserve">
+    <value>Op deze pagina zijn geen productgegevens gevonden. Vul de gegevens zelf in.</value>
+  </data>
+  <data name="ProductFromUrlInvalidUrl" xml:space="preserve">
+    <value>Geef een volledige URL, beginnend met https://</value>
+  </data>
+  <data name="ProductFromUrlNotReachable" xml:space="preserve">
+    <value>De website is niet bereikbaar: {0}</value>
+  </data>
+  <data name="ProductFromUrlTimeout" xml:space="preserve">
+    <value>De website reageert niet binnen 30 seconden.</value>
+  </data>
+  <data name="ProductFromUrlRefused" xml:space="preserve">
+    <value>De website weigert het ophalen door de applicatie (HTTP {0}). Vul de gegevens zelf in.</value>
+  </data>
+  <data name="ProductFromUrlHttpError" xml:space="preserve">
+    <value>De website geeft een fout (HTTP {0}).</value>
+  </data>
+  <data name="ProductFromUrlImageTooLarge" xml:space="preserve">
+    <value>De afbeelding is groter dan 10 MB.</value>
+  </data>
+  <data name="ProductFromUrlSectionProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="ProductFromUrlSectionSupplier" xml:space="preserve">
+    <value>Leverancier</value>
+  </data>
+  <data name="ProductFromUrlCode" xml:space="preserve">
+    <value>Productcode</value>
+  </data>
+  <data name="ProductFromUrlName" xml:space="preserve">
+    <value>Productnaam</value>
+  </data>
+  <data name="ProductFromUrlBrand" xml:space="preserve">
+    <value>Merk</value>
+  </data>
+  <data name="ProductFromUrlNewBrand" xml:space="preserve">
+    <value>Nieuw merk aanmaken: {0}</value>
+  </data>
+  <data name="ProductFromUrlDimensions" xml:space="preserve">
+    <value>Afmeting</value>
+  </data>
+  <data name="ProductFromUrlCostPrice" xml:space="preserve">
+    <value>Kostprijs</value>
+  </data>
+  <data name="ProductFromUrlCostPriceOtherCurrency" xml:space="preserve">
+    <value>Leeg gelaten: de prijs op de pagina is in {0}.</value>
+  </data>
+  <data name="ProductFromUrlDescription" xml:space="preserve">
+    <value>Uitgebreide omschrijving</value>
+  </data>
+  <data name="ProductFromUrlSupplier" xml:space="preserve">
+    <value>Leverancier</value>
+  </data>
+  <data name="ProductFromUrlNewSupplier" xml:space="preserve">
+    <value>Nieuwe leverancier aanmaken: {0}</value>
+  </data>
+  <data name="ProductFromUrlArticleNumber" xml:space="preserve">
+    <value>Artikelnummer leverancier</value>
+  </data>
+  <data name="ProductFromUrlUnitPrice" xml:space="preserve">
+    <value>Stukprijs</value>
+  </data>
+  <data name="ProductFromUrlSupplierDescription" xml:space="preserve">
+    <value>Omschrijving leverancier</value>
+  </data>
+  <data name="ProductFromUrlWebsite" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="ProductFromUrlEan" xml:space="preserve">
+    <value>EAN</value>
+  </data>
+  <data name="ProductFromUrlImages" xml:space="preserve">
+    <value>Afbeelding (klik om te kiezen)</value>
+  </data>
+  <data name="ProductFromUrlNoImage" xml:space="preserve">
+    <value>Geen afbeelding</value>
+  </data>
+  <data name="ProductFromUrlAccept" xml:space="preserve">
+    <value>Overnemen</value>
+  </data>
+  <data name="ProductFromUrlCancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="ProductFromUrlCodeRequired" xml:space="preserve">
+    <value>Vul een productcode in.</value>
+  </data>
+  <data name="ProductFromUrlNameRequired" xml:space="preserve">
+    <value>Vul een productnaam in.</value>
+  </data>
+  <data name="ProductFromUrlInvalidPrice" xml:space="preserve">
+    <value>Vul een geldige prijs in of laat het veld leeg.</value>
+  </data>
+  <data name="ProductFromUrlCompleteHint" xml:space="preserve">
+    <value>Vul nu categorie, eenheid en voorraadlocatie aan en klik op Opslaan.</value>
+  </data>
+  <data name="ProductFromUrlCodeExists" xml:space="preserve">
+    <value>Productcode &apos;{0}&apos; bestaat al. Pas de code aan.</value>
+  </data>
+  <data name="ProductFromUrlUnsavedDraft" xml:space="preserve">
+    <value>Er is al een nieuw product dat nog niet is opgeslagen. Sla dat eerst op of verwijder het.</value>
+  </data>
+  <data name="ProductFromUrlUnitPriceOtherCurrency" xml:space="preserve">
+    <value>De prijs op de pagina is in {0}, de leverancier rekent in {1}. De stukprijs is daarom leeg gelaten.</value>
+  </data>
+  <data name="ProductFromUrlSupplierLinkFailed" xml:space="preserve">
+    <value>Het product is opgeslagen, maar de koppeling met de leverancier niet: {0}. Klik bij Leveranciers op Opslaan om het opnieuw te proberen.</value>
+  </data>
 </root>
