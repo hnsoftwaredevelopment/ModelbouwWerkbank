@@ -15658,5 +15658,37 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("ProductFromUrlCompleteHint", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Productcode &apos;{0}&apos; bestaat al. Pas de code aan..
+        /// </summary>
+        public static string ProductFromUrlCodeExists {
+            get {
+                return ResourceManager.GetString("ProductFromUrlCodeExists", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Er is al een nieuw product dat nog niet is opgeslagen. Sla dat eerst op of verwijder het..
+        /// </summary>
+        public static string ProductFromUrlUnsavedDraft {
+            get {
+                return ResourceManager.GetString("ProductFromUrlUnsavedDraft", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De prijs op de pagina is in {0}, de leverancier rekent in {1}. De stukprijs is daarom leeg gelaten..
+        /// </summary>
+        public static string ProductFromUrlUnitPriceOtherCurrency {
+            get {
+                return ResourceManager.GetString("ProductFromUrlUnitPriceOtherCurrency", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Het product is opgeslagen, maar de koppeling met de leverancier niet: {0}. Klik bij Leveranciers op Opslaan om het opnieuw te proberen..
+        /// </summary>
+        public static string ProductFromUrlSupplierLinkFailed {
+            get {
+                return ResourceManager.GetString("ProductFromUrlSupplierLinkFailed", resourceCulture);
+            }
+        }
     }
 }

@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net;
 using System.Net.Http;
 
@@ -33,59 +34,79 @@ public sealed class WebPageClient : IWebPageClient
 			MaxAutomaticRedirections = 5
 		};
 
-		var client = new HttpClient( handler ) { Timeout = TimeSpan.FromSeconds( 30 ) };
+		// The time limit is set per request, including reading the body (see RunAsync).
+		var client = new HttpClient( handler ) { Timeout = Timeout.InfiniteTimeSpan };
 		client.DefaultRequestHeaders.UserAgent.ParseAdd( "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" );
 		client.DefaultRequestHeaders.AcceptLanguage.ParseAdd( "nl-NL,nl;q=0.9,en;q=0.8" );
 		return client;
 	}
 
-	public async Task<string> GetPageAsync( string url, CancellationToken cancellationToken )
+	/// <summary>How long one page or image may take, sending and reading together.</summary>
+	private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds( 30 );
+
+	public Task<string> GetPageAsync( string url, CancellationToken cancellationToken ) =>
+		RunAsync( url, "text/html,application/xhtml+xml",
+			( response, token ) => response.Content.ReadAsStringAsync( token ), cancellationToken );
+
+	public Task<byte[]> GetImageAsync( string url, CancellationToken cancellationToken ) =>
+		RunAsync( url, "image/avif,image/webp,image/png,image/jpeg,image/*", ReadImageAsync, cancellationToken );
+
+	/// <summary>Reads the image in parts and stops as soon as it is larger than <see cref="MaxImageBytes"/>.</summary>
+	private static async Task<byte[]> ReadImageAsync( HttpResponseMessage response, CancellationToken token )
 	{
-		using var request = new HttpRequestMessage( HttpMethod.Get, url );
-		request.Headers.Accept.ParseAdd( "text/html,application/xhtml+xml" );
-
-		using var response = await SendAsync( request, cancellationToken );
-		return await response.Content.ReadAsStringAsync( cancellationToken );
-	}
-
-	public async Task<byte[]> GetImageAsync( string url, CancellationToken cancellationToken )
-	{
-		using var request = new HttpRequestMessage( HttpMethod.Get, url );
-		request.Headers.Accept.ParseAdd( "image/avif,image/webp,image/png,image/jpeg,image/*" );
-
-		using var response = await SendAsync( request, cancellationToken );
 		if ( response.Content.Headers.ContentLength > MaxImageBytes )
 			throw new WebPageException( Lang.ProductFromUrlImageTooLarge );
 
-		var bytes = await response.Content.ReadAsByteArrayAsync( cancellationToken );
-		return bytes.Length > MaxImageBytes ? throw new WebPageException( Lang.ProductFromUrlImageTooLarge ) : bytes;
+		await using var stream = await response.Content.ReadAsStreamAsync( token );
+		using var memory = new MemoryStream();
+		var buffer = new byte[81920];
+		int read;
+		while ( ( read = await stream.ReadAsync( buffer, token ) ) > 0 )
+		{
+			if ( memory.Length + read > MaxImageBytes )
+				throw new WebPageException( Lang.ProductFromUrlImageTooLarge );
+			memory.Write( buffer, 0, read );
+		}
+
+		return memory.ToArray();
 	}
 
-	private static async Task<HttpResponseMessage> SendAsync( HttpRequestMessage request, CancellationToken cancellationToken )
+	/// <summary>
+	/// Sends the request and reads the body within one time limit and one error handling: a site that stops halfway
+	/// gives the same clear message as one that does not answer. Cancelling by the caller stays a cancel.
+	/// </summary>
+	private static async Task<T> RunAsync<T>( string url, string accept, Func<HttpResponseMessage, CancellationToken, Task<T>> read,
+		CancellationToken cancellationToken )
 	{
-		HttpResponseMessage response;
+		using var timeout = CancellationTokenSource.CreateLinkedTokenSource( cancellationToken );
+		timeout.CancelAfter( RequestTimeout );
+		var token = timeout.Token;
+
 		try
 		{
-			response = await Client.SendAsync( request, HttpCompletionOption.ResponseHeadersRead, cancellationToken );
+			using var request = new HttpRequestMessage( HttpMethod.Get, url );
+			request.Headers.Accept.ParseAdd( accept );
+
+			using var response = await Client.SendAsync( request, HttpCompletionOption.ResponseHeadersRead, token );
+			if ( !response.IsSuccessStatusCode )
+			{
+				var status = response.StatusCode;
+				throw new WebPageException(
+					status is HttpStatusCode.TooManyRequests or HttpStatusCode.Forbidden
+						? string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlRefused, ( int ) status )
+						: string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlHttpError, ( int ) status ),
+					status );
+			}
+
+			return await read( response, token );
 		}
-		catch ( HttpRequestException ex )
+		catch ( Exception ex ) when ( ex is HttpRequestException or IOException )
 		{
 			throw new WebPageException( string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlNotReachable, ex.Message ) );
 		}
-		catch ( TaskCanceledException ) when ( !cancellationToken.IsCancellationRequested )
+		catch ( OperationCanceledException ) when ( !cancellationToken.IsCancellationRequested )
 		{
 			throw new WebPageException( Lang.ProductFromUrlTimeout );
 		}
-
-		if ( response.IsSuccessStatusCode )
-			return response;
-
-		var status = response.StatusCode;
-		response.Dispose();
-		throw new WebPageException(
-			status is HttpStatusCode.TooManyRequests or HttpStatusCode.Forbidden
-				? string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlRefused, ( int ) status )
-				: string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlHttpError, ( int ) status ),
-			status );
 	}
 }

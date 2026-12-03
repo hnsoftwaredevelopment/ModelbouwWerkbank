@@ -65,12 +65,21 @@ public partial class ProductFromUrlViewModel : AsyncObservableObject
 
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor( nameof( FetchCommand ) )]
+	[NotifyPropertyChangedFor( nameof( CanAccept ) )]
 	private bool _isBusy;
 
 	[ObservableProperty] private string? _message;
 
 	/// <summary>The page was fetched: the fields are filled (as far as the page had data) and can be taken over.</summary>
-	[ObservableProperty] private bool _hasResult;
+	[ObservableProperty]
+	[NotifyPropertyChangedFor( nameof( CanAccept ) )]
+	private bool _hasResult;
+
+	/// <summary>Taking over waits until the images are loaded, so the chosen image is not left out.</summary>
+	public bool CanAccept => HasResult && !IsBusy;
+
+	/// <summary>The URL the shown proposal was fetched from; the result keeps it even when the URL box is changed later.</summary>
+	private string _fetchedUrl = string.Empty;
 
 	// Product
 	[ObservableProperty] private string _code = string.Empty;
@@ -145,7 +154,9 @@ public partial class ProductFromUrlViewModel : AsyncObservableObject
 		var token = _fetch.Token;
 
 		IsBusy = true;
+		HasResult = false;
 		Message = Lang.ProductFromUrlFetching;
+		_fetchedUrl = url;
 		try
 		{
 			var html = await _client.GetPageAsync( url, token );
@@ -257,8 +268,13 @@ public partial class ProductFromUrlViewModel : AsyncObservableObject
 			return (null, Lang.ProductFromUrlInvalidPrice);
 
 		var code = Code.Trim();
+		if ( code.Length > ProductProposal.CodeMaxLength )
+			code = code [ ..ProductProposal.CodeMaxLength ];
+		if ( _existingCodes.Any( existing => string.Equals( existing?.Trim(), code, StringComparison.OrdinalIgnoreCase ) ) )
+			return (null, string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlCodeExists, code ));
+
 		return (new ProductFromUrlResult(
-			code.Length > ProductProposal.CodeMaxLength ? code [ ..ProductProposal.CodeMaxLength ] : code,
+			code,
 			Name.Trim(),
 			string.IsNullOrWhiteSpace( Dimensions ) ? null : Dimensions.Trim(),
 			costPrice,
@@ -273,7 +289,7 @@ public partial class ProductFromUrlViewModel : AsyncObservableObject
 			string.IsNullOrWhiteSpace( ArticleNumber ) ? null : ArticleNumber.Trim(),
 			unitPrice,
 			string.IsNullOrWhiteSpace( SupplierDescription ) ? null : SupplierDescription.Trim(),
-			Url.Trim()), null);
+			_fetchedUrl), null);
 	}
 
 	private static bool TryParsePrice( string? text, out double? price )
@@ -282,7 +298,9 @@ public partial class ProductFromUrlViewModel : AsyncObservableObject
 		if ( string.IsNullOrWhiteSpace( text ) )
 			return true;
 
-		if ( double.TryParse( text, NumberStyles.Number, CultureInfo.CurrentCulture, out var value ) && value >= 0 )
+		// No thousands separators: in Dutch "2.95" would otherwise be read as 295.
+		const NumberStyles style = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite;
+		if ( double.TryParse( text, style, CultureInfo.CurrentCulture, out var value ) && value >= 0 )
 		{
 			price = value;
 			return true;

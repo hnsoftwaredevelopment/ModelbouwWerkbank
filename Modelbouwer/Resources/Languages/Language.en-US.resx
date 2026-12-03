@@ -5232,4 +5232,16 @@ PowerShell:
   <data name="ProductFromUrlCompleteHint" xml:space="preserve">
     <value>Now fill in category, unit and storage location and click Save.</value>
   </data>
+  <data name="ProductFromUrlCodeExists" xml:space="preserve">
+    <value>Product code &apos;{0}&apos; already exists. Change the code.</value>
+  </data>
+  <data name="ProductFromUrlUnsavedDraft" xml:space="preserve">
+    <value>There is already a new product that has not been saved. Save or delete it first.</value>
+  </data>
+  <data name="ProductFromUrlUnitPriceOtherCurrency" xml:space="preserve">
+    <value>The price on the page is in {0}, the supplier uses {1}. The unit price has therefore been left empty.</value>
+  </data>
+  <data name="ProductFromUrlSupplierLinkFailed" xml:space="preserve">
+    <value>The product has been saved, but the link to the supplier has not: {0}. Click Save under Suppliers to try again.</value>
+  </data>
 </root>

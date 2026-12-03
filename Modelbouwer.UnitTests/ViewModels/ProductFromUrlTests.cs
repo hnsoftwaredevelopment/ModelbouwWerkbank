@@ -408,6 +408,195 @@ public class ProductFromUrlTests
 		suppliers.Verify( s => s.UpsertProductSupplierAsync( It.Is<Modelbouwer.Model.ProductSupplierModel>( l => l.ProductId == 500 && l.ProductNumber == "AM-F1100" ), It.IsAny<CancellationToken>() ), Times.Once );
 	}
 
+	/// <summary>The product screen with Cornwall as only supplier; inserting a product gives id 500.</summary>
+	private static async Task<(ProductPageViewModel Screen, Mock<ISupplierService> Suppliers, List<string> Messages)> ScreenAsync()
+	{
+		var stored = new List<ProductModel>();
+		var products = new Mock<IProductService>();
+		products.Setup( s => s.GetAllProductsAsync( It.IsAny<CancellationToken>() ) ).ReturnsAsync( () => stored.ToList() );
+		products.Setup( s => s.InsertNewProductAsync( It.IsAny<Dictionary<string, object?>>(), It.IsAny<CancellationToken>() ) )
+			.Callback( () => stored.Add( new ProductModel { ProductId = 500, ProductName = "AMTECH F1100 drill set" } ) )
+			.ReturnsAsync( 500 );
+		var brands = new Mock<IBrandService>();
+		brands.Setup( s => s.GetAllBrandsAsync() ).ReturnsAsync( [ ] );
+		var suppliers = new Mock<ISupplierService>();
+		suppliers.Setup( s => s.GetAllSuppliersAsync() ).ReturnsAsync( [ CornwallSupplier ] );
+		suppliers.Setup( s => s.GetAllProductSuppliersAsync() ).ReturnsAsync( [ ] );
+		var units = new Mock<IUnitService>();
+		units.Setup( s => s.GetAllUnitsAsync() ).ReturnsAsync( [ ] );
+		var categories = new Mock<ICategoryService>();
+		categories.Setup( s => s.GetAllCategorysAsync() ).ReturnsAsync( [ ] );
+		var storage = new Mock<IStorageLocationService>();
+		storage.Setup( s => s.GetAllStorageLocationsAsync() ).ReturnsAsync( [ ] );
+		var stock = new Mock<IStockService>();
+		stock.Setup( s => s.GetStockHistoryAsync( It.IsAny<int>() ) ).ReturnsAsync( [ ] );
+		var validator = new Mock<IEntityValidator<ProductModel>>();
+		validator.Setup( v => v.ValidateAsync( It.IsAny<ProductModel>(), It.IsAny<CancellationToken>() ) ).ReturnsAsync( new ValidationResult() );
+
+		var messages = new List<string>();
+		var vm = new ProductPageViewModel( products.Object, units.Object, brands.Object, categories.Object, storage.Object, suppliers.Object,
+			stock.Object, validator.Object, null, new Mock<IWebPageClient>().Object ) { ShowProductFromUrlMessage = messages.Add };
+		await WaitUntilAsync( () => vm.Suppliers.Count == 1 && !vm.IsLoading );
+		return (vm, suppliers, messages);
+	}
+
+	private static ProductFromUrlResult CornwallResult() => new( "AMTECH-F1100", "AMTECH F1100 drill set", "2-8mm", null, null, null,
+		null, null, CornwallSupplier, null, null, "GBP", "AM-F1100", 7.5, "AMTECH F1100 drill set", CornwallUrl );
+
+	[TestMethod]
+	public async Task ProductScreen_UnitPriceInAnotherCurrencyThanTheSupplier_IsLeftEmptyAndSaid()
+	{
+		var (vm, suppliers, messages) = await ScreenAsync();
+		suppliers.Setup( s => s.GetAllCurrenciesAsync( It.IsAny<CancellationToken>() ) )
+			.ReturnsAsync( [ new CurrencyModel { CurrencyId = 3, CurrencyCode = "EUR" } ] );
+
+		await vm.ApplyProductFromUrlAsync( CornwallResult(), CancellationToken.None );
+
+		Assert.AreEqual( 0d, vm.FilteredSuppliers.Single().Price, "Pounds are not stored as a price in euros." );
+		StringAssert.Contains( messages.Single(), "GBP" );
+		StringAssert.Contains( messages.Single(), "EUR" );
+	}
+
+	[TestMethod]
+	public async Task ProductScreen_UnsavedNewProduct_IsNotOverwritten()
+	{
+		var (vm, _, messages) = await ScreenAsync();
+		vm.ShowProductFromUrl = _ => throw new AssertFailedException( "The window must not open." );
+		vm.AddCommand.Execute( null );
+		vm.SelectedItem!.ProductName = "Mijn eigen concept";
+
+		await vm.ProductFromUrlCommand.ExecuteAsync( null );
+
+		Assert.AreEqual( Lang.ProductFromUrlUnsavedDraft, messages.Single() );
+		Assert.AreEqual( "Mijn eigen concept", vm.SelectedItem.ProductName );
+	}
+
+	[TestMethod]
+	public async Task ProductScreen_SupplierLinkFails_ProductStaysSavedAndTheLinkWaitsForSave()
+	{
+		var (vm, suppliers, messages) = await ScreenAsync();
+		suppliers.Setup( s => s.UpsertProductSupplierAsync( It.IsAny<Modelbouwer.Model.ProductSupplierModel>(), It.IsAny<CancellationToken>() ) )
+			.ThrowsAsync( new InvalidOperationException( "verbinding weg" ) );
+		await vm.ApplyProductFromUrlAsync( CornwallResult(), CancellationToken.None );
+		messages.Clear();
+
+		await vm.SaveProductCommand.ExecuteAsync( null );
+
+		StringAssert.Contains( messages.Single(), "verbinding weg" );
+		var link = vm.FilteredSuppliers.Single();
+		Assert.AreEqual( 500, link.ProductId, "The product has its id: saving again does not add it twice." );
+		Assert.AreEqual( 0, link.ProductSupplierId );
+		Assert.IsTrue( vm.HasUnsavedSupplierChanges, "Save under Suppliers tries the link again." );
+	}
+
+	[TestMethod]
+	public void IsEan_NeedsACorrectCheckDigit()
+	{
+		Assert.IsTrue( ProductProposal.IsEan( "8421426086027" ) );
+		Assert.IsFalse( ProductProposal.IsEan( "12345678" ), "An article number of 8 digits is not an EAN." );
+		Assert.IsFalse( ProductProposal.IsEan( "8421426086028" ) );
+	}
+
+	[TestMethod]
+	[DataRow( "verspaget.nl", "verspaget" )]
+	[DataRow( "shop.thecooltool.com", "thecooltool" )]
+	[DataRow( "cornwallmodelboats.co.uk", "cornwallmodelboats" )]
+	[DataRow( "localhost", "localhost" )]
+	public void DomainLabel_IsTheNameWithoutSubDomainAndEnding( string host, string expected )
+	{
+		Assert.AreEqual( expected, ProductProposal.DomainLabel( host ) );
+	}
+
+	[TestMethod]
+	public void NewSupplier_FromASubDomain_UsesTheShopName()
+	{
+		var info = new WebProductInfo { Url = "https://shop.thecooltool.com/p/1" };
+
+		Assert.AreEqual( "Thecooltool", ProductProposal.SupplierName( info ) );
+		Assert.AreEqual( "THECOOLTOOL", ProductProposal.SupplierCode( info.Url ) );
+	}
+
+	[TestMethod]
+	public void Parser_RelatedProducts_DoNotFillTheGapsOfTheMainProduct()
+	{
+		const string page = """
+			<script type="application/ld+json">[
+			  { "@type": "Product", "name": "Houtlijm", "offers": { "priceCurrency": "EUR" } },
+			  { "@type": "Product", "name": "Kwast", "sku": "K-1", "offers": { "price": "1.95", "priceCurrency": "EUR" } } ]</script>
+			""";
+
+		var info = WebProductParser.Parse( page, "https://example.nl/houtlijm" );
+
+		Assert.AreEqual( "Houtlijm", info.Name );
+		Assert.IsNull( info.Sku );
+		Assert.IsNull( info.Price );
+	}
+
+	[TestMethod]
+	public void ImageKey_KeepsIdsAndDropsSizes()
+	{
+		Assert.AreNotEqual(
+			WebProductParser.ImageKey( new Uri( "https://shop.nl/image.php?id=1" ) ),
+			WebProductParser.ImageKey( new Uri( "https://shop.nl/image.php?id=2" ) ) );
+		Assert.AreEqual(
+			WebProductParser.ImageKey( new Uri( "https://shop.nl/foto.jpg?w=100&v=3" ) ),
+			WebProductParser.ImageKey( new Uri( "https://shop.nl/foto.jpg?width=800" ) ) );
+	}
+
+	[TestMethod]
+	public async Task Result_ExistingCode_IsRefused()
+	{
+		var client = new Mock<IWebPageClient>();
+		client.Setup( c => c.GetPageAsync( VerspagetUrl, It.IsAny<CancellationToken>() ) ).ReturnsAsync( VerspagetPage );
+		var vm = Window( client );
+		vm.Url = VerspagetUrl;
+		await vm.FetchAsync();
+
+		vm.Code = "lijm";
+
+		StringAssert.Contains( vm.CreateResult().Error, "LIJM".ToLowerInvariant() );
+	}
+
+	[TestMethod]
+	public async Task Result_KeepsTheFetchedUrl()
+	{
+		var client = new Mock<IWebPageClient>();
+		client.Setup( c => c.GetPageAsync( VerspagetUrl, It.IsAny<CancellationToken>() ) ).ReturnsAsync( VerspagetPage );
+		var vm = Window( client );
+		vm.Url = VerspagetUrl;
+		await vm.FetchAsync();
+
+		vm.Url = "https://example.nl/iets-anders";
+
+		Assert.AreEqual( VerspagetUrl, vm.CreateResult().Result!.Url );
+		Assert.IsTrue( vm.CanAccept );
+	}
+
+	[TestMethod]
+	public async Task Result_DutchPriceWithADot_IsRefusedInsteadOfReadAsHundreds()
+	{
+		var culture = CultureInfo.CurrentCulture;
+		CultureInfo.CurrentCulture = new CultureInfo( "nl-NL" );
+		try
+		{
+			var client = new Mock<IWebPageClient>();
+			client.Setup( c => c.GetPageAsync( VerspagetUrl, It.IsAny<CancellationToken>() ) ).ReturnsAsync( VerspagetPage );
+			var vm = Window( client );
+			vm.Url = VerspagetUrl;
+			await vm.FetchAsync();
+
+			vm.UnitPriceText = "2.95";
+			Assert.AreEqual( Lang.ProductFromUrlInvalidPrice, vm.CreateResult().Error );
+
+			vm.UnitPriceText = "2,95";
+			Assert.AreEqual( 2.95, vm.CreateResult().Result!.UnitPrice );
+		}
+		finally
+		{
+			CultureInfo.CurrentCulture = culture;
+		}
+	}
+
 	private static async Task WaitUntilAsync( Func<bool> condition )
 	{
 		using var timeout = new CancellationTokenSource( TimeSpan.FromSeconds( 2 ) );

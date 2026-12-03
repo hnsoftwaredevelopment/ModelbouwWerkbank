@@ -15,10 +15,19 @@ public static partial class WebProductParser
 		var info = new WebProductInfo { Url = pageUrl };
 		var baseUri = Uri.TryCreate( pageUrl, UriKind.Absolute, out var uri ) ? uri : null;
 
+		// One product, one source: a page can also publish related products, whose sku or price must not fill the
+		// gaps of the main product. The first Product with a name or offers is the product of the page.
+		var productRead = false;
 		foreach ( var element in JsonLdObjects( html ) )
 		{
 			if ( IsType( element, "Product" ) )
-				ReadProduct( element, info, baseUri );
+			{
+				if ( !productRead && ( element.TryGetProperty( "name", out _ ) || element.TryGetProperty( "offers", out _ ) ) )
+				{
+					ReadProduct( element, info, baseUri );
+					productRead = true;
+				}
+			}
 			else if ( IsType( element, "Organization" ) || IsType( element, "WebSite" ) )
 				info.SiteName ??= Text( element, "name" );
 		}
@@ -164,9 +173,25 @@ public static partial class WebProductParser
 			info.Images.Add( text );
 	}
 
+	/// <summary>Query parameters that only set the size of an image; other parameters (an id) tell photos apart.</summary>
+	private static readonly HashSet<string> ImageSizeParameters = new( StringComparer.OrdinalIgnoreCase )
+	{
+		"w", "h", "width", "height", "size", "s", "resize", "fit", "quality", "q", "dpr", "v"
+	};
+
 	/// <summary>The image without size markers, to recognise the same photo in different sizes.</summary>
-	internal static string ImageKey( Uri image ) =>
-		ImageSizeMarker().Replace( image.GetLeftPart( UriPartial.Path ).ToLowerInvariant(), string.Empty );
+	internal static string ImageKey( Uri image )
+	{
+		var path = ImageSizeMarker().Replace( image.GetLeftPart( UriPartial.Path ).ToLowerInvariant(), string.Empty );
+		var parameters = image.Query.TrimStart( '?' )
+			.Split( '&', StringSplitOptions.RemoveEmptyEntries )
+			.Where( parameter => !ImageSizeParameters.Contains( parameter.Split( '=' ) [ 0 ] ) )
+			.Select( parameter => parameter.ToLowerInvariant() )
+			.Order( StringComparer.Ordinal )
+			.ToList();
+
+		return parameters.Count == 0 ? path : $"{path}?{string.Join( '&', parameters )}";
+	}
 
 	private static string? Text( JsonElement element, string property ) =>
 		element.ValueKind == JsonValueKind.Object && element.TryGetProperty( property, out var value ) ? Clean( ValueText( value ) ) : null;

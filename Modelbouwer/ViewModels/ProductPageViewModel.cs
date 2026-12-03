@@ -357,6 +357,9 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	/// <summary>The supplier link of a product taken over from a URL; saved right after the product is inserted.</summary>
 	private ProductSupplierModel? _pendingSupplierLink;
 
+	/// <summary>A link that could not be saved with its product; shown as unsaved, so Save under Suppliers tries again.</summary>
+	private ProductSupplierModel? _unsavedSupplierLink;
+
 	public IAsyncRelayCommand ProductFromUrlCommand => _productFromUrlCommand ??= new AsyncRelayCommand( ProductFromUrlAsync, () => _webPageClient != null );
 	private IAsyncRelayCommand? _productFromUrlCommand;
 
@@ -389,6 +392,13 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		if ( _webPageClient == null )
 			return;
 
+		// The proposal fills a new product; a new product the user is still working on is not overwritten.
+		if ( Items.Any( p => p.ProductId == 0 ) )
+		{
+			ShowProductFromUrlMessage( Lang.ProductFromUrlUnsavedDraft );
+			return;
+		}
+
 		var dialog = new ProductFromUrlViewModel( _webPageClient, ProductBrand, Suppliers, Items.Select( p => p.ProductCode ), UserCurrency() );
 		var result = ShowProductFromUrl( dialog );
 		if ( result == null )
@@ -415,6 +425,20 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		var supplier = result.Supplier;
 		if ( supplier == null && !string.IsNullOrWhiteSpace( result.NewSupplierName ) )
 			supplier = await CreateSupplierAsync( result, cancellationToken );
+
+		// The unit price is kept in the supplier's currency: a page price in another currency is not stored as such.
+		var unitPrice = result.UnitPrice;
+		string? priceNote = null;
+		if ( unitPrice != null && supplier is { CurrencyId: > 0 } && !string.IsNullOrWhiteSpace( result.Currency ) )
+		{
+			var currencies = await _supplierService.GetAllCurrenciesAsync( cancellationToken ) ?? [];
+			var supplierCurrency = currencies.FirstOrDefault( c => c.CurrencyId == supplier.CurrencyId )?.CurrencyCode;
+			if ( !string.IsNullOrWhiteSpace( supplierCurrency ) && !string.Equals( supplierCurrency, result.Currency, StringComparison.OrdinalIgnoreCase ) )
+			{
+				unitPrice = null;
+				priceNote = string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlUnitPriceOtherCurrency, result.Currency, supplierCurrency );
+			}
+		}
 
 		AddCommand.Execute( null );
 		if ( SelectedItem is not { ProductId: 0 } product )
@@ -443,7 +467,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 				CurrencyId = supplier.CurrencyId,
 				ProductNumber = result.ArticleNumber ?? string.Empty,
 				ProductName = result.SupplierDescription ?? result.Name,
-				Price = result.UnitPrice ?? 0,
+				Price = unitPrice ?? 0,
 				URL = result.Url,
 				DefaultSupplier = true
 			};
@@ -457,7 +481,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		}
 
 		HasUnsavedChanges = true;
-		ShowProductFromUrlMessage( Lang.ProductFromUrlCompleteHint );
+		ShowProductFromUrlMessage( priceNote == null ? Lang.ProductFromUrlCompleteHint : $"{Lang.ProductFromUrlCompleteHint}\n\n{priceNote}" );
 	}
 
 	private async Task<SupplierModel> CreateSupplierAsync( ProductFromUrlResult result, CancellationToken cancellationToken )
@@ -501,16 +525,27 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		var id = await _dataService.InsertNewProductAsync( CreateParameters( item ), cancellationToken );
 		_lastSelectedProductId = id;
 
-		if ( _pendingSupplierLink is { } link && ProductSuppliers.Contains( link ) )
+		var link = _pendingSupplierLink;
+		_pendingSupplierLink = null;
+		if ( link == null || !ProductSuppliers.Contains( link ) )
+			return id;
+
+		// The product is in the database now: a failing link must not fail the save, or saving again would add the
+		// product twice. The link stays on the screen, unsaved, so Save under Suppliers tries again.
+		link.ProductId = id;
+		try
 		{
-			link.ProductId = id;
 			link.ProductSupplierId = await _supplierService.UpsertProductSupplierAsync( link, cancellationToken );
 			if ( ReferenceEquals( link, SelectedSupplier ) )
 				_savedSupplierState = SupplierState.Of( link );
 			HasUnsavedSupplierChanges = false;
 		}
+		catch ( Exception ex ) when ( ex is not OperationCanceledException )
+		{
+			_unsavedSupplierLink = link;
+			ShowProductFromUrlMessage( string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlSupplierLinkFailed, ex.Message ) );
+		}
 
-		_pendingSupplierLink = null;
 		return id;
 	}
 	#endregion
@@ -592,6 +627,9 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		if ( SelectedSupplier == null )
 			return;
 
+		if ( ReferenceEquals( SelectedSupplier, _unsavedSupplierLink ) )
+			_unsavedSupplierLink = null;
+
 		ProductSuppliers.Remove( SelectedSupplier );
 		FilteredSuppliers.Remove( SelectedSupplier );
 
@@ -622,6 +660,8 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 			SelectedSupplier.ProductSupplierId = id;
 			_savedSupplierState = SupplierState.Of( SelectedSupplier );
 			HasUnsavedSupplierChanges = false;
+			if ( ReferenceEquals( SelectedSupplier, _unsavedSupplierLink ) )
+				_unsavedSupplierLink = null;
 
 			RaiseSupplierCounters();
 		}
@@ -725,6 +765,13 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		SelectedStorageLocation = ProductStorageLocation.FirstOrDefault( c => c.StorageId == newValue?.ProductStorageId );
 
 		UpdateFilteredSuppliers();
+
+		if ( _unsavedSupplierLink is { } unsaved && newValue != null && unsaved.ProductId == newValue.ProductId && FilteredSuppliers.Contains( unsaved ) )
+		{
+			SelectedSupplier = unsaved;
+			HasUnsavedSupplierChanges = true;
+		}
+
 		ObserveBackgroundTask( LoadStockHistoryAsync( newValue ) );
 	}
 

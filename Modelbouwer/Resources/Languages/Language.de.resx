@@ -5232,4 +5232,16 @@ PowerShell:
   <data name="ProductFromUrlCompleteHint" xml:space="preserve">
     <value>Ergänzen Sie jetzt Kategorie, Einheit und Lagerort und klicken Sie auf Speichern.</value>
   </data>
+  <data name="ProductFromUrlCodeExists" xml:space="preserve">
+    <value>Der Produktcode &apos;{0}&apos; existiert bereits. Ändern Sie den Code.</value>
+  </data>
+  <data name="ProductFromUrlUnsavedDraft" xml:space="preserve">
+    <value>Es gibt bereits ein neues Produkt, das noch nicht gespeichert ist. Speichern oder löschen Sie es zuerst.</value>
+  </data>
+  <data name="ProductFromUrlUnitPriceOtherCurrency" xml:space="preserve">
+    <value>Der Preis auf der Seite ist in {0}, der Lieferant rechnet in {1}. Der Stückpreis wurde deshalb leer gelassen.</value>
+  </data>
+  <data name="ProductFromUrlSupplierLinkFailed" xml:space="preserve">
+    <value>Das Produkt wurde gespeichert, die Verknüpfung mit dem Lieferanten jedoch nicht: {0}. Klicken Sie bei Lieferanten auf Speichern, um es erneut zu versuchen.</value>
+  </data>
 </root>

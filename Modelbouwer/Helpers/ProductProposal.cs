@@ -21,13 +21,34 @@ public static partial class ProductProposal
 			.Select( value => value?.Trim() )
 			.FirstOrDefault( value => !string.IsNullOrWhiteSpace( value ) && !IsEan( value ) && value != info.Gtin );
 
-	/// <summary>The EAN: the gtin field, or a sku/productID of 8, 12, 13 or 14 digits.</summary>
+	/// <summary>The EAN: the gtin field, or a sku/productID that is a valid GTIN (see <see cref="IsEan"/>).</summary>
 	public static string? Ean( WebProductInfo info ) =>
-		new [ ] { info.Gtin, info.Sku, info.ProductId }
-			.Select( value => value?.Trim() )
-			.FirstOrDefault( value => !string.IsNullOrWhiteSpace( value ) && IsEan( value ) );
+		!string.IsNullOrWhiteSpace( info.Gtin )
+			? info.Gtin.Trim()
+			: new [ ] { info.Sku, info.ProductId }
+				.Select( value => value?.Trim() )
+				.FirstOrDefault( value => !string.IsNullOrWhiteSpace( value ) && IsEan( value ) );
 
-	public static bool IsEan( string value ) => EanPattern().IsMatch( value.Trim() );
+	/// <summary>
+	/// A GTIN (EAN-8, UPC-A, EAN-13 or GTIN-14): the right number of digits and a correct check digit, so a numeric
+	/// article number of the same length is not taken for an EAN.
+	/// </summary>
+	public static bool IsEan( string value )
+	{
+		var digits = value.Trim();
+		if ( !EanPattern().IsMatch( digits ) )
+			return false;
+
+		// From the right, leaving out the check digit, the digits weigh 3, 1, 3, 1, ...
+		var sum = 0;
+		for ( var i = 0; i < digits.Length - 1; i++ )
+		{
+			var digit = digits [ digits.Length - 2 - i ] - '0';
+			sum += i % 2 == 0 ? digit * 3 : digit;
+		}
+
+		return ( 10 - sum % 10 ) % 10 == digits [ ^1 ] - '0';
+	}
 
 	/// <summary>
 	/// The size from the product name, as a proposal: "20 ml" → "20ml", "2- 8mm" → "2-8mm", "1:90". Empty when none.
@@ -121,8 +142,7 @@ public static partial class ProductProposal
 		if ( key.Length > 0 )
 			return list.FirstOrDefault( b => Normalize( b.BrandName ) == key );
 
-		var domain = Host( pageUrl )?.Split( '.' ) [ 0 ];
-		var domainKey = Normalize( domain );
+		var domainKey = Normalize( DomainLabel( Host( pageUrl ) ) );
 		return domainKey.Length > 0 ? list.FirstOrDefault( b => Normalize( b.BrandName ) == domainKey ) : null;
 	}
 
@@ -132,13 +152,37 @@ public static partial class ProductProposal
 		if ( !string.IsNullOrWhiteSpace( info.SiteName ) )
 			return info.SiteName.Trim();
 
-		var label = Host( info.Url )?.Split( '.' ) [ 0 ] ?? string.Empty;
+		var label = DomainLabel( Host( info.Url ) ) ?? string.Empty;
 		return label.Length > 0 ? char.ToUpperInvariant( label [ 0 ] ) + label [ 1.. ] : string.Empty;
 	}
 
-	/// <summary>A proposal for the code of a new supplier: the first part of the domain in capitals (verspaget.nl → VERSPAGET).</summary>
+	/// <summary>A proposal for the code of a new supplier: the domain name in capitals (verspaget.nl → VERSPAGET).</summary>
 	public static string SupplierCode( string pageUrl ) =>
-		Letters( Host( pageUrl )?.Split( '.' ) [ 0 ] ) is { Length: > 0 } code ? ( code.Length > 20 ? code [ ..20 ] : code ) : "LEVERANCIER";
+		Letters( DomainLabel( Host( pageUrl ) ) ) is { Length: > 0 } code ? ( code.Length > 20 ? code [ ..20 ] : code ) : "LEVERANCIER";
+
+	/// <summary>Endings of two parts that belong to the country, like .co.uk: the name is the part before them.</summary>
+	private static readonly HashSet<string> TwoPartEndings = new( StringComparer.OrdinalIgnoreCase )
+	{
+		"co.uk", "org.uk", "me.uk", "ltd.uk", "plc.uk", "com.au", "net.au", "org.au", "co.nz", "co.za", "com.br",
+		"com.mx", "com.ar", "co.jp", "com.cn", "com.tr", "com.pl", "co.at", "com.es"
+	};
+
+	/// <summary>
+	/// The name part of a domain, without sub domain and ending: verspaget.nl → verspaget,
+	/// shop.thecooltool.com → thecooltool, www.cornwallmodelboats.co.uk → cornwallmodelboats.
+	/// </summary>
+	internal static string? DomainLabel( string? host )
+	{
+		if ( string.IsNullOrWhiteSpace( host ) )
+			return null;
+
+		var labels = host.Split( '.', StringSplitOptions.RemoveEmptyEntries );
+		if ( labels.Length < 2 )
+			return labels.FirstOrDefault();
+
+		var endingParts = labels.Length >= 3 && TwoPartEndings.Contains( $"{labels [ ^2 ]}.{labels [ ^1 ]}" ) ? 2 : 1;
+		return labels [ labels.Length - endingParts - 1 ];
+	}
 
 	/// <summary>Lower case letters and digits without accents.</summary>
 	internal static string Normalize( string? text )
