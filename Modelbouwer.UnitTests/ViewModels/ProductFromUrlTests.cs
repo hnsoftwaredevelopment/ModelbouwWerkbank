@@ -541,6 +541,12 @@ public class ProductFromUrlTests
 		Assert.AreEqual(
 			WebProductParser.ImageKey( new Uri( "https://shop.nl/foto.jpg?w=100&v=3" ) ),
 			WebProductParser.ImageKey( new Uri( "https://shop.nl/foto.jpg?width=800" ) ) );
+		Assert.AreNotEqual(
+			WebProductParser.ImageKey( new Uri( "http://shop.nl:8080/a.jpg" ) ),
+			WebProductParser.ImageKey( new Uri( "http://shop.nl:8081/a.jpg" ) ), "Another port is another source." );
+		Assert.AreEqual(
+			WebProductParser.ImageKey( new Uri( "http://shop.nl/a.jpg" ) ),
+			WebProductParser.ImageKey( new Uri( "https://shop.nl/a.jpg" ) ), "Standard ports: http and https are one photo." );
 	}
 
 	[TestMethod]

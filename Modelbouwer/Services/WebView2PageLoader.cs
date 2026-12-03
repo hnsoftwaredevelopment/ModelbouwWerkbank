@@ -67,28 +67,27 @@ public sealed class WebView2PageLoader : IBrowserPageLoader
 
 			browser.Navigate( url );
 
-			CoreWebView2NavigationCompletedEventArgs result;
+			// Loading and reading the page share the one time limit: a page script can keep the reading waiting too.
 			try
 			{
-				result = await completed.Task;
+				var result = await completed.Task;
+				if ( result.HttpStatusCode >= 400 )
+				{
+					throw new WebPageException(
+						string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlHttpError, result.HttpStatusCode ),
+						( HttpStatusCode ) result.HttpStatusCode );
+				}
+
+				if ( !result.IsSuccess )
+					throw new WebPageException( string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlNotReachable, result.WebErrorStatus ) );
+
+				var html = await browser.ExecuteScriptAsync( "document.documentElement.outerHTML" ).WaitAsync( timeout.Token );
+				return JsonSerializer.Deserialize<string>( html ) ?? string.Empty;
 			}
 			catch ( OperationCanceledException ) when ( !cancellationToken.IsCancellationRequested )
 			{
 				throw new WebPageException( Lang.ProductFromUrlTimeout );
 			}
-
-			if ( result.HttpStatusCode >= 400 )
-			{
-				throw new WebPageException(
-					string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlHttpError, result.HttpStatusCode ),
-					( HttpStatusCode ) result.HttpStatusCode );
-			}
-
-			if ( !result.IsSuccess )
-				throw new WebPageException( string.Format( CultureInfo.CurrentCulture, Lang.ProductFromUrlNotReachable, result.WebErrorStatus ) );
-
-			var html = await browser.ExecuteScriptAsync( "document.documentElement.outerHTML" );
-			return JsonSerializer.Deserialize<string>( html ) ?? string.Empty;
 		}
 		finally
 		{

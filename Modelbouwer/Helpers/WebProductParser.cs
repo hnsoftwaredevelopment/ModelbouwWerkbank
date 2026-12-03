@@ -186,8 +186,10 @@ public static partial class WebProductParser
 	/// <summary>The image without size markers, to recognise the same photo in different sizes.</summary>
 	internal static string ImageKey( Uri image )
 	{
-		// Without the scheme: http and https of the same photo are one photo.
-		var path = ImageSizeMarker().Replace( ( image.Host + image.AbsolutePath ).ToLowerInvariant(), string.Empty );
+		// Without the scheme: http and https of the same photo are one photo. A port other than the standard one is a
+		// different source and stays in the key.
+		var host = image.IsDefaultPort ? image.Host : $"{image.Host}:{image.Port}";
+		var path = ImageSizeMarker().Replace( ( host + image.AbsolutePath ).ToLowerInvariant(), string.Empty );
 		var parameters = image.Query.TrimStart( '?' )
 			.Split( '&', StringSplitOptions.RemoveEmptyEntries )
 			.Where( parameter => !ImageSizeParameters.Contains( parameter.Split( '=' ) [ 0 ] ) )
