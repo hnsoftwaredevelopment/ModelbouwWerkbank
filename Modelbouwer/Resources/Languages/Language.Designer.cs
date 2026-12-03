@@ -15690,5 +15690,29 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("ProductFromUrlSupplierLinkFailed", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to De webshop weigert een gewone aanvraag. De pagina wordt nu via de ingebouwde browser geladen....
+        /// </summary>
+        public static string ProductFromUrlTryingBrowser {
+            get {
+                return ResourceManager.GetString("ProductFromUrlTryingBrowser", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} Ook via de ingebouwde browser lukte het niet: {1}.
+        /// </summary>
+        public static string ProductFromUrlBrowserFailed {
+            get {
+                return ResourceManager.GetString("ProductFromUrlBrowserFailed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De ingebouwde browser (WebView2 Runtime) is niet geïnstalleerd..
+        /// </summary>
+        public static string ProductFromUrlBrowserMissing {
+            get {
+                return ResourceManager.GetString("ProductFromUrlBrowserMissing", resourceCulture);
+            }
+        }
     }
 }

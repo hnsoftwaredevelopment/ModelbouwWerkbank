@@ -5244,4 +5244,13 @@ PowerShell:
   <data name="ProductFromUrlSupplierLinkFailed" xml:space="preserve">
     <value>The product has been saved, but the link to the supplier has not: {0}. Click Save under Suppliers to try again.</value>
   </data>
+  <data name="ProductFromUrlTryingBrowser" xml:space="preserve">
+    <value>The web shop refuses a plain request. The page is now being loaded through the built-in browser...</value>
+  </data>
+  <data name="ProductFromUrlBrowserFailed" xml:space="preserve">
+    <value>{0} Loading through the built-in browser failed as well: {1}</value>
+  </data>
+  <data name="ProductFromUrlBrowserMissing" xml:space="preserve">
+    <value>The built-in browser (WebView2 Runtime) is not installed.</value>
+  </data>
 </root>

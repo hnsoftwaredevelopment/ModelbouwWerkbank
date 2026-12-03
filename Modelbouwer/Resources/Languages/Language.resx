@@ -5244,4 +5244,13 @@ PowerShell:
   <data name="ProductFromUrlSupplierLinkFailed" xml:space="preserve">
     <value>Het product is opgeslagen, maar de koppeling met de leverancier niet: {0}. Klik bij Leveranciers op Opslaan om het opnieuw te proberen.</value>
   </data>
+  <data name="ProductFromUrlTryingBrowser" xml:space="preserve">
+    <value>De webshop weigert een gewone aanvraag. De pagina wordt nu via de ingebouwde browser geladen...</value>
+  </data>
+  <data name="ProductFromUrlBrowserFailed" xml:space="preserve">
+    <value>{0} Ook via de ingebouwde browser lukte het niet: {1}</value>
+  </data>
+  <data name="ProductFromUrlBrowserMissing" xml:space="preserve">
+    <value>De ingebouwde browser (WebView2 Runtime) is niet geïnstalleerd.</value>
+  </data>
 </root>
