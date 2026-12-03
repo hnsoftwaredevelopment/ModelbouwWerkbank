@@ -365,7 +365,7 @@ FodyWeavers.xsd
 /tmp
 
 # Local secrets (KAN-78): never commit license keys or credentials
-docs/[Ss]yncfusion[Ll]icense.txt
+docs/[Ss]yncfusion[Ll]icense*
 Tools/root.txt
 
 # Repository cleanup (KAN-79)

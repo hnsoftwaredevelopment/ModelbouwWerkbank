@@ -321,10 +321,6 @@
                     Width="0"
                     IsHidden="True"
                     MappingName="CurrencyId" />
-                <syncfusion:GridTextColumn
-                    Width="0"
-                    IsHidden="True"
-                    MappingName="CurrencyCurrencyId" />
                 <!--#endregion-->
 
                 <!--#region Currency Code-->

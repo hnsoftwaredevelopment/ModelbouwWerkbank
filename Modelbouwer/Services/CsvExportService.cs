@@ -95,7 +95,7 @@ public class CsvExportService : IExportService
 	#endregion
 
 	#region Prepare Export Data
-	private ExportData<T> PrepareDataGridExportData<T>( SfDataGrid grid, Dictionary<string, string>? columnHeaderOverrides )
+	internal ExportData<T> PrepareDataGridExportData<T>( SfDataGrid grid, Dictionary<string, string>? columnHeaderOverrides )
 	{
 		var exportData = new ExportData<T>();
 
@@ -122,13 +122,14 @@ public class CsvExportService : IExportService
 		return exportData;
 	}
 
-	private ExportData<T> PrepareTreeGridExportData<T>( SfTreeGrid grid, Dictionary<string, string>? columnHeaderOverrides )
+	internal ExportData<T> PrepareTreeGridExportData<T>( SfTreeGrid grid, Dictionary<string, string>? columnHeaderOverrides )
 	{
 		var exportData = new ExportData<T>();
 
 		foreach ( var column in grid.Columns )
 		{
-			if ( column.MappingName != null && !ExportHeaders.IsNotExported( column.MappingName ) )
+			// Hidden tree columns stay out, as in the Excel export and the CSV export of a data grid (KAN-91).
+			if ( !column.IsHidden && column.MappingName != null && !ExportHeaders.IsNotExported( column.MappingName ) )
 			{
 				exportData.ColumnInfos.Add( new ColumnInfo
 				{
