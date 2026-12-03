@@ -2,12 +2,16 @@
 #define AppExeName "Modelbouwer.exe"
 #define AppPublisher "HN Software development"
 #define AppVersion GetVersionNumbersString("..\Builds\Publish\" + AppExeName)
+; The release name with leading zeros (26.12.03.001, KAN-301); passed by the release build with /DAppVersionName=...
+#ifndef AppVersionName
+  #define AppVersionName AppVersion
+#endif
 
 [Setup]
 AppId={{F03368A6-429E-4683-910D-F1DB7F54B380}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersion}
+AppVerName={#AppName} {#AppVersionName}
 AppPublisher={#AppPublisher}
 AppPublisherURL=https://hnsoftwaredevelopment.nl/
 AppSupportURL=https://hnsoftwaredevelopment.nl/
@@ -21,7 +25,7 @@ DisableWelcomePage=yes
 AllowNoIcons=yes
 UsePreviousAppDir=no
 OutputDir=..\Builds\Installer
-OutputBaseFilename=ModelbuilderSetup-{#AppVersion}
+OutputBaseFilename=ModelbuilderSetup-{#AppVersionName}
 SetupIconFile=..\Resources\applogo.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 UninstallDisplayName={#AppName}
