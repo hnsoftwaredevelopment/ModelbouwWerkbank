@@ -1037,14 +1037,14 @@
                 <syncfusion:GridTextColumn
                     Width="0"
                     IsHidden="True"
-                    MappingName="Id" />
+                    MappingName="ProductId" />
                 <!--#endregion-->
 
                 <!--#region Product Code-->
                 <syncfusion:GridTemplateColumn
                     Width="150"
                     HeaderText="{x:Static language:Language.metadataProductDataGridProductCodeHeader}"
-                    MappingName="Code">
+                    MappingName="ProductCode">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock

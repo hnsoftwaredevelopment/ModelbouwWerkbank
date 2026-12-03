@@ -70,7 +70,7 @@ public class ExcelExportService : IExportService
 
 	#region Internal Helpers
 
-	private ExportData<T> PrepareDataGridExportData<T>( SfDataGrid grid, Dictionary<string, string>? columnHeaderOverrides )
+	internal ExportData<T> PrepareDataGridExportData<T>( SfDataGrid grid, Dictionary<string, string>? columnHeaderOverrides )
 	{
 		var exportData = new ExportData<T>();
 
@@ -98,7 +98,7 @@ public class ExcelExportService : IExportService
 		return exportData;
 	}
 
-	private ExportData<T> PrepareTreeGridExportData<T>( SfTreeGrid treeGrid, Dictionary<string, string>? columnHeaderOverrides )
+	internal ExportData<T> PrepareTreeGridExportData<T>( SfTreeGrid treeGrid, Dictionary<string, string>? columnHeaderOverrides )
 	{
 		var exportData = new ExportData<T>();
 
@@ -188,11 +188,10 @@ public class ExcelExportService : IExportService
 				{
 					if ( colInfo.Column != null )
 					{
-						var value = customValueFormatter != null
-						? customValueFormatter(item, (TColumn)colInfo.Column)
-						: GetPropertyValue(item, colInfo.MappingName);
-
-						worksheet.Range [ row, col ].Text = value?.ToString() ?? "";
+						if ( customValueFormatter != null )
+							worksheet.Range [ row, col ].Text = customValueFormatter( item, ( TColumn ) colInfo.Column ) ?? "";
+						else
+							WriteCell( worksheet.Range [ row, col ], GetPropertyValue( item, colInfo.MappingName ) );
 					}
 					col++;
 				}
@@ -200,12 +199,59 @@ public class ExcelExportService : IExportService
 			}
 
 			ApplyHierarchy( worksheet, exportData );
+			ApplyBasicLayout( worksheet, exportData.Headers.Count, exportData.Items.Count );
 
 			// Save the file
 			workbook.SaveAs( filePath );
 		}
 
 		return exportData.Items.Count;
+	}
+
+	/// <summary>Format of a date in the workbook (KAN-91).</summary>
+	internal const string DateFormat = "dd-mm-yyyy";
+
+	/// <summary>
+	/// Writes a value with its own type (KAN-91): numbers as numbers, so Excel can calculate with prices and
+	/// quantities; dates as dates; everything else as text. Text that looks like a number (a code such as "0012")
+	/// stays text, because the property is text.
+	/// </summary>
+	internal static void WriteCell( IRange cell, object? value )
+	{
+		switch ( value )
+		{
+			case null:
+				cell.Text = string.Empty;
+				break;
+			case double or float or decimal or int or long or short or byte or uint or ulong or ushort or sbyte:
+				cell.Number = Convert.ToDouble( value, CultureInfo.InvariantCulture );
+				break;
+			case DateTime date:
+				cell.DateTime = date;
+				cell.NumberFormat = DateFormat;
+				break;
+			case DateOnly date:
+				cell.DateTime = date.ToDateTime( TimeOnly.MinValue );
+				cell.NumberFormat = DateFormat;
+				break;
+			default:
+				cell.Text = value.ToString() ?? string.Empty;
+				break;
+		}
+	}
+
+	/// <summary>
+	/// The basic layout of every export (KAN-91): a bold header row that stays in view while scrolling, and columns
+	/// as wide as their content.
+	/// </summary>
+	internal static void ApplyBasicLayout( IWorksheet worksheet, int columnCount, int rowCount )
+	{
+		if ( columnCount == 0 )
+			return;
+
+		worksheet.Range [ 1, 1, 1, columnCount ].CellStyle.Font.Bold = true;
+		worksheet.Range [ 2, 1 ].FreezePanes();
+		worksheet.Range [ 1, 1, rowCount + 1, columnCount ].AutofitColumns();
 	}
 
 	/// <summary>Excel shows at most 7 nested row groups.</summary>

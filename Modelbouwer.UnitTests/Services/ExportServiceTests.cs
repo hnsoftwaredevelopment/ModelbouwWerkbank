@@ -140,7 +140,7 @@ public class ExportServiceTests
 			Assert.AreEqual( "Naam", CellText( sheet, 1, 1 ) );
 			Assert.AreEqual( "Opmerking", CellText( sheet, 1, 3 ) );
 			Assert.AreEqual( "Lindehout", CellText( sheet, 2, 1 ) );
-			Assert.AreEqual( 2.5.ToString(), CellText( sheet, 2, 2 ) );
+			Assert.AreEqual( 2.5, sheet.Range [ 2, 2 ].Number, "A price is written as a number (KAN-91)." );
 			Assert.AreEqual( string.Empty, CellText( sheet, 2, 3 ), "An empty value gives an empty cell." );
 			Assert.AreEqual( "Lijm", CellText( sheet, 3, 1 ) );
 		}
