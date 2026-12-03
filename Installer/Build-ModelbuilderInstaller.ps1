@@ -1,7 +1,9 @@
 param(
     [string]$Configuration = "Release",
     [string]$InnoCompilerPath = "",
-    [switch]$SkipPublish
+    [switch]$SkipPublish,
+    # Release name with leading zeros, such as 26.12.03.001 (KAN-301); default the version of the exe.
+    [string]$VersionName = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -42,7 +44,12 @@ if (-not (Test-Path $InnoCompilerPath)) {
     throw "ISCC.exe was not found. Install Inno Setup 6 or pass -InnoCompilerPath."
 }
 
-& $InnoCompilerPath $scriptPath
+$innoArguments = @()
+if (-not [string]::IsNullOrWhiteSpace($VersionName)) {
+    $innoArguments += "/DAppVersionName=$VersionName"
+}
+
+& $InnoCompilerPath @innoArguments $scriptPath
 
 if ($LASTEXITCODE -ne 0) {
     throw "Inno Setup compiler failed with exit code $LASTEXITCODE."

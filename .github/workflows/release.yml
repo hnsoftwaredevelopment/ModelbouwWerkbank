@@ -1,0 +1,107 @@
+# KAN-301: builds the Modelbuilder installer and publishes it as a GitHub release.
+#
+# - Started by hand (Actions > Release > Run workflow), or automatically when a pull request is merged into master.
+# - On an open pull request the same build runs as a check (tests, publish, installer as artifact), without a release.
+# - Version YY.MM.DD.xxx (Dutch date, sequence number per day from the existing tags), see Tools/Get-ReleaseVersion.ps1.
+# - The Syncfusion license key is not part of the build or the release; each pc keeps its own key.
+name: Release
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ master ]
+    types: [ opened, synchronize, reopened, closed ]
+
+permissions:
+  contents: read
+
+# One release at a time, so two runs on one day cannot take the same sequence number.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' && format('check-{0}', github.event.pull_request.number) || 'release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
+
+jobs:
+  build:
+    # A closed pull request that was not merged gives nothing to release.
+    if: github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged == true
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE: ${{ github.event_name == 'workflow_dispatch' || github.event.action == 'closed' }}
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          # After a merge: the merge commit on master. Otherwise: the commit of the run.
+          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: ./Tools/Get-ReleaseVersion.ps1 | Format-List
+
+      - name: Unit tests
+        shell: pwsh
+        run: dotnet test Modelbouwer.UnitTests/Modelbouwer.UnitTests.csproj --configuration Release -v:minimal
+
+      - name: Publish
+        shell: pwsh
+        run: >
+          dotnet publish Modelbouwer/Modelbouwer.csproj --configuration Release --output Builds/Publish
+          -p:PublishSingleFile=true -p:SelfContained=false -p:PublishReadyToRun=true -r win-x64
+          -p:AssemblyVersion=${{ steps.version.outputs.number }}
+          -p:FileVersion=${{ steps.version.outputs.number }}
+          -p:InformationalVersion=${{ steps.version.outputs.name }}
+          -p:IncludeSourceRevisionInInformationalVersion=false
+
+      - name: Check that no license key is shipped
+        shell: pwsh
+        run: |
+          if (Get-ChildItem Builds/Publish -Recurse -Filter 'SyncfusionLicense*' -ErrorAction SilentlyContinue) {
+            throw 'A Syncfusion license file is in the publish output; it must not go into a public release.'
+          }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress | Out-Host }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup could not be installed.' }
+
+      - name: Installer
+        shell: pwsh
+        run: >
+          ./Installer/Build-ModelbuilderInstaller.ps1 -SkipPublish
+          -InnoCompilerPath 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          -VersionName '${{ steps.version.outputs.name }}'
+
+      - name: Keep the installer of a pull request
+        if: env.RELEASE != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ModelbuilderSetup-${{ steps.version.outputs.name }}
+          path: Builds/Installer/ModelbuilderSetup-*.exe
+          retention-days: 7
+
+      - name: Release
+        if: env.RELEASE == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.name }}
+          TARGET: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.sha }}
+        run: |
+          $installer = "Builds/Installer/ModelbuilderSetup-$env:TAG.exe"
+          if (-not (Test-Path $installer)) { throw "Installer $installer was not built." }
+          gh release create $env:TAG $installer --target $env:TARGET --title "Modelbuilder $env:TAG" --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw 'Creating the release failed.' }
