@@ -5118,4 +5118,118 @@ PowerShell:
   <data name="UnsavedChoiceCancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
+  <data name="ProductFromUrlButtonTooltip" xml:space="preserve">
+    <value>Produkt aus einer Webshop-URL hinzufügen</value>
+  </data>
+  <data name="ProductFromUrlWindowTitle" xml:space="preserve">
+    <value>Produkt aus URL</value>
+  </data>
+  <data name="ProductFromUrlUrlLabel" xml:space="preserve">
+    <value>URL der Produktseite</value>
+  </data>
+  <data name="ProductFromUrlFetch" xml:space="preserve">
+    <value>Abrufen</value>
+  </data>
+  <data name="ProductFromUrlFetching" xml:space="preserve">
+    <value>Daten werden abgerufen...</value>
+  </data>
+  <data name="ProductFromUrlHint" xml:space="preserve">
+    <value>Prüfen und ergänzen. Es wird nichts gespeichert, bis Sie in Produkte auf Speichern klicken.</value>
+  </data>
+  <data name="ProductFromUrlNoData" xml:space="preserve">
+    <value>Auf dieser Seite wurden keine Produktdaten gefunden. Bitte geben Sie die Daten selbst ein.</value>
+  </data>
+  <data name="ProductFromUrlInvalidUrl" xml:space="preserve">
+    <value>Geben Sie eine vollständige URL ein, beginnend mit https://</value>
+  </data>
+  <data name="ProductFromUrlNotReachable" xml:space="preserve">
+    <value>Die Website ist nicht erreichbar: {0}</value>
+  </data>
+  <data name="ProductFromUrlTimeout" xml:space="preserve">
+    <value>Die Website antwortet nicht innerhalb von 30 Sekunden.</value>
+  </data>
+  <data name="ProductFromUrlRefused" xml:space="preserve">
+    <value>Die Website lehnt Anfragen der Anwendung ab (HTTP {0}). Bitte geben Sie die Daten selbst ein.</value>
+  </data>
+  <data name="ProductFromUrlHttpError" xml:space="preserve">
+    <value>Die Website meldet einen Fehler (HTTP {0}).</value>
+  </data>
+  <data name="ProductFromUrlImageTooLarge" xml:space="preserve">
+    <value>Das Bild ist größer als 10 MB.</value>
+  </data>
+  <data name="ProductFromUrlSectionProduct" xml:space="preserve">
+    <value>Produkt</value>
+  </data>
+  <data name="ProductFromUrlSectionSupplier" xml:space="preserve">
+    <value>Lieferant</value>
+  </data>
+  <data name="ProductFromUrlCode" xml:space="preserve">
+    <value>Produktcode</value>
+  </data>
+  <data name="ProductFromUrlName" xml:space="preserve">
+    <value>Produktname</value>
+  </data>
+  <data name="ProductFromUrlBrand" xml:space="preserve">
+    <value>Marke</value>
+  </data>
+  <data name="ProductFromUrlNewBrand" xml:space="preserve">
+    <value>Neue Marke anlegen: {0}</value>
+  </data>
+  <data name="ProductFromUrlDimensions" xml:space="preserve">
+    <value>Abmessung</value>
+  </data>
+  <data name="ProductFromUrlCostPrice" xml:space="preserve">
+    <value>Kostenpreis</value>
+  </data>
+  <data name="ProductFromUrlCostPriceOtherCurrency" xml:space="preserve">
+    <value>Leer gelassen: Der Preis auf der Seite ist in {0}.</value>
+  </data>
+  <data name="ProductFromUrlDescription" xml:space="preserve">
+    <value>Ausführliche Beschreibung</value>
+  </data>
+  <data name="ProductFromUrlSupplier" xml:space="preserve">
+    <value>Lieferant</value>
+  </data>
+  <data name="ProductFromUrlNewSupplier" xml:space="preserve">
+    <value>Neuen Lieferanten anlegen: {0}</value>
+  </data>
+  <data name="ProductFromUrlArticleNumber" xml:space="preserve">
+    <value>Artikelnummer Lieferant</value>
+  </data>
+  <data name="ProductFromUrlUnitPrice" xml:space="preserve">
+    <value>Stückpreis</value>
+  </data>
+  <data name="ProductFromUrlSupplierDescription" xml:space="preserve">
+    <value>Beschreibung Lieferant</value>
+  </data>
+  <data name="ProductFromUrlWebsite" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="ProductFromUrlEan" xml:space="preserve">
+    <value>EAN</value>
+  </data>
+  <data name="ProductFromUrlImages" xml:space="preserve">
+    <value>Bild (zum Auswählen klicken)</value>
+  </data>
+  <data name="ProductFromUrlNoImage" xml:space="preserve">
+    <value>Kein Bild</value>
+  </data>
+  <data name="ProductFromUrlAccept" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="ProductFromUrlCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="ProductFromUrlCodeRequired" xml:space="preserve">
+    <value>Geben Sie einen Produktcode ein.</value>
+  </data>
+  <data name="ProductFromUrlNameRequired" xml:space="preserve">
+    <value>Geben Sie einen Produktnamen ein.</value>
+  </data>
+  <data name="ProductFromUrlInvalidPrice" xml:space="preserve">
+    <value>Geben Sie einen gültigen Preis ein oder lassen Sie das Feld leer.</value>
+  </data>
+  <data name="ProductFromUrlCompleteHint" xml:space="preserve">
+    <value>Ergänzen Sie jetzt Kategorie, Einheit und Lagerort und klicken Sie auf Speichern.</value>
+  </data>
 </root>

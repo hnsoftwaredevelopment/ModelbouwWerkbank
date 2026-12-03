@@ -15,6 +15,12 @@ public partial class CategoryPickerDialog : Window
 		InitializeComponent();
 		DataContext = vm;
 
+		TreePickerAccept.Attach( CategoryTreeGrid, item =>
+		{
+			vm.SelectedCategory = (CategoryModel)item;
+			vm.OkCommand.Execute( null );
+		} );
+
 		vm.CloseRequested += result =>
 		{
 			DialogResult = result;

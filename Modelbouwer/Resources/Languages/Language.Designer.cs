@@ -15354,5 +15354,309 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("UnsavedChoiceCancel", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Product toevoegen uit een URL van een webwinkel.
+        /// </summary>
+        public static string ProductFromUrlButtonTooltip {
+            get {
+                return ResourceManager.GetString("ProductFromUrlButtonTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Product uit URL.
+        /// </summary>
+        public static string ProductFromUrlWindowTitle {
+            get {
+                return ResourceManager.GetString("ProductFromUrlWindowTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to URL van de productpagina.
+        /// </summary>
+        public static string ProductFromUrlUrlLabel {
+            get {
+                return ResourceManager.GetString("ProductFromUrlUrlLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Ophalen.
+        /// </summary>
+        public static string ProductFromUrlFetch {
+            get {
+                return ResourceManager.GetString("ProductFromUrlFetch", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Gegevens ophalen....
+        /// </summary>
+        public static string ProductFromUrlFetching {
+            get {
+                return ResourceManager.GetString("ProductFromUrlFetching", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Controleer en vul aan. Er wordt niets opgeslagen tot je in Producten op Opslaan klikt..
+        /// </summary>
+        public static string ProductFromUrlHint {
+            get {
+                return ResourceManager.GetString("ProductFromUrlHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Op deze pagina zijn geen productgegevens gevonden. Vul de gegevens zelf in..
+        /// </summary>
+        public static string ProductFromUrlNoData {
+            get {
+                return ResourceManager.GetString("ProductFromUrlNoData", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Geef een volledige URL, beginnend met https://.
+        /// </summary>
+        public static string ProductFromUrlInvalidUrl {
+            get {
+                return ResourceManager.GetString("ProductFromUrlInvalidUrl", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De website is niet bereikbaar: {0}.
+        /// </summary>
+        public static string ProductFromUrlNotReachable {
+            get {
+                return ResourceManager.GetString("ProductFromUrlNotReachable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De website reageert niet binnen 30 seconden..
+        /// </summary>
+        public static string ProductFromUrlTimeout {
+            get {
+                return ResourceManager.GetString("ProductFromUrlTimeout", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De website weigert het ophalen door de applicatie (HTTP {0}). Vul de gegevens zelf in..
+        /// </summary>
+        public static string ProductFromUrlRefused {
+            get {
+                return ResourceManager.GetString("ProductFromUrlRefused", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De website geeft een fout (HTTP {0})..
+        /// </summary>
+        public static string ProductFromUrlHttpError {
+            get {
+                return ResourceManager.GetString("ProductFromUrlHttpError", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De afbeelding is groter dan 10 MB..
+        /// </summary>
+        public static string ProductFromUrlImageTooLarge {
+            get {
+                return ResourceManager.GetString("ProductFromUrlImageTooLarge", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Product.
+        /// </summary>
+        public static string ProductFromUrlSectionProduct {
+            get {
+                return ResourceManager.GetString("ProductFromUrlSectionProduct", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Leverancier.
+        /// </summary>
+        public static string ProductFromUrlSectionSupplier {
+            get {
+                return ResourceManager.GetString("ProductFromUrlSectionSupplier", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Productcode.
+        /// </summary>
+        public static string ProductFromUrlCode {
+            get {
+                return ResourceManager.GetString("ProductFromUrlCode", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Productnaam.
+        /// </summary>
+        public static string ProductFromUrlName {
+            get {
+                return ResourceManager.GetString("ProductFromUrlName", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Merk.
+        /// </summary>
+        public static string ProductFromUrlBrand {
+            get {
+                return ResourceManager.GetString("ProductFromUrlBrand", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Nieuw merk aanmaken: {0}.
+        /// </summary>
+        public static string ProductFromUrlNewBrand {
+            get {
+                return ResourceManager.GetString("ProductFromUrlNewBrand", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Afmeting.
+        /// </summary>
+        public static string ProductFromUrlDimensions {
+            get {
+                return ResourceManager.GetString("ProductFromUrlDimensions", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Kostprijs.
+        /// </summary>
+        public static string ProductFromUrlCostPrice {
+            get {
+                return ResourceManager.GetString("ProductFromUrlCostPrice", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Leeg gelaten: de prijs op de pagina is in {0}..
+        /// </summary>
+        public static string ProductFromUrlCostPriceOtherCurrency {
+            get {
+                return ResourceManager.GetString("ProductFromUrlCostPriceOtherCurrency", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Uitgebreide omschrijving.
+        /// </summary>
+        public static string ProductFromUrlDescription {
+            get {
+                return ResourceManager.GetString("ProductFromUrlDescription", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Leverancier.
+        /// </summary>
+        public static string ProductFromUrlSupplier {
+            get {
+                return ResourceManager.GetString("ProductFromUrlSupplier", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Nieuwe leverancier aanmaken: {0}.
+        /// </summary>
+        public static string ProductFromUrlNewSupplier {
+            get {
+                return ResourceManager.GetString("ProductFromUrlNewSupplier", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Artikelnummer leverancier.
+        /// </summary>
+        public static string ProductFromUrlArticleNumber {
+            get {
+                return ResourceManager.GetString("ProductFromUrlArticleNumber", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Stukprijs.
+        /// </summary>
+        public static string ProductFromUrlUnitPrice {
+            get {
+                return ResourceManager.GetString("ProductFromUrlUnitPrice", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Omschrijving leverancier.
+        /// </summary>
+        public static string ProductFromUrlSupplierDescription {
+            get {
+                return ResourceManager.GetString("ProductFromUrlSupplierDescription", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Website.
+        /// </summary>
+        public static string ProductFromUrlWebsite {
+            get {
+                return ResourceManager.GetString("ProductFromUrlWebsite", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to EAN.
+        /// </summary>
+        public static string ProductFromUrlEan {
+            get {
+                return ResourceManager.GetString("ProductFromUrlEan", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Afbeelding (klik om te kiezen).
+        /// </summary>
+        public static string ProductFromUrlImages {
+            get {
+                return ResourceManager.GetString("ProductFromUrlImages", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Geen afbeelding.
+        /// </summary>
+        public static string ProductFromUrlNoImage {
+            get {
+                return ResourceManager.GetString("ProductFromUrlNoImage", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Overnemen.
+        /// </summary>
+        public static string ProductFromUrlAccept {
+            get {
+                return ResourceManager.GetString("ProductFromUrlAccept", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Annuleren.
+        /// </summary>
+        public static string ProductFromUrlCancel {
+            get {
+                return ResourceManager.GetString("ProductFromUrlCancel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Vul een productcode in..
+        /// </summary>
+        public static string ProductFromUrlCodeRequired {
+            get {
+                return ResourceManager.GetString("ProductFromUrlCodeRequired", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Vul een productnaam in..
+        /// </summary>
+        public static string ProductFromUrlNameRequired {
+            get {
+                return ResourceManager.GetString("ProductFromUrlNameRequired", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Vul een geldige prijs in of laat het veld leeg..
+        /// </summary>
+        public static string ProductFromUrlInvalidPrice {
+            get {
+                return ResourceManager.GetString("ProductFromUrlInvalidPrice", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Vul nu categorie, eenheid en voorraadlocatie aan en klik op Opslaan..
+        /// </summary>
+        public static string ProductFromUrlCompleteHint {
+            get {
+                return ResourceManager.GetString("ProductFromUrlCompleteHint", resourceCulture);
+            }
+        }
     }
 }
