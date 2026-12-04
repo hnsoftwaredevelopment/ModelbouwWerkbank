@@ -9,4 +9,8 @@ public class AppSettings
 	public string StockManagementGridLayout { get; set; } = "";
 	public string Theme { get; set; } = "Light";
 
+	/// <summary>Open menu groups, comma separated; null means not stored yet, so all groups open (KAN-315).</summary>
+	public string? NavigationExpandedGroups { get; set; }
+	public bool NavigationCompact { get; set; }
+
 }

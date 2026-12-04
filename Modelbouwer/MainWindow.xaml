@@ -1,79 +1,191 @@
-﻿<Window x:Class="Modelbouwer.MainWindow"
+<Window x:Class="Modelbouwer.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
+        xmlns:viewmodels="clr-namespace:Modelbouwer.ViewModels"
+        d:DataContext="{d:DesignInstance Type=viewmodels:NavigationViewModel, IsDesignTimeCreatable=False}"
         mc:Ignorable="d"
         Title="Modelbouwer Werkbank"
         Height="800"
         Width="1024"
+        Background="{DynamicResource App.Background}"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized">
 
     <Window.Resources>
-        <Style x:Key="ItemStyle" TargetType="syncfusion:NavigationItem">
-            <Setter Property="Icon" Value="{Binding NavigationIcon}" />
-            <Setter Property="DisplayMemberPath" Value="NavigationItem" />
-            <Setter Property="ToolTip" Value="{Binding NavigationTooltip}" />
-            <Setter Property="ItemsSource" Value="{Binding SubItems}" />
-            <Setter Property="Command" Value="{Binding Command}" />
-            <Setter Property="CommandParameter" Value="{Binding}" />
-        </Style>
+        <!-- Content of a menu entry: icon, text and (for a group) the chevron. The text hides in the narrow menu. -->
+        <DataTemplate x:Key="NavEntryContent">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Path Data="{Binding IconKey, Converter={StaticResource ResourceLookupConverter}}" Style="{StaticResource Nav.Icon}" />
+                <TextBlock Grid.Column="1"
+                           Margin="12,0,0,0"
+                           VerticalAlignment="Center"
+                           Text="{Binding NavigationItem}"
+                           TextTrimming="CharacterEllipsis"
+                           Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NavInverseBoolToVisibility}}" />
+                <Path x:Name="Chevron"
+                      Grid.Column="2"
+                      Width="12"
+                      Height="12"
+                      Margin="8,0,0,0"
+                      Data="{StaticResource NavIcon.ChevronDown}"
+                      RenderTransformOrigin="0.5,0.5"
+                      Style="{StaticResource Nav.Icon}"
+                      Visibility="Collapsed">
+                    <Path.RenderTransform>
+                        <RotateTransform Angle="-90" />
+                    </Path.RenderTransform>
+                </Path>
+            </Grid>
+            <DataTemplate.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsGroup}" Value="True" />
+                        <Condition Binding="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}}" Value="False" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
+                </MultiDataTrigger>
+                <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                    <Setter TargetName="Chevron" Property="RenderTransform">
+                        <Setter.Value>
+                            <RotateTransform Angle="0" />
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- A screen: opens it -->
+        <DataTemplate x:Key="NavScreen">
+            <Button Command="{Binding DataContext.OpenItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{Binding}"
+                    Content="{Binding}"
+                    ContentTemplate="{StaticResource NavEntryContent}"
+                    Style="{StaticResource Nav.EntryButton}" />
+        </DataTemplate>
+
+        <!-- A top-level entry: a group with its screens, or a single screen -->
+        <DataTemplate x:Key="NavTopItem">
+            <StackPanel>
+                <Button x:Name="Header"
+                        Command="{Binding DataContext.ToggleGroupCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandParameter="{Binding}"
+                        Content="{Binding}"
+                        ContentTemplate="{StaticResource NavEntryContent}"
+                        Style="{StaticResource Nav.EntryButton}" />
+                <Border x:Name="Children"
+                        Margin="21,0,0,4"
+                        Padding="8,0,0,0"
+                        BorderBrush="{DynamicResource App.Border}"
+                        BorderThickness="1,0,0,0"
+                        Visibility="Collapsed">
+                    <ItemsControl ItemTemplate="{StaticResource NavScreen}" ItemsSource="{Binding SubItems}" />
+                </Border>
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsGroup}" Value="False">
+                    <Setter TargetName="Header" Property="Command" Value="{Binding DataContext.OpenItemCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsGroup}" Value="True" />
+                        <Condition Binding="{Binding IsExpanded}" Value="True" />
+                        <Condition Binding="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}}" Value="False" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Children" Property="Visibility" Value="Visible" />
+                </MultiDataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
     </Window.Resources>
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <!-- Navigation -->
             <ColumnDefinition Width="Auto" />
-
-            <!-- Main content -->
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <Grid.RowDefinitions>
-            <!-- Content area -->
-            <RowDefinition Height="*" />
-            <RowDefinition Height="95" />
-        </Grid.RowDefinitions>
+        <!-- Navigation menu (KAN-315) -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource Nav.Background}"
+                BorderBrush="{DynamicResource App.Border}"
+                BorderThickness="0,0,1,0"
+                Visibility="{Binding IsNavigationLoaded, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Width" Value="268" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsCompact}" Value="True">
+                            <Setter Property="Width" Value="72" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+
+            <DockPanel Margin="10,14,10,12">
+                <!-- Header: menu button, app mark and name -->
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14" LastChildFill="True">
+                    <Button DockPanel.Dock="Left"
+                            AutomationProperties.Name="Menu"
+                            Command="{Binding ToggleCompactCommand}"
+                            Style="{StaticResource Nav.IconButton}">
+                        <Path Data="{StaticResource NavIcon.Menu}" Style="{StaticResource Nav.Icon}" />
+                    </Button>
+                    <StackPanel Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Visibility="{Binding IsCompact, Converter={StaticResource NavInverseBoolToVisibility}}">
+                        <Image Width="28" Height="28" Source="{StaticResource AppLogo}" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Margin="10,0,0,0"
+                                   VerticalAlignment="Center"
+                                   FontFamily="{DynamicResource App.FontFamily.Display}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Nav.Text}"
+                                   Text="Modelbouw Werkbank"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Footer: settings, about, version -->
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Border Margin="0,8,0,8" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,1,0,0" />
+                    <ItemsControl ItemTemplate="{StaticResource NavScreen}" ItemsSource="{Binding FooterItems}" />
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding IsCompact, Converter={StaticResource NavInverseBoolToVisibility}}">
+                        <Image Height="36" HorizontalAlignment="Center" Margin="0,0,0,4" Source="{StaticResource DevLogo}" />
+                        <TextBlock HorizontalAlignment="Center"
+                                   FontSize="{DynamicResource App.FontSize.Small}"
+                                   Foreground="{DynamicResource Nav.GroupText}"
+                                   Text="{Binding AppVersion}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemTemplate="{StaticResource NavTopItem}" ItemsSource="{Binding NavigationItems}" />
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
 
         <!-- Loading indicator -->
         <TextBlock Grid.ColumnSpan="2"
-                   Text="Loading navigation..."
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    FontSize="16"
-                   Visibility="{Binding IsNavigationLoaded,
-                   Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
-
-        <!-- Navigation drawer -->
-        <syncfusion:SfNavigationDrawer
-            Grid.Column="0"
-            DisplayMode="Expanded"
-            DisplayMemberPath="NavigationItem"
-            DrawerWidth="260"
-            ItemContainerStyle="{StaticResource ItemStyle}"
-            ItemsSource="{Binding NavigationItems}"
-            Visibility="{Binding IsNavigationLoaded,
-            Converter={StaticResource BooleanToVisibilityConverter}}" />
+                   Foreground="{DynamicResource App.TextMuted}"
+                   Text="Loading navigation..."
+                   Visibility="{Binding IsNavigationLoaded, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
 
         <!-- Main content host -->
-        <Border Grid.Column="1" Grid.RowSpan="2"
-                Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}">
+        <Border Grid.Column="1" Background="{DynamicResource App.Background}">
             <ContentControl x:Name="ContentHost"
-                            Content="{Binding CurrentView}"
                             HorizontalContentAlignment="Stretch"
-                            VerticalContentAlignment="Stretch" />
-        </Border>
-
-        <Border Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#f5f5f5">
-            <StackPanel Orientation="Vertical">
-                <Image Source="{StaticResource DevLogo}" Height="60"/>
-                <TextBlock
-                    VerticalAlignment="Center" HorizontalAlignment="Center"
-                    Margin="5,5" Height="20" FontSize="14" Foreground="#034bac" FontWeight="DemiBold" FontStyle="Italic"
-                    Text="{Binding AppVersion}"/>
-            </StackPanel>
+                            VerticalContentAlignment="Stretch"
+                            Content="{Binding CurrentView}" />
         </Border>
     </Grid>
 </Window>

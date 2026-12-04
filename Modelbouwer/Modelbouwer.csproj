@@ -41,7 +41,6 @@
     <PackageReference Include="Syncfusion.PivotTableExport.Wpf" Version="35.2.15" />
     <PackageReference Include="Syncfusion.SfChart.WPF" Version="35.2.15" />
     <PackageReference Include="Syncfusion.SfGrid.WPF" Version="35.2.15" />
-    <PackageReference Include="Syncfusion.SfNavigationDrawer.WPF" Version="35.2.15" />
     <PackageReference Include="Syncfusion.SfSkinManager.WPF" Version="35.2.15" />
     <PackageReference Include="Syncfusion.Shared.WPF" Version="35.2.15" />
     <PackageReference Include="Syncfusion.Themes.FluentDark.WPF" Version="35.2.15" />

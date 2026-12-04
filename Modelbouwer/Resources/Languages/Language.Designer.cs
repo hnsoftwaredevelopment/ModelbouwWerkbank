@@ -16322,5 +16322,13 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("SettingsThemeNotice", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Er zijn wijzigingen die nog niet zijn opgeslagen. Wat wil je doen?.
+        /// </summary>
+        public static string generalUnsavedLeaveQuestion {
+            get {
+                return ResourceManager.GetString("generalUnsavedLeaveQuestion", resourceCulture);
+            }
+        }
     }
 }

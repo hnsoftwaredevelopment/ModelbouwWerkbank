@@ -38,6 +38,12 @@ public class SettingsService : ISettingsService
 				case ThemeService.SettingKey:
 					Settings.Theme = value;
 					break;
+				case NavigationViewModel.ExpandedGroupsSetting:
+					Settings.NavigationExpandedGroups = value;
+					break;
+				case NavigationViewModel.CompactSetting:
+					Settings.NavigationCompact = value == "1";
+					break;
 				case "StockManagementGridLayout":
 					Settings.StockManagementGridLayout = value;
 					break;

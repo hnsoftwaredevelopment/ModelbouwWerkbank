@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Modelbouwer.ViewModels;
 
-public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IExcelExportSource<T>
+public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IExcelExportSource<T>, ILeaveGuard
 {
 	protected readonly IEntityValidator<T> Validator;
 	private readonly IWhereUsedService? _whereUsedService;
@@ -47,6 +47,51 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	/// <summary>Shows a message, such as the reasons a save is refused or why an item cannot be deleted. Replaced in tests.</summary>
 	internal Action<string, MessageBoxImage> ShowMessage { get; set; } = ( message, image ) =>
 		MessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, image );
+
+	// -----------------------------
+	// Leaving the screen with unsaved changes (KAN-315)
+	// -----------------------------
+
+	/// <summary>Asks Save, Discard or Cancel. Replaced in tests.</summary>
+	internal Func<string, UnsavedChoice> AskUnsaved { get; set; } = UnsavedChangesDialog.Ask;
+
+	/// <summary>
+	/// Called by the navigation before another screen opens. With unsaved changes the user chooses: save (the screen
+	/// saves and opens the next screen itself when the save succeeds), discard (the next screen opens; the screen and
+	/// its view model are made new next time, so nothing of the edit remains) or stay.
+	/// </summary>
+	public virtual bool ConfirmLeave( Action continueLeaving )
+	{
+		if ( !HasUnsavedChanges || SelectedItem == null )
+			return true;
+
+		// A save is running: stay until it is done, so the same item is not saved twice
+		if ( IsSaving )
+			return false;
+
+		switch ( AskUnsaved( Lang.generalUnsavedLeaveQuestion ) )
+		{
+			case UnsavedChoice.Discard:
+				HasUnsavedChanges = false;
+				return true;
+
+			case UnsavedChoice.Save:
+				ObserveBackgroundTask( SaveThenLeaveAsync( continueLeaving ) );
+				return false;
+
+			default:
+				return false;
+		}
+	}
+
+	private async Task SaveThenLeaveAsync( Action continueLeaving )
+	{
+		await SaveAsync( CancellationToken.None );
+
+		// A refused save (validation) keeps the changes and shows why: the user stays to correct them
+		if ( !HasUnsavedChanges )
+			continueLeaving();
+	}
 
 	// -----------------------------
 	// Where used & go to item (KAN-149)
