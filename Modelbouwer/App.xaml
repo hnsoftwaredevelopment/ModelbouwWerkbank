@@ -32,8 +32,10 @@
                 <ResourceDictionary Source="Resources/Styles/Toolbar.xaml" />
                 <ResourceDictionary Source="Resources/Styles/ToolbarStyle.xaml" />
 
-                <ResourceDictionary Source="Resources/Theme/DefaultColors.xaml" />
-                <ResourceDictionary Source="Resources/Theme/DefaultTheme.xaml" />
+                <ResourceDictionary Source="Resources/Theme/IconColors.xaml" />
+                <ResourceDictionary Source="Resources/Theme/BaseStyles.xaml" />
+                <!-- The active theme; ThemeService replaces this dictionary when another theme is chosen (KAN-309) -->
+                <ResourceDictionary Source="Resources/Theme/Themes/Light.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
             <converters:BooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" IsInverted="True" />

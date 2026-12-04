@@ -1,0 +1,190 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!--
+        Basis for the UI make-over (KAN-309, KAN-314): type, spacing, corner radius and the new button and field styles.
+        Colours come from the active theme in Themes\*.xaml, always via DynamicResource so a theme switch applies at once.
+        The screens move to these styles in the stories of KAN-308.
+    -->
+
+    <!--#region Type-->
+    <FontFamily x:Key="App.FontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="App.FontFamily.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <sys:Double x:Key="App.FontSize.Small">12</sys:Double>
+    <sys:Double x:Key="App.FontSize.Body">14</sys:Double>
+    <sys:Double x:Key="App.FontSize.Subtitle">16</sys:Double>
+    <sys:Double x:Key="App.FontSize.Title">20</sys:Double>
+    <sys:Double x:Key="App.FontSize.PageTitle">26</sys:Double>
+    <!--#endregion-->
+
+    <!--#region Spacing and shape-->
+    <CornerRadius x:Key="App.Radius">6</CornerRadius>
+    <CornerRadius x:Key="App.Radius.Card">10</CornerRadius>
+    <Thickness x:Key="App.Padding.Page">32,28,32,28</Thickness>
+    <Thickness x:Key="App.Padding.Card">20</Thickness>
+    <Thickness x:Key="App.Gap.Field">0,0,0,16</Thickness>
+    <sys:Double x:Key="App.ControlHeight">38</sys:Double>
+    <sys:Double x:Key="App.RowHeight">40</sys:Double>
+    <!--#endregion-->
+
+    <!--#region Text-->
+    <Style x:Key="App.PageTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily.Display}" />
+        <Setter Property="FontSize" Value="{DynamicResource App.FontSize.PageTitle}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+    </Style>
+
+    <Style x:Key="App.SectionTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource App.FontSize.Title}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+    </Style>
+
+    <Style x:Key="App.MutedText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource App.FontSize.Small}" />
+        <Setter Property="Foreground" Value="{DynamicResource App.TextMuted}" />
+    </Style>
+
+    <!-- Label above a field -->
+    <Style x:Key="App.FieldLabel" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+
+    <!-- "Niet opgeslagen" and similar status labels -->
+    <Style x:Key="App.WarningBadge" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource App.Warning.Background}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource App.Warning.Text}" />
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource App.FontSize.Small}" />
+        <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+    </Style>
+    <!--#endregion-->
+
+    <!--#region Cards-->
+    <Style x:Key="App.Card" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource App.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource App.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource App.Radius.Card}" />
+        <Setter Property="Padding" Value="{DynamicResource App.Padding.Card}" />
+    </Style>
+    <!--#endregion-->
+
+    <!--#region Buttons-->
+    <ControlTemplate x:Key="App.ButtonTemplate" TargetType="Button">
+        <Border x:Name="Root"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{DynamicResource App.Radius}"
+                Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource App.Accent}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- The one main action on a screen, such as Opslaan or Nieuw -->
+    <Style x:Key="App.PrimaryButton" TargetType="Button">
+        <Setter Property="Template" Value="{StaticResource App.ButtonTemplate}" />
+        <Setter Property="Background" Value="{DynamicResource App.Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource App.OnAccent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource App.Accent}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource App.FontSize.Body}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MinHeight" Value="{DynamicResource App.ControlHeight}" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource App.AccentHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource App.AccentHover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Other actions, such as Annuleren or Exporteren -->
+    <Style x:Key="App.SecondaryButton" TargetType="Button" BasedOn="{StaticResource App.PrimaryButton}">
+        <Setter Property="Background" Value="{DynamicResource App.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource App.InputBorder}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Padding" Value="14,0" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource App.SurfaceAlt}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource App.InputBorder}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Destructive action without a box, such as Verwijderen -->
+    <Style x:Key="App.DangerTextButton" TargetType="Button" BasedOn="{StaticResource App.SecondaryButton}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Danger}" />
+        <Setter Property="Padding" Value="10,0" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource App.SurfaceAlt}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!--#endregion-->
+
+    <!--#region Fields-->
+    <Style x:Key="App.TextBox" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource App.FontSize.Body}" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+        <Setter Property="Background" Value="{DynamicResource App.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource App.InputBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="MinHeight" Value="{DynamicResource App.ControlHeight}" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource App.Radius}">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource App.AccentHover}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource App.Accent}" />
+                            <Setter TargetName="Root" Property="BorderThickness" Value="2" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--#endregion-->
+</ResourceDictionary>

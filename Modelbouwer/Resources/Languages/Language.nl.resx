@@ -5454,4 +5454,31 @@ PowerShell:
   <data name="ExcelHeaderCosts" xml:space="preserve">
     <value>Kosten</value>
   </data>
+  <data name="SettingsAppearanceGroupTitle" xml:space="preserve">
+    <value>Weergave</value>
+  </data>
+  <data name="SettingsThemeLabel" xml:space="preserve">
+    <value>Thema</value>
+  </data>
+  <data name="SettingsThemeLight" xml:space="preserve">
+    <value>Licht</value>
+  </data>
+  <data name="SettingsThemeDark" xml:space="preserve">
+    <value>Donker</value>
+  </data>
+  <data name="SettingsThemeBlue" xml:space="preserve">
+    <value>Blauw</value>
+  </data>
+  <data name="SettingsThemeDarkRed" xml:space="preserve">
+    <value>Donkerrood</value>
+  </data>
+  <data name="SettingsThemeDarkGreen" xml:space="preserve">
+    <value>Donkergroen</value>
+  </data>
+  <data name="SettingsThemeSepia" xml:space="preserve">
+    <value>Sepia</value>
+  </data>
+  <data name="SettingsThemeNotice" xml:space="preserve">
+    <value>Het thema wordt direct toegepast en bewaard.</value>
+  </data>
 </root>

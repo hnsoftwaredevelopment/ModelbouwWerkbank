@@ -9,7 +9,12 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 
 	public ObservableCollection<SettingsOption> RegionOptions { get; } = [ ];
 	public ObservableCollection<SettingsOption> LanguageOptions { get; } = [ ];
+	public ObservableCollection<SettingsOption> ThemeOptions { get; } = [ ];
 
+	/// <summary>Applies a theme; replaced in tests, where there is no running application (KAN-309).</summary>
+	internal Action<AppTheme> ApplyTheme { get; set; } = ThemeService.Apply;
+
+	[ObservableProperty] private string selectedTheme = nameof( AppTheme.Light );
 	[ObservableProperty] private string selectedRegion = "nl-NL";
 	[ObservableProperty] private string selectedLanguage = "NL";
 	[ObservableProperty] private double hourRate = 15.00;
@@ -33,6 +38,13 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 		LanguageOptions.Add( new SettingsOption { DisplayName = Lang.SettingsLanguageEnglish, Value = "EN" } );
 		LanguageOptions.Add( new SettingsOption { DisplayName = Lang.SettingsLanguageGerman, Value = "DE" } );
 
+		ThemeOptions.Add( new SettingsOption { DisplayName = Lang.SettingsThemeLight, Value = nameof( AppTheme.Light ) } );
+		ThemeOptions.Add( new SettingsOption { DisplayName = Lang.SettingsThemeDark, Value = nameof( AppTheme.Dark ) } );
+		ThemeOptions.Add( new SettingsOption { DisplayName = Lang.SettingsThemeBlue, Value = nameof( AppTheme.Blue ) } );
+		ThemeOptions.Add( new SettingsOption { DisplayName = Lang.SettingsThemeDarkRed, Value = nameof( AppTheme.DarkRed ) } );
+		ThemeOptions.Add( new SettingsOption { DisplayName = Lang.SettingsThemeDarkGreen, Value = nameof( AppTheme.DarkGreen ) } );
+		ThemeOptions.Add( new SettingsOption { DisplayName = Lang.SettingsThemeSepia, Value = nameof( AppTheme.Sepia ) } );
+
 		SaveSettingsCommand = new AsyncRelayCommand( SaveSettingsAsync, CanSaveSettings );
 		ReloadSettingsCommand = new AsyncRelayCommand( LoadSettingsAsync );
 
@@ -48,6 +60,7 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 
 			SelectedRegion = NormalizeRegion( _settingsService.Settings.Culture );
 			SelectedLanguage = NormalizeLanguage( _settingsService.Settings.Language );
+			SelectedTheme = ThemeService.Parse( _settingsService.Settings.Theme ).ToString();
 			HourRate = _settingsService.Settings.HourRate;
 			HourRateText = SettingsService.FormatSettingsDouble( HourRate );
 			StatusMessage = string.Empty;
@@ -95,6 +108,31 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 		finally
 		{
 			IsSaving = false;
+		}
+	}
+
+	/// <summary>A theme is applied and saved as soon as it is chosen, without the save button (KAN-309).</summary>
+	partial void OnSelectedThemeChanged( string value )
+	{
+		if ( _isLoading )
+			return;
+
+		var theme = ThemeService.Parse( value );
+		ApplyTheme( theme );
+		_settingsService.Settings.Theme = theme.ToString();
+		ObserveBackgroundTask( SaveThemeAsync( theme ) );
+	}
+
+	private async Task SaveThemeAsync( AppTheme theme )
+	{
+		try
+		{
+			await _settingsService.SaveSettingAsync( ThemeService.SettingKey, theme.ToString() );
+		}
+		catch ( Exception ex )
+		{
+			// The theme is already shown; tell the user it will not be there after a restart
+			StatusMessage = $"{Lang.SettingsSaveFailedMessage}: {ex.Message}";
 		}
 	}
 
