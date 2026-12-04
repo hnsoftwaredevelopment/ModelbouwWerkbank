@@ -227,6 +227,31 @@ public class ExportGridTests
 			Assert.AreEqual( "Naam", data.HierarchyColumn );
 		} );
 	}
+
+	[TestMethod]
+	public void TreeGrid_FollowsTheFilterAndTheSortOrderOfTheGrid()
+	{
+		RunSta( () =>
+		{
+			List<Item> roots =
+			[
+				new() { Name = "Hout", Children = [ new Item { Name = "Balsa" }, new Item { Name = "Lindehout" }, new Item { Name = "Grenen" } ] },
+				new() { Name = "Lijm" },
+				new() { Name = "Verf" }
+			];
+			var grid = TreeGrid( roots );
+			Load( grid );
+			grid.SortColumnDescriptions.Add( new SortColumnDescription { ColumnName = nameof( Item.Name ), SortDirection = System.ComponentModel.ListSortDirection.Descending } );
+			grid.View.Filter = node => ( ( Item ) node ).Name != "Lijm" && ( ( Item ) node ).Name != "Grenen";
+			grid.View.RefreshFilter();
+
+			var data = new ExcelExportService().PrepareTreeGridRows( grid, AllData );
+
+			CollectionAssert.AreEqual( new [ ] { "Verf", "Hout", "Lindehout", "Balsa" }, data.Items.Select( i => i.Name ).ToArray(),
+				"Lijm and Grenen are filtered out; every level in the sort order of the grid (Z-A)." );
+			CollectionAssert.AreEqual( new [ ] { 0, 0, 1, 1 }, data.Levels );
+		} );
+	}
 	#endregion
 
 	#region Tree grid

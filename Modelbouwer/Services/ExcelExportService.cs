@@ -145,18 +145,55 @@ public class ExcelExportService : IExportService
 	{
 		var data = FromColumns( columns );
 		data.HierarchyColumn = data.ColumnInfos.FirstOrDefault()?.MappingName;
+		AddTreeItems( grid, data );
+		return data;
+	}
 
-		if ( grid.ItemsSource is IEnumerable roots )
+	/// <summary>
+	/// All nodes of the tree with their level, collapsed ones too, as the user sees the tree: only the nodes the
+	/// filter shows, and the children of a node in the sort order of the grid.
+	/// </summary>
+	internal static void AddTreeItems<T>( SfTreeGrid grid, ExportData<T> data )
+	{
+		if ( grid.ItemsSource is not IEnumerable roots )
+			return;
+
+		var childPropertyName = grid.ChildPropertyName ?? "Children";
+		foreach ( var item in Arrange( grid, roots ).OfType<T>() )
+			AddArranged( grid, item, data, childPropertyName, 0 );
+	}
+
+	private static void AddArranged<T>( SfTreeGrid grid, T item, ExportData<T> data, string childPropertyName, int level )
+	{
+		data.Items.Add( item );
+		data.Levels.Add( level );
+
+		if ( item?.GetType().GetProperty( childPropertyName )?.GetValue( item ) is IEnumerable children )
 		{
-			var childPropertyName = grid.ChildPropertyName ?? "Children";
-			foreach ( var root in roots )
-			{
-				if ( root is T item )
-					AddItemAndChildren( item, data, childPropertyName );
-			}
+			foreach ( var child in Arrange( grid, children ).OfType<T>() )
+				AddArranged( grid, child, data, childPropertyName, level + 1 );
+		}
+	}
+
+	/// <summary>The nodes of one level that pass the filter of the grid, in its sort order.</summary>
+	internal static IEnumerable<object> Arrange( SfTreeGrid grid, IEnumerable nodes )
+	{
+		var list = nodes.Cast<object>();
+		if ( grid.View?.Filter is { } filter )
+			list = list.Where( node => filter( node ) );
+
+		IOrderedEnumerable<object>? ordered = null;
+		foreach ( var sort in grid.SortColumnDescriptions )
+		{
+			var name = sort.ColumnName;
+			Func<object, object?> key = node => node.GetType().GetProperty( name )?.GetValue( node );
+			var descending = sort.SortDirection == System.ComponentModel.ListSortDirection.Descending;
+			ordered = ordered == null
+				? descending ? list.OrderByDescending( key, Comparer<object?>.Default ) : list.OrderBy( key, Comparer<object?>.Default )
+				: descending ? ordered.ThenByDescending( key, Comparer<object?>.Default ) : ordered.ThenBy( key, Comparer<object?>.Default );
 		}
 
-		return data;
+		return ordered ?? list;
 	}
 
 	private object? GetPropertyValue<T>( T item, string propertyName ) => item?.GetType().GetProperty( propertyName )?.GetValue( item );
@@ -216,19 +253,8 @@ public class ExcelExportService : IExportService
 			? treeGrid.ExpanderColumn
 			: exportData.ColumnInfos.FirstOrDefault()?.MappingName;
 
-		// ✅ Recursively get ALL nodes, including collapsed children
-		if ( treeGrid.ItemsSource is IEnumerable rootItems )
-		{
-			var childPropertyName = treeGrid.ChildPropertyName ?? "Children";
-
-			foreach ( var rootItem in rootItems )
-			{
-				if ( rootItem is T item )
-				{
-					AddItemAndChildren( item, exportData, childPropertyName );
-				}
-			}
-		}
+		// All nodes, collapsed ones too, with the filter and the sort order of the grid.
+		AddTreeItems( treeGrid, exportData );
 
 		return exportData;
 	}
