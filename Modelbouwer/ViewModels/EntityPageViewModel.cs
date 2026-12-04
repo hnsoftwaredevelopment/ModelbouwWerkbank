@@ -267,21 +267,23 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 			return;
 		}
 
+		// The selection can change or clear while the save runs; keep working on the item being saved.
+		var saving = SelectedItem;
 		IsSaving = true;
 		try
 		{
-			if ( GetId( SelectedItem ) == 0 )
+			if ( GetId( saving ) == 0 )
 			{
-				var id = await InsertAsync( SelectedItem, cancellationToken );
-				SetId( SelectedItem, id );
+				var id = await InsertAsync( saving, cancellationToken );
+				SetId( saving, id );
 			}
 			else
 			{
-				await UpdateAsync( SelectedItem, cancellationToken );
+				await UpdateAsync( saving, cancellationToken );
 			}
 
 			// The reload selects the first item; the item just saved stays selected instead (KAN-90).
-			var savedId = GetId( SelectedItem );
+			var savedId = GetId( saving );
 			await ReloadAsync( cancellationToken );
 			if ( savedId != 0 && Items.FirstOrDefault( i => GetId( i ) == savedId ) is { } saved )
 				SelectedItem = saved;
