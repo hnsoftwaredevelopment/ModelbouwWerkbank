@@ -181,10 +181,7 @@ public partial class StorageLocationView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _excelExportService.ExportToExcelAsync<StorageLocationModel>(
-				SfGridTree,
-				dialog.FileName,
-				columnHeaders );
+				await _excelExportService.ExportToExcelAsync( SfGridTree, dialog.FileName, ( IExcelExportSource<StorageLocationModel> ) DataContext );
 			}
 		}
 		catch ( Exception ex )

@@ -160,10 +160,7 @@ public partial class ProjectView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _excelExportService.ExportToExcelAsync<ProjectModel>(
-				SfDataGrid,
-				dialog.FileName,
-				columnHeaders );
+				await _excelExportService.ExportToExcelAsync( SfDataGrid, dialog.FileName, ( IExcelExportSource<ProjectModel> ) DataContext );
 			}
 		}
 		catch ( Exception ex )

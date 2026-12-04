@@ -64,6 +64,101 @@ public class ExcelExportService : IExportService
 	}
 
 
+	/// <summary>
+	/// Exports all data of the items the grid shows, in the order and with the filter of the grid, as an Excel table
+	/// (KAN-306). The screen decides which data that is; without columns of its own the grid columns are exported.
+	/// </summary>
+	public async Task ExportToExcelAsync<T>( SfDataGrid dataGrid, string filePath, IExcelExportSource<T> source )
+	{
+		if ( dataGrid == null )
+			return;
+
+		var exportData = await dataGrid.Dispatcher.InvokeAsync( () => source.ExcelColumns.Count > 0
+			? PrepareDataGridRows( dataGrid, source.ExcelColumns )
+			: PrepareDataGridExportData<T>( dataGrid, null ) );
+
+		await WriteWithExtraSheetsAsync( dataGrid.Dispatcher, exportData, filePath, source );
+	}
+
+	/// <summary>Gets the extra worksheets of the exported items (database), then writes the workbook.</summary>
+	private async Task WriteWithExtraSheetsAsync<T>( System.Windows.Threading.Dispatcher dispatcher, ExportData<T> exportData, string filePath, IExcelExportSource<T> source )
+	{
+		var sheets = await source.GetExtraSheetsAsync( exportData.Items, CancellationToken.None );
+		var exported = await dispatcher.InvokeAsync( () => WriteExcelFile<T, object>( exportData, filePath, null, source.ExcelTableName, sheets ) );
+
+		await ShowSuccessMessageAsync( filePath, exported );
+	}
+
+	/// <summary>The tree version of <see cref="ExportToExcelAsync{T}(SfDataGrid, string, IExcelExportSource{T})"/>.</summary>
+	public async Task ExportToExcelAsync<T>( SfTreeGrid treeGrid, string filePath, IExcelExportSource<T> source )
+	{
+		if ( treeGrid == null )
+			return;
+
+		var exportData = await treeGrid.Dispatcher.InvokeAsync( () => source.ExcelColumns.Count > 0
+			? PrepareTreeGridRows( treeGrid, source.ExcelColumns )
+			: PrepareTreeGridExportData<T>( treeGrid, null ) );
+
+		await WriteWithExtraSheetsAsync( treeGrid.Dispatcher, exportData, filePath, source );
+	}
+
+	/// <summary>The columns of the screen as export columns, with headers made unique (an Excel table needs that).</summary>
+	internal static ExportData<T> FromColumns<T>( IReadOnlyList<ExcelColumn<T>> columns )
+	{
+		var data = new ExportData<T>();
+		var used = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
+		foreach ( var column in columns )
+		{
+			var header = string.IsNullOrWhiteSpace( column.Header ) ? "Kolom" : column.Header.Trim();
+			var unique = header;
+			for ( int n = 2; !used.Add( unique ); n++ )
+				unique = $"{header} ({n})";
+
+			data.ColumnInfos.Add( new ColumnInfo
+			{
+				MappingName = unique,
+				HeaderText = unique,
+				Column = column,
+				Value = item => item is T typed ? column.Value( typed ) : null
+			} );
+			data.Headers.Add( unique );
+		}
+
+		return data;
+	}
+
+	/// <summary>The rows the grid shows (filter and sort of the user), with the columns of the screen.</summary>
+	internal static ExportData<T> PrepareDataGridRows<T>( SfDataGrid grid, IReadOnlyList<ExcelColumn<T>> columns )
+	{
+		var data = FromColumns( columns );
+		foreach ( var record in grid.View.Records )
+		{
+			if ( record.Data is T item )
+				data.Items.Add( item );
+		}
+
+		return data;
+	}
+
+	/// <summary>All nodes of the tree, collapsed ones too, with their level; the first column shows the tree.</summary>
+	internal ExportData<T> PrepareTreeGridRows<T>( SfTreeGrid grid, IReadOnlyList<ExcelColumn<T>> columns )
+	{
+		var data = FromColumns( columns );
+		data.HierarchyColumn = data.ColumnInfos.FirstOrDefault()?.MappingName;
+
+		if ( grid.ItemsSource is IEnumerable roots )
+		{
+			var childPropertyName = grid.ChildPropertyName ?? "Children";
+			foreach ( var root in roots )
+			{
+				if ( root is T item )
+					AddItemAndChildren( item, data, childPropertyName );
+			}
+		}
+
+		return data;
+	}
+
 	private object? GetPropertyValue<T>( T item, string propertyName ) => item?.GetType().GetProperty( propertyName )?.GetValue( item );
 
 	#endregion
@@ -163,7 +258,8 @@ public class ExcelExportService : IExportService
 		}
 	}
 
-	internal int WriteExcelFile<T, TColumn>( ExportData<T> exportData, string filePath, Func<T, TColumn, string>? customValueFormatter )
+	internal int WriteExcelFile<T, TColumn>( ExportData<T> exportData, string filePath, Func<T, TColumn, string>? customValueFormatter, string? tableName = null,
+		IReadOnlyList<ExcelSheet>? extraSheets = null )
 	{
 		using ( ExcelEngine excelEngine = new ExcelEngine() )
 		{
@@ -186,7 +282,11 @@ public class ExcelExportService : IExportService
 				int col = 1;
 				foreach ( var colInfo in exportData.ColumnInfos )
 				{
-					if ( colInfo.Column != null )
+					if ( colInfo.Value != null )
+					{
+						WriteCell( worksheet.Range [ row, col ], colInfo.Value( item ) );
+					}
+					else if ( colInfo.Column != null )
 					{
 						if ( customValueFormatter != null )
 							worksheet.Range [ row, col ].Text = customValueFormatter( item, ( TColumn ) colInfo.Column ) ?? "";
@@ -200,6 +300,14 @@ public class ExcelExportService : IExportService
 
 			ApplyHierarchy( worksheet, exportData );
 			ApplyBasicLayout( worksheet, exportData.Headers.Count, exportData.Items.Count );
+			if ( !string.IsNullOrWhiteSpace( tableName ) )
+			{
+				worksheet.Name = SheetName( tableName );
+				CreateTable( worksheet, exportData.Headers.Count, exportData.Items.Count, tableName );
+			}
+
+			foreach ( var sheet in extraSheets ?? [ ] )
+				WriteSheet( workbook.Worksheets.Create( SheetName( sheet.Name ) ), sheet );
 
 			// Save the file
 			workbook.SaveAs( filePath );
@@ -210,6 +318,9 @@ public class ExcelExportService : IExportService
 
 	/// <summary>Format of a date in the workbook (KAN-91).</summary>
 	internal const string DateFormat = "dd-mm-yyyy";
+
+	/// <summary>Format of a time of day in the workbook (KAN-306).</summary>
+	internal const string TimeFormat = "hh:mm";
 
 	/// <summary>
 	/// Writes a value with its own type (KAN-91): numbers as numbers, so Excel can calculate with prices and
@@ -234,6 +345,15 @@ public class ExcelExportService : IExportService
 				cell.DateTime = date.ToDateTime( TimeOnly.MinValue );
 				cell.NumberFormat = DateFormat;
 				break;
+			case TimeSpan time:
+				// A time of day as Excel keeps it: a part of a day, so start and end times can be subtracted.
+				cell.Number = time.TotalDays;
+				cell.NumberFormat = TimeFormat;
+				break;
+			case TimeOnly time:
+				cell.Number = time.ToTimeSpan().TotalDays;
+				cell.NumberFormat = TimeFormat;
+				break;
 			default:
 				cell.Text = value.ToString() ?? string.Empty;
 				break;
@@ -252,6 +372,65 @@ public class ExcelExportService : IExportService
 		worksheet.Range [ 1, 1, 1, columnCount ].CellStyle.Font.Bold = true;
 		worksheet.Range [ 2, 1 ].FreezePanes();
 		worksheet.Range [ 1, 1, rowCount + 1, columnCount ].AutofitColumns();
+	}
+
+	/// <summary>
+	/// Makes the export an Excel table (KAN-306): the user can sort and filter at once, refer to the table in formulas
+	/// and queries, and make a chart or pivot table of it. A table needs a data row, so an empty export gets one
+	/// empty row.
+	/// </summary>
+	internal static IListObject? CreateTable( IWorksheet worksheet, int columnCount, int rowCount, string name )
+	{
+		if ( columnCount == 0 )
+			return null;
+
+		var table = worksheet.ListObjects.Create( TableName( name ), worksheet.Range [ 1, 1, Math.Max( rowCount, 1 ) + 1, columnCount ] );
+		table.BuiltInTableStyle = TableBuiltInStyles.TableStyleMedium2;
+
+		// Room for the filter button in the header, so it does not cover the end of the header text.
+		for ( int column = 1; column <= columnCount; column++ )
+			worksheet.SetColumnWidth( column, worksheet.GetColumnWidth( column ) + 3 );
+
+		return table;
+	}
+
+	/// <summary>An extra worksheet (KAN-306): headers, rows with their own types, the basic layout, an Excel table.</summary>
+	internal static void WriteSheet( IWorksheet worksheet, ExcelSheet sheet )
+	{
+		for ( int col = 0; col < sheet.Headers.Count; col++ )
+			worksheet.Range [ 1, col + 1 ].Text = sheet.Headers [ col ];
+
+		for ( int row = 0; row < sheet.Rows.Count; row++ )
+		{
+			var values = sheet.Rows [ row ];
+			for ( int col = 0; col < sheet.Headers.Count && col < values.Length; col++ )
+				WriteCell( worksheet.Range [ row + 2, col + 1 ], values [ col ] );
+		}
+
+		ApplyBasicLayout( worksheet, sheet.Headers.Count, sheet.Rows.Count );
+		CreateTable( worksheet, sheet.Headers.Count, sheet.Rows.Count, sheet.Name );
+	}
+
+	/// <summary>A valid worksheet name: at most 31 characters, without : \ / ? * [ ].</summary>
+	internal static string SheetName( string name )
+	{
+		var cleaned = new string( name.Select( c => ":\\/?*[]".Contains( c ) ? '_' : c ).ToArray() ).Trim();
+		if ( cleaned.Length == 0 )
+			cleaned = "Export";
+		return cleaned.Length > 31 ? cleaned [ ..31 ] : cleaned;
+	}
+
+	/// <summary>A valid Excel table name: letters, digits and underscores, starting with a letter.</summary>
+	internal static string TableName( string name )
+	{
+		var builder = new StringBuilder();
+		foreach ( var c in name )
+			builder.Append( char.IsLetterOrDigit( c ) ? c : '_' );
+
+		var result = builder.ToString().Trim( '_' );
+		if ( result.Length == 0 )
+			return "Export";
+		return char.IsLetter( result [ 0 ] ) ? result : "T_" + result;
 	}
 
 	/// <summary>Excel shows at most 7 nested row groups.</summary>

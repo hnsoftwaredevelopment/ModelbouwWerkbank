@@ -2,7 +2,7 @@
 
 namespace Modelbouwer.ViewModels;
 
-public class BrandPageViewModel : EntityPageViewModel<BrandModel>
+public partial class BrandPageViewModel : EntityPageViewModel<BrandModel>
 {
 	private readonly IBrandService _dataService;
 

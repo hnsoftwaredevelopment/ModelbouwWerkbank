@@ -161,10 +161,7 @@ public partial class CurrencyView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _excelExportService.ExportToExcelAsync<CurrencyModel>(
-				SfDataGrid,
-				dialog.FileName,
-				columnHeaders );
+				await _excelExportService.ExportToExcelAsync( SfDataGrid, dialog.FileName, ( IExcelExportSource<CurrencyModel> ) DataContext );
 			}
 		}
 		catch ( Exception ex )

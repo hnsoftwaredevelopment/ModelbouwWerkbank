@@ -15714,5 +15714,541 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("ProductFromUrlBrowserMissing", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Ja.
+        /// </summary>
+        public static string ExcelValueYes {
+            get {
+                return ResourceManager.GetString("ExcelValueYes", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Nee.
+        /// </summary>
+        public static string ExcelValueNo {
+            get {
+                return ResourceManager.GetString("ExcelValueNo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Zoeknaam.
+        /// </summary>
+        public static string ExcelHeaderCode {
+            get {
+                return ResourceManager.GetString("ExcelHeaderCode", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Naam.
+        /// </summary>
+        public static string ExcelHeaderName {
+            get {
+                return ResourceManager.GetString("ExcelHeaderName", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Merk.
+        /// </summary>
+        public static string ExcelHeaderBrand {
+            get {
+                return ResourceManager.GetString("ExcelHeaderBrand", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Eenheid.
+        /// </summary>
+        public static string ExcelHeaderUnit {
+            get {
+                return ResourceManager.GetString("ExcelHeaderUnit", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Functie.
+        /// </summary>
+        public static string ExcelHeaderContactType {
+            get {
+                return ResourceManager.GetString("ExcelHeaderContactType", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Landcode.
+        /// </summary>
+        public static string ExcelHeaderCountryCode {
+            get {
+                return ResourceManager.GetString("ExcelHeaderCountryCode", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Land.
+        /// </summary>
+        public static string ExcelHeaderCountry {
+            get {
+                return ResourceManager.GetString("ExcelHeaderCountry", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Valuta.
+        /// </summary>
+        public static string ExcelHeaderCurrency {
+            get {
+                return ResourceManager.GetString("ExcelHeaderCurrency", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Valutacode.
+        /// </summary>
+        public static string ExcelHeaderCurrencyCode {
+            get {
+                return ResourceManager.GetString("ExcelHeaderCurrencyCode", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Symbool.
+        /// </summary>
+        public static string ExcelHeaderSymbol {
+            get {
+                return ResourceManager.GetString("ExcelHeaderSymbol", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Wisselkoers.
+        /// </summary>
+        public static string ExcelHeaderConversionRate {
+            get {
+                return ResourceManager.GetString("ExcelHeaderConversionRate", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Categorie.
+        /// </summary>
+        public static string ExcelHeaderCategory {
+            get {
+                return ResourceManager.GetString("ExcelHeaderCategory", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opslaglocatie.
+        /// </summary>
+        public static string ExcelHeaderStorageLocation {
+            get {
+                return ResourceManager.GetString("ExcelHeaderStorageLocation", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Werksoort.
+        /// </summary>
+        public static string ExcelHeaderWorkType {
+            get {
+                return ResourceManager.GetString("ExcelHeaderWorkType", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Productnaam.
+        /// </summary>
+        public static string ExcelHeaderProductName {
+            get {
+                return ResourceManager.GetString("ExcelHeaderProductName", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Afmeting.
+        /// </summary>
+        public static string ExcelHeaderDimensions {
+            get {
+                return ResourceManager.GetString("ExcelHeaderDimensions", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Kostprijs.
+        /// </summary>
+        public static string ExcelHeaderCostPrice {
+            get {
+                return ResourceManager.GetString("ExcelHeaderCostPrice", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verpakkingsprijs.
+        /// </summary>
+        public static string ExcelHeaderPackagePrice {
+            get {
+                return ResourceManager.GetString("ExcelHeaderPackagePrice", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Standaard bestelaantal.
+        /// </summary>
+        public static string ExcelHeaderStandardQuantity {
+            get {
+                return ResourceManager.GetString("ExcelHeaderStandardQuantity", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Minimale voorraad.
+        /// </summary>
+        public static string ExcelHeaderMinimalStock {
+            get {
+                return ResourceManager.GetString("ExcelHeaderMinimalStock", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Voorraad.
+        /// </summary>
+        public static string ExcelHeaderStock {
+            get {
+                return ResourceManager.GetString("ExcelHeaderStock", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to In bestelling.
+        /// </summary>
+        public static string ExcelHeaderInOrder {
+            get {
+                return ResourceManager.GetString("ExcelHeaderInOrder", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Projectkosten.
+        /// </summary>
+        public static string ExcelHeaderProjectCosts {
+            get {
+                return ResourceManager.GetString("ExcelHeaderProjectCosts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verborgen.
+        /// </summary>
+        public static string ExcelHeaderHidden {
+            get {
+                return ResourceManager.GetString("ExcelHeaderHidden", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Adres.
+        /// </summary>
+        public static string ExcelHeaderAddress1 {
+            get {
+                return ResourceManager.GetString("ExcelHeaderAddress1", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Adres 2.
+        /// </summary>
+        public static string ExcelHeaderAddress2 {
+            get {
+                return ResourceManager.GetString("ExcelHeaderAddress2", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Postcode.
+        /// </summary>
+        public static string ExcelHeaderZip {
+            get {
+                return ResourceManager.GetString("ExcelHeaderZip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Plaats.
+        /// </summary>
+        public static string ExcelHeaderCity {
+            get {
+                return ResourceManager.GetString("ExcelHeaderCity", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Website.
+        /// </summary>
+        public static string ExcelHeaderWebsite {
+            get {
+                return ResourceManager.GetString("ExcelHeaderWebsite", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to E-mail.
+        /// </summary>
+        public static string ExcelHeaderMail {
+            get {
+                return ResourceManager.GetString("ExcelHeaderMail", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Telefoon.
+        /// </summary>
+        public static string ExcelHeaderPhone {
+            get {
+                return ResourceManager.GetString("ExcelHeaderPhone", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verzendkosten.
+        /// </summary>
+        public static string ExcelHeaderShippingCosts {
+            get {
+                return ResourceManager.GetString("ExcelHeaderShippingCosts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verzendkosten tot bedrag.
+        /// </summary>
+        public static string ExcelHeaderShippingCostsMax {
+            get {
+                return ResourceManager.GetString("ExcelHeaderShippingCostsMax", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Orderkosten.
+        /// </summary>
+        public static string ExcelHeaderOrderCosts {
+            get {
+                return ResourceManager.GetString("ExcelHeaderOrderCosts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Orderkosten tot bedrag.
+        /// </summary>
+        public static string ExcelHeaderOrderCostsMax {
+            get {
+                return ResourceManager.GetString("ExcelHeaderOrderCostsMax", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Projectnaam.
+        /// </summary>
+        public static string ExcelHeaderProjectName {
+            get {
+                return ResourceManager.GetString("ExcelHeaderProjectName", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Startdatum.
+        /// </summary>
+        public static string ExcelHeaderStartDate {
+            get {
+                return ResourceManager.GetString("ExcelHeaderStartDate", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Einddatum.
+        /// </summary>
+        public static string ExcelHeaderEndDate {
+            get {
+                return ResourceManager.GetString("ExcelHeaderEndDate", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Voltooid.
+        /// </summary>
+        public static string ExcelHeaderClosed {
+            get {
+                return ResourceManager.GetString("ExcelHeaderClosed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verwachte einddatum.
+        /// </summary>
+        public static string ExcelHeaderExpectedEndDate {
+            get {
+                return ResourceManager.GetString("ExcelHeaderExpectedEndDate", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verwachte bouwuren.
+        /// </summary>
+        public static string ExcelHeaderExpectedHours {
+            get {
+                return ResourceManager.GetString("ExcelHeaderExpectedHours", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Merken.
+        /// </summary>
+        public static string ExcelTableBrands {
+            get {
+                return ResourceManager.GetString("ExcelTableBrands", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Eenheden.
+        /// </summary>
+        public static string ExcelTableUnits {
+            get {
+                return ResourceManager.GetString("ExcelTableUnits", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Functies.
+        /// </summary>
+        public static string ExcelTableContactTypes {
+            get {
+                return ResourceManager.GetString("ExcelTableContactTypes", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Landen.
+        /// </summary>
+        public static string ExcelTableCountries {
+            get {
+                return ResourceManager.GetString("ExcelTableCountries", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Valuta.
+        /// </summary>
+        public static string ExcelTableCurrencies {
+            get {
+                return ResourceManager.GetString("ExcelTableCurrencies", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Categorieen.
+        /// </summary>
+        public static string ExcelTableCategories {
+            get {
+                return ResourceManager.GetString("ExcelTableCategories", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opslaglocaties.
+        /// </summary>
+        public static string ExcelTableStorageLocations {
+            get {
+                return ResourceManager.GetString("ExcelTableStorageLocations", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Werksoorten.
+        /// </summary>
+        public static string ExcelTableWorkTypes {
+            get {
+                return ResourceManager.GetString("ExcelTableWorkTypes", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Producten.
+        /// </summary>
+        public static string ExcelTableProducts {
+            get {
+                return ResourceManager.GetString("ExcelTableProducts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Leveranciers.
+        /// </summary>
+        public static string ExcelTableSuppliers {
+            get {
+                return ResourceManager.GetString("ExcelTableSuppliers", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Projecten.
+        /// </summary>
+        public static string ExcelTableProjects {
+            get {
+                return ResourceManager.GetString("ExcelTableProjects", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Uren.
+        /// </summary>
+        public static string ExcelSheetHours {
+            get {
+                return ResourceManager.GetString("ExcelSheetHours", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verbruik.
+        /// </summary>
+        public static string ExcelSheetUsage {
+            get {
+                return ResourceManager.GetString("ExcelSheetUsage", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Project.
+        /// </summary>
+        public static string ExcelHeaderProject {
+            get {
+                return ResourceManager.GetString("ExcelHeaderProject", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Datum.
+        /// </summary>
+        public static string ExcelHeaderDate {
+            get {
+                return ResourceManager.GetString("ExcelHeaderDate", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Begintijd.
+        /// </summary>
+        public static string ExcelHeaderStartTime {
+            get {
+                return ResourceManager.GetString("ExcelHeaderStartTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Eindtijd.
+        /// </summary>
+        public static string ExcelHeaderEndTime {
+            get {
+                return ResourceManager.GetString("ExcelHeaderEndTime", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Uren.
+        /// </summary>
+        public static string ExcelHeaderHours {
+            get {
+                return ResourceManager.GetString("ExcelHeaderHours", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opmerking.
+        /// </summary>
+        public static string ExcelHeaderComment {
+            get {
+                return ResourceManager.GetString("ExcelHeaderComment", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Zoeknaam product.
+        /// </summary>
+        public static string ExcelHeaderProductCode {
+            get {
+                return ResourceManager.GetString("ExcelHeaderProductCode", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Product.
+        /// </summary>
+        public static string ExcelHeaderProduct {
+            get {
+                return ResourceManager.GetString("ExcelHeaderProduct", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Aantal.
+        /// </summary>
+        public static string ExcelHeaderAmount {
+            get {
+                return ResourceManager.GetString("ExcelHeaderAmount", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Prijs.
+        /// </summary>
+        public static string ExcelHeaderPrice {
+            get {
+                return ResourceManager.GetString("ExcelHeaderPrice", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Kosten.
+        /// </summary>
+        public static string ExcelHeaderCosts {
+            get {
+                return ResourceManager.GetString("ExcelHeaderCosts", resourceCulture);
+            }
+        }
     }
 }

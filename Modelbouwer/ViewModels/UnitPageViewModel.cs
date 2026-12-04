@@ -2,7 +2,7 @@
 
 namespace Modelbouwer.ViewModels;
 
-public class UnitPageViewModel : EntityPageViewModel<UnitModel>
+public partial class UnitPageViewModel : EntityPageViewModel<UnitModel>
 {
 	private readonly IUnitService _dataService;
 

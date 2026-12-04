@@ -181,10 +181,7 @@ public partial class CategoryView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _excelExportService.ExportToExcelAsync<CategoryModel>(
-				SfGridTree,
-				dialog.FileName,
-				columnHeaders );
+				await _excelExportService.ExportToExcelAsync( SfGridTree, dialog.FileName, ( IExcelExportSource<CategoryModel> ) DataContext );
 			}
 		}
 		catch ( Exception ex )
