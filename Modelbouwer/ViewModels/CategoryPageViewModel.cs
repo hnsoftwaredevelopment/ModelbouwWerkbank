@@ -98,27 +98,16 @@ public partial class CategoryPageViewModel : EntityPageViewModel<CategoryModel>
 		if ( item == null )
 			return;
 
-		var result = MessageBox.Show(
-			$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.CategoryName}' {Lang.toolbarButtonActionDeleteMessageQuestionCategorySuffix}",
-			$"{Lang.toolbarButtonActionDeleteMessageButtonText}",
-			MessageBoxButton.YesNo,
-			MessageBoxImage.Warning
-		);
-
-		if ( result != MessageBoxResult.Yes )
+		if ( !ConfirmDelete( $"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.CategoryName}' {Lang.toolbarButtonActionDeleteMessageQuestionCategorySuffix}" ) )
 			return;
+
 		try
 		{
 			await _dataService.DeleteCategoryAsync( item.CategoryId, cancellationToken );
 		}
 		catch ( EntityInUseException ex )
 		{
-			MessageBox.Show(
-				ex.Message,
-				Lang.generalMessageboxWarningTitle,
-				MessageBoxButton.OK,
-				MessageBoxImage.Information
-			);
+			ShowMessage( ex.Message, MessageBoxImage.Information );
 		}
 	}
 

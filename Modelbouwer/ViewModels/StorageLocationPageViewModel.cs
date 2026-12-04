@@ -95,15 +95,9 @@ public partial class StorageLocationPageViewModel : EntityPageViewModel<StorageL
 		if ( item == null )
 			return;
 
-		var result = MessageBox.Show(
-			$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.StorageName}' {Lang.toolbarButtonActionDeleteMessageQuestionStorageLocationSuffix}",
-			$"{Lang.toolbarButtonActionDeleteMessageButtonText}",
-			MessageBoxButton.YesNo,
-			MessageBoxImage.Warning
-		);
-
-		if ( result != MessageBoxResult.Yes )
+		if ( !ConfirmDelete( $"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.StorageName}' {Lang.toolbarButtonActionDeleteMessageQuestionStorageLocationSuffix}" ) )
 			return;
+
 
 		try
 		{
@@ -111,12 +105,7 @@ public partial class StorageLocationPageViewModel : EntityPageViewModel<StorageL
 		}
 		catch ( EntityInUseException ex )
 		{
-			MessageBox.Show(
-				ex.Message,
-				Lang.generalMessageboxWarningTitle,
-				MessageBoxButton.OK,
-				MessageBoxImage.Information
-			);
+			ShowMessage( ex.Message, MessageBoxImage.Information );
 		}
 	}
 
