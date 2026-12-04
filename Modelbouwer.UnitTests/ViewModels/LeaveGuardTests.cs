@@ -104,6 +104,47 @@ public class LeaveGuardTests
 	}
 
 	[TestMethod]
+	public async Task SaveRefused_WhileAnotherRowIsSelected_StillStays()
+	{
+		var validation = new TaskCompletionSource<ValidationResult>();
+		var vm = await EditedAsync();
+		var validator = new Mock<IEntityValidator<CategoryModel>>();
+		validator.Setup( v => v.ValidateAsync( It.IsAny<CategoryModel>(), It.IsAny<CancellationToken>() ) ).Returns( validation.Task );
+		typeof( EntityPageViewModel<CategoryModel> ).GetField( "Validator", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance )!.SetValue( vm, validator.Object );
+		_answer = UnsavedChoice.Save;
+
+		Assert.IsFalse( vm.ConfirmLeave( () => _left++ ) );
+		vm.SelectedItem = vm.Items.Single( c => c.CategoryId == 1 ); // resets the unsaved flag while validating
+		var refused = new ValidationResult();
+		refused.Errors.Add( "Naam bestaat al." );
+		validation.SetResult( refused );
+		await WaitUntilAsync( () => _messages.Count == 1 );
+		await Task.Delay( 30 );
+
+		Assert.AreEqual( 0, _left, "A refused save never leaves the screen." );
+	}
+
+	[TestMethod]
+	public async Task SecondSave_WhileValidating_IsIgnored()
+	{
+		var validation = new TaskCompletionSource<ValidationResult>();
+		var vm = await EditedAsync();
+		var validator = new Mock<IEntityValidator<CategoryModel>>();
+		validator.Setup( v => v.ValidateAsync( It.IsAny<CategoryModel>(), It.IsAny<CancellationToken>() ) ).Returns( validation.Task );
+		typeof( EntityPageViewModel<CategoryModel> ).GetField( "Validator", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance )!.SetValue( vm, validator.Object );
+		_answer = UnsavedChoice.Save;
+
+		vm.ConfirmLeave( () => _left++ );
+		Assert.IsTrue( vm.IsSaving, "Busy from the validation on." );
+		Assert.IsFalse( vm.ConfirmLeave( () => _left++ ), "A second leave while saving stays without asking." );
+		Assert.AreEqual( 1, _questions.Count );
+
+		validation.SetResult( new ValidationResult() );
+		await WaitUntilAsync( () => _left == 1 );
+		_service.Verify( s => s.UpdateCategoryAsync( It.IsAny<Dictionary<string, object?>>(), It.IsAny<CancellationToken>() ), Times.Once );
+	}
+
+	[TestMethod]
 	public async Task Navigation_AsksTheScreenBeforeOpeningAnother()
 	{
 		var vm = await EditedAsync();

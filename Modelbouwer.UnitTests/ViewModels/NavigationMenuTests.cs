@@ -45,7 +45,7 @@ public class NavigationMenuTests
 	[TestMethod]
 	public void EveryIconExists()
 	{
-		var path = Path.Combine( RepositoryRoot(), "Modelbouwer", "Resources", "Icons", "NavigationLineIcons.xaml" );
+		var path = Path.Combine( AppContext.BaseDirectory, "TestData", "NavigationLineIcons.xaml" );
 		var icons = File.ReadAllText( path );
 		var vm = Create();
 
@@ -159,11 +159,54 @@ public class NavigationMenuTests
 		Assert.AreEqual( expected, result == null ? null : string.Join( "|", result ) );
 	}
 
-	private static string RepositoryRoot()
+	[TestMethod]
+	public void MenuFails_ShowsTheMainScreens()
 	{
-		var directory = AppContext.BaseDirectory;
-		while ( directory != null && !File.Exists( Path.Combine( directory, "ModelbouwWerkbank.slnx" ) ) )
-			directory = Directory.GetParent( directory )?.FullName;
-		return directory ?? throw new DirectoryNotFoundException( "Could not locate repository root." );
+		var vm = new NavigationViewModel( new Mock<IServiceProvider>().Object, _settings.Object )
+		{
+			CreateMenuOverride = () => throw new InvalidOperationException( "broken resource" )
+		};
+
+		vm.BuildNavigationItems();
+
+		CollectionAssert.AreEqual( new [ ] { "TimeRegistration", "Projects", "StockManagement", "Product", "Supplier" }, vm.NavigationItems.Select( i => i.Key ).ToArray() );
+		CollectionAssert.AreEqual( new [ ] { "Settings" }, vm.FooterItems.Select( i => i.Key ).ToArray() );
+		Assert.IsTrue( vm.NavigationItems.All( i => i.Command != null ) );
+	}
+
+	[TestMethod]
+	public async Task QuickClicks_AlwaysEndWithTheLastChoiceSaved()
+	{
+		var firstWrite = new TaskCompletionSource();
+		var writes = new List<string>();
+		_settings.Setup( s => s.SaveSettingAsync( "NavigationCompact", It.IsAny<string>() ) )
+			.Returns( async ( string _, string value ) =>
+			{
+				if ( writes.Count == 0 )
+					await firstWrite.Task; // the first write is slow
+				writes.Add( value );
+			} );
+		var vm = Create();
+
+		vm.ToggleCompactCommand.Execute( null ); // narrow
+		vm.ToggleCompactCommand.Execute( null ); // wide
+		vm.ToggleCompactCommand.Execute( null ); // narrow
+		firstWrite.SetResult();
+		await WaitUntilAsync( () => writes.Count >= 2 );
+		await Task.Delay( 50 );
+
+		Assert.AreEqual( "1", writes.Last(), string.Join( ",", writes ) );
+		Assert.IsTrue( vm.IsCompact );
+	}
+
+	private static async Task WaitUntilAsync( Func<bool> condition )
+	{
+		using var timeout = new CancellationTokenSource( TimeSpan.FromSeconds( 2 ) );
+		while ( !condition() )
+		{
+			if ( timeout.IsCancellationRequested )
+				Assert.Fail( "Condition was not met before timeout." );
+			await Task.Delay( 10 );
+		}
 	}
 }

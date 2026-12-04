@@ -35,6 +35,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Test data copied to the test output, so tests do not depend on where the checkout is (PR #74) -->
+    <None Include="..\Modelbouwer\Resources\Icons\NavigationLineIcons.xaml" Link="TestData\NavigationLineIcons.xaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
   </ItemGroup>
 

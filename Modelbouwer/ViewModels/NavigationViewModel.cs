@@ -168,19 +168,49 @@ public class NavigationViewModel : INotifyPropertyChanged
 		else if ( key == CompactSetting )
 			_settingsService.Settings.NavigationCompact = value == "1";
 
-		_ = SaveSettingAsync( key, value );
+		lock ( _pendingSettings )
+			_pendingSettings [ key ] = value;
+
+		_ = WritePendingSettingsAsync();
 	}
 
-	private async Task SaveSettingAsync( string key, string value )
+	// Writes run one after another and always write the latest value per key, so quick clicks (narrow, wide,
+	// narrow) never end with an older choice in the database (CodeRabbit, PR #74)
+	private readonly SemaphoreSlim _settingsWriteLock = new( 1, 1 );
+	private readonly Dictionary<string, string> _pendingSettings = [ ];
+
+	private async Task WritePendingSettingsAsync()
 	{
+		await _settingsWriteLock.WaitAsync();
 		try
 		{
-			await _settingsService!.SaveSettingAsync( key, value );
+			while ( true )
+			{
+				KeyValuePair<string, string> next;
+				lock ( _pendingSettings )
+				{
+					if ( _pendingSettings.Count == 0 )
+						return;
+
+					next = _pendingSettings.First();
+					_pendingSettings.Remove( next.Key );
+				}
+
+				try
+				{
+					await _settingsService!.SaveSettingAsync( next.Key, next.Value );
+				}
+				catch ( Exception ex )
+				{
+					// Only the menu layout is lost after a restart; not worth interrupting the user for, and the
+					// next write still runs
+					Debug.WriteLine( $"Error saving {next.Key}: {ex.Message}" );
+				}
+			}
 		}
-		catch ( Exception ex )
+		finally
 		{
-			// Only the menu layout is lost after a restart; not worth interrupting the user for
-			Debug.WriteLine( $"Error saving {key}: {ex.Message}" );
+			_settingsWriteLock.Release();
 		}
 	}
 	#endregion
@@ -300,14 +330,61 @@ public class NavigationViewModel : INotifyPropertyChanged
 			IsExpanded = expanded == null || expanded.Contains( key )
 		};
 
+	/// <summary>
+	/// Builds the whole menu first and only then shows it, so a failure never leaves a half menu. When building fails
+	/// a plain list of the main screens is shown, so the user can always reach them (CodeRabbit, PR #74).
+	/// </summary>
 	internal void BuildNavigationItems()
 	{
-		var expanded = ParseExpandedGroups( _settingsService?.Settings.NavigationExpandedGroups );
+		List<NavigationModel> items, footer;
+		try
+		{
+			(items, footer) = CreateMenu();
+		}
+		catch ( Exception ex )
+		{
+			Debug.WriteLine( $"Error building navigation, showing the main screens only: {ex}" );
+			(items, footer) = CreateFallbackMenu();
+		}
 
 		NavigationItems.Clear();
-		FooterItems.Clear();
+		foreach ( var item in items )
+			NavigationItems.Add( item );
 
-		NavigationItems.Add( Group( TimeGroup, Language.navigation_Time_MainItem_Label, Language.navigation_Time_MainItem_Label, "NavIcon.Clock", expanded,
+		FooterItems.Clear();
+		foreach ( var item in footer )
+			FooterItems.Add( item );
+
+		UpdateSelection( _currentView?.GetType() );
+	}
+
+	/// <summary>The main screens without groups; fixed names, so it does not depend on what made the menu fail.</summary>
+	internal (List<NavigationModel> Items, List<NavigationModel> Footer) CreateFallbackMenu() =>
+	(
+		[
+			Screen<TimeRegistrationView>( "TimeRegistration", "Urenregistratie", "Urenregistratie", "NavIcon.Timer" ),
+			Screen<ProjectView>( "Projects", "Projecten", "Projecten", "NavIcon.Folder" ),
+			Screen<StockManagementView>( "StockManagement", "Voorraad", "Voorraad", "NavIcon.Clipboard" ),
+			Screen<ProductView>( "Product", "Producten", "Producten", "NavIcon.Package" ),
+			Screen<SupplierView>( "Supplier", "Leveranciers", "Leveranciers", "NavIcon.Truck" )
+		],
+		[ Screen<SettingsView>( "Settings", "Instellingen", "Instellingen", "NavIcon.Settings" ) ]
+	);
+
+	/// <summary>Test hook: makes building the menu fail, to check the fallback.</summary>
+	internal Func<(List<NavigationModel> Items, List<NavigationModel> Footer)>? CreateMenuOverride { get; set; }
+
+	private (List<NavigationModel> Items, List<NavigationModel> Footer) CreateMenu() =>
+		CreateMenuOverride?.Invoke() ?? CreateFullMenu();
+
+	private (List<NavigationModel> Items, List<NavigationModel> Footer) CreateFullMenu()
+	{
+		var expanded = ParseExpandedGroups( _settingsService?.Settings.NavigationExpandedGroups );
+		var items = new List<NavigationModel>();
+		var footer = new List<NavigationModel>();
+
+
+		items.Add( Group( TimeGroup, Language.navigation_Time_MainItem_Label, Language.navigation_Time_MainItem_Label, "NavIcon.Clock", expanded,
 			Screen<TimeRegistrationView>( "TimeRegistration", Language.TimeRegistrationHeaderTitle, Language.TimeRegistrationHeaderSubtitle, "NavIcon.Timer" ),
 			new NavigationModel
 			{
@@ -319,14 +396,14 @@ public class NavigationViewModel : INotifyPropertyChanged
 				Command = new SimpleCommand( _ => ShowProjectReports( 0 ) )
 			} ) );
 
-		NavigationItems.Add( Screen<ProjectView>( "Projects", Language.navigation_Projects_MainItem_Label, Language.navigation_Projects_MainItem_Tooltip, "NavIcon.Folder" ) );
+		items.Add( Screen<ProjectView>( "Projects", Language.navigation_Projects_MainItem_Label, Language.navigation_Projects_MainItem_Tooltip, "NavIcon.Folder" ) );
 
-		NavigationItems.Add( Group( InventoryGroup, Language.navigation_Inventory_MainItem_Label, Language.navigation_Inventory_MainItem_Tooltip, "NavIcon.Warehouse", expanded,
+		items.Add( Group( InventoryGroup, Language.navigation_Inventory_MainItem_Label, Language.navigation_Inventory_MainItem_Tooltip, "NavIcon.Warehouse", expanded,
 			Screen<StockManagementView>( "StockManagement", Language.navigation_Inventory_SubItem_Report_Label, Language.navigation_Inventory_SubItem_Report_Tooltip, "NavIcon.Clipboard" ),
 			Screen<StockOrderView>( "StockOrder", Language.navigation_Inventory_SubItem_Order_Label, Language.navigation_Inventory_SubItem_Order_Tooltip, "NavIcon.Cart" ),
 			Screen<StockReceiptView>( "StockReceipt", Language.navigation_Inventory_SubItem_Receipt_Label, Language.navigation_Inventory_SubItem_Receipt_Tooltip, "NavIcon.Check" ) ) );
 
-		NavigationItems.Add( Group( MasterDataGroup, Language.navigation_Resources_MainItem_Label, Language.navigation_Resources_MainItem_Tooltip, "NavIcon.Database", expanded,
+		items.Add( Group( MasterDataGroup, Language.navigation_Resources_MainItem_Label, Language.navigation_Resources_MainItem_Tooltip, "NavIcon.Database", expanded,
 			Screen<ProductView>( "Product", Language.navigation_Resources_SubItem_Product_Label, Language.navigation_Resources_SubItem_Product_Tooltip, "NavIcon.Package" ),
 			Screen<SupplierView>( "Supplier", Language.navigation_Resources_SubItem_Supplier_Label, Language.navigation_Resources_SubItem_Supplier_Tooltip, "NavIcon.Truck" ),
 			Screen<CategoryView>( "Category", Lang.navigation_Resources_SubItem_Category_Label, Lang.navigation_Resources_SubItem_Category_Tooltip, "NavIcon.Layers" ),
@@ -338,13 +415,13 @@ public class NavigationViewModel : INotifyPropertyChanged
 			Screen<CountryView>( "Country", Language.navigation_Resources_SubItem_Country_Label, Language.navigation_Resources_SubItem_Country_Tooltip, "NavIcon.Globe" ),
 			Screen<CurrencyView>( "Currency", Language.navigation_Resources_SubItem_Currency_Label, Language.navigation_Resources_SubItem_Currency_Tooltip, "NavIcon.Euro" ) ) );
 
-		FooterItems.Add( Screen<SettingsView>( "Settings", Language.navigation_Settings_MainItem_Label, Language.navigation_Settings_MainItem_Tooltip, "NavIcon.Settings" ) );
-		FooterItems.Add( Screen<AboutView>( "About",
+		footer.Add( Screen<SettingsView>( "Settings", Language.navigation_Settings_MainItem_Label, Language.navigation_Settings_MainItem_Tooltip, "NavIcon.Settings" ) );
+		footer.Add( Screen<AboutView>( "About",
 			Lang.ResourceManager.GetString( "AboutNavigationLabel", Lang.Culture ) ?? "Over Modelbouwer",
 			Lang.ResourceManager.GetString( "AboutNavigationTooltip", Lang.Culture ) ?? "Informatie over Modelbouwer en de release historie",
 			"NavIcon.Info" ) );
 
-		UpdateSelection( _currentView?.GetType() );
+		return (items, footer);
 	}
 	#endregion
 

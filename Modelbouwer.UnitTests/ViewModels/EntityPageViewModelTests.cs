@@ -12,7 +12,7 @@ public class EntityPageViewModelTests
 		StringAssert.Contains( source, "partial void OnIsSavingChanged( bool value ) => NotifySaveCommandsCanExecuteChanged();" );
 		StringAssert.Contains( source, "partial void OnHasUnsavedChangesChanged( bool value ) => NotifySaveCommandsCanExecuteChanged();" );
 		StringAssert.Contains( source, "private bool CanSave() => HasUnsavedChanges && !IsSaving;" );
-		AssertMethodContains( source, "private async Task SaveAsync( CancellationToken cancellationToken )", "if ( IsSaving )" );
+		AssertMethodContains( source, "private async Task<bool> TrySaveAsync( CancellationToken cancellationToken )", "if ( IsSaving )" );
 	}
 
 	[TestMethod]

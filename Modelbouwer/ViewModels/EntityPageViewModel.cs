@@ -86,10 +86,9 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 
 	private async Task SaveThenLeaveAsync( Action continueLeaving )
 	{
-		await SaveAsync( CancellationToken.None );
-
-		// A refused save (validation) keeps the changes and shows why: the user stays to correct them
-		if ( !HasUnsavedChanges )
+		// Only a save that succeeded may leave: a refused save keeps the changes and shows why, so the user stays to
+		// correct them. Not read from HasUnsavedChanges, which a row selection during the save can reset (PR #74).
+		if ( await TrySaveAsync( CancellationToken.None ) )
 			continueLeaving();
 	}
 
@@ -297,26 +296,32 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 		HasUnsavedChanges = true;
 	}
 
-	private async Task SaveAsync( CancellationToken cancellationToken )
+	private Task SaveAsync( CancellationToken cancellationToken ) => TrySaveAsync( cancellationToken );
+
+	/// <summary>Validates and saves the selected item; true only when it was saved.</summary>
+	private async Task<bool> TrySaveAsync( CancellationToken cancellationToken )
 	{
 		if ( IsSaving )
-			return;
+			return false;
 
 		if ( SelectedItem == null )
-			return;
-
-		var validation = await Validator.ValidateAsync( SelectedItem, cancellationToken );
-		if ( !validation.IsValid )
-		{
-			ShowMessage( string.Join( "\n", validation.Errors ), MessageBoxImage.Error );
-			return;
-		}
+			return false;
 
 		// The selection can change or clear while the save runs; keep working on the item being saved.
 		var saving = SelectedItem;
+
+		// Busy from the validation on (it can query the database), so a second save of a new item cannot slip in
+		// and insert it twice (CodeRabbit, PR #74)
 		IsSaving = true;
 		try
 		{
+			var validation = await Validator.ValidateAsync( saving, cancellationToken );
+			if ( !validation.IsValid )
+			{
+				ShowMessage( string.Join( "\n", validation.Errors ), MessageBoxImage.Error );
+				return false;
+			}
+
 			if ( GetId( saving ) == 0 )
 			{
 				var id = await InsertAsync( saving, cancellationToken );
@@ -339,6 +344,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 		}
 
 		HasUnsavedChanges = false;
+		return true;
 	}
 
 	partial void OnIsSavingChanged( bool value ) => NotifySaveCommandsCanExecuteChanged();
