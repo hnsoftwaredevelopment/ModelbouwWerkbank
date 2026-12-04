@@ -190,6 +190,70 @@ public class ExportGridTests
 	}
 	#endregion
 
+	#region All data of an item (KAN-306)
+	private static readonly ExcelColumn<Item> [ ] AllData =
+	[
+		new( "Naam", i => i.Name ),
+		new( "Aantal", i => i.Quantity ),
+		new( "Prijs", i => i.Price )
+	];
+
+	[TestMethod]
+	public void DataGrid_ScreenColumns_IncludeDataNotInTheGrid_InTheOrderAndFilterOfTheGrid()
+	{
+		RunSta( () =>
+		{
+			var grid = DataGrid( Items() );
+			grid.View.Filter = record => ( ( Item ) record ).Price > 1;
+			grid.View.RefreshFilter();
+
+			var data = ExcelExportService.PrepareDataGridRows( grid, AllData );
+
+			CollectionAssert.AreEqual( new [ ] { "Naam", "Aantal", "Prijs" }, data.Headers, "Aantal is hidden in the grid but part of the data." );
+			CollectionAssert.AreEqual( new [ ] { "Lindehout", "Lijm" }, data.Items.Select( i => i.Name ).ToArray() );
+			Assert.AreEqual( 3, data.ColumnInfos [ 1 ].Value!( data.Items [ 0 ] ) );
+		} );
+	}
+
+	[TestMethod]
+	public void TreeGrid_ScreenColumns_AllNodesWithLevels_TreeInTheFirstColumn()
+	{
+		RunSta( () =>
+		{
+			var data = new ExcelExportService().PrepareTreeGridRows( TreeGrid( Tree() ), AllData );
+
+			CollectionAssert.AreEqual( new [ ] { "Hout", "Lindehout", "Lijm" }, data.Items.Select( i => i.Name ).ToArray() );
+			CollectionAssert.AreEqual( new [ ] { 0, 1, 0 }, data.Levels );
+			Assert.AreEqual( "Naam", data.HierarchyColumn );
+		} );
+	}
+
+	[TestMethod]
+	public void TreeGrid_FollowsTheFilterAndTheSortOrderOfTheGrid()
+	{
+		RunSta( () =>
+		{
+			List<Item> roots =
+			[
+				new() { Name = "Hout", Children = [ new Item { Name = "Balsa" }, new Item { Name = "Lindehout" }, new Item { Name = "Grenen" } ] },
+				new() { Name = "Lijm" },
+				new() { Name = "Verf" }
+			];
+			var grid = TreeGrid( roots );
+			Load( grid );
+			grid.SortColumnDescriptions.Add( new SortColumnDescription { ColumnName = nameof( Item.Name ), SortDirection = System.ComponentModel.ListSortDirection.Descending } );
+			grid.View.Filter = node => ( ( Item ) node ).Name != "Lijm" && ( ( Item ) node ).Name != "Grenen";
+			grid.View.RefreshFilter();
+
+			var data = new ExcelExportService().PrepareTreeGridRows( grid, AllData );
+
+			CollectionAssert.AreEqual( new [ ] { "Verf", "Hout", "Lindehout", "Balsa" }, data.Items.Select( i => i.Name ).ToArray(),
+				"Lijm and Grenen are filtered out; every level in the sort order of the grid (Z-A)." );
+			CollectionAssert.AreEqual( new [ ] { 0, 0, 1, 1 }, data.Levels );
+		} );
+	}
+	#endregion
+
 	#region Tree grid
 	[TestMethod]
 	public void TreeGrid_ExportsAllNodesWithLevels_AndSkipsHiddenColumns()

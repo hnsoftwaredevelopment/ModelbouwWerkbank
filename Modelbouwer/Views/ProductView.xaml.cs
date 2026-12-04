@@ -201,10 +201,7 @@ public partial class ProductView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _excelExportService.ExportToExcelAsync<ProductModel>(
-				SfDataGrid,
-				dialog.FileName,
-				columnHeaders );
+				await _excelExportService.ExportToExcelAsync( SfDataGrid, dialog.FileName, ( IExcelExportSource<ProductModel> ) DataContext );
 			}
 		}
 		catch ( Exception ex )

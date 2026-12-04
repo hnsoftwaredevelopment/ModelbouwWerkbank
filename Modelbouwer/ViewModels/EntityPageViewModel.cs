@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Modelbouwer.ViewModels;
 
-public abstract partial class EntityPageViewModel<T> : AsyncObservableObject
+public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IExcelExportSource<T>
 {
 	protected readonly IEntityValidator<T> Validator;
 	private readonly IWhereUsedService? _whereUsedService;
@@ -14,6 +14,27 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject
 		Validator = validator;
 		_whereUsedService = whereUsedService;
 	}
+
+	// -----------------------------
+	// Excel export (KAN-306)
+	// -----------------------------
+
+	/// <summary>All data of an item for the Excel export; empty exports the grid columns.</summary>
+	public virtual IReadOnlyList<ExcelColumn<T>> ExcelColumns => [ ];
+
+	/// <summary>Name of the Excel table; the screen gives a readable name, such as "Producten".</summary>
+	public virtual string ExcelTableName => typeof( T ).Name.EndsWith( "Model", StringComparison.Ordinal ) ? typeof( T ).Name [ ..^5 ] : typeof( T ).Name;
+
+	/// <summary>Extra worksheets for the export; none by default.</summary>
+	public virtual Task<IReadOnlyList<ExcelSheet>> GetExtraSheetsAsync( IReadOnlyList<T> items, CancellationToken cancellationToken ) =>
+		Task.FromResult<IReadOnlyList<ExcelSheet>>( [ ] );
+
+	/// <summary>The "Used" column: empty while the count is unknown, as on the screen.</summary>
+	protected ExcelColumn<T> UsageColumn() =>
+		new( Lang.WhereUsedColumnHeader, item => UsageCounts is { } counts ? counts.GetValueOrDefault( GetId( item ) ) : ( object? ) null );
+
+	/// <summary>A yes/no value in the language of the user.</summary>
+	protected static string YesNo( bool value ) => value ? Lang.ExcelValueYes : Lang.ExcelValueNo;
 
 	// -----------------------------
 	// Where used & go to item (KAN-149)

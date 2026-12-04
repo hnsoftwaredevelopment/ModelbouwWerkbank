@@ -2,7 +2,7 @@
 
 namespace Modelbouwer.ViewModels;
 
-public class ContactTypePageViewModel : EntityPageViewModel<ContactTypeModel>
+public partial class ContactTypePageViewModel : EntityPageViewModel<ContactTypeModel>
 {
 	private readonly IContactTypeService _dataService;
 

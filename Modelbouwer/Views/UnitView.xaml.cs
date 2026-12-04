@@ -158,10 +158,7 @@ public partial class UnitView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _excelExportService.ExportToExcelAsync<UnitModel>(
-				SfDataGrid,
-				dialog.FileName,
-				columnHeaders );
+				await _excelExportService.ExportToExcelAsync( SfDataGrid, dialog.FileName, ( IExcelExportSource<UnitModel> ) DataContext );
 			}
 		}
 		catch ( Exception ex )

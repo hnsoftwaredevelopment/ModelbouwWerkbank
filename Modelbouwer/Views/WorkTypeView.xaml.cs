@@ -181,10 +181,7 @@ public partial class WorkTypeView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _excelExportService.ExportToExcelAsync<WorkTypeModel>(
-				SfGridTree,
-				dialog.FileName,
-				columnHeaders );
+				await _excelExportService.ExportToExcelAsync( SfGridTree, dialog.FileName, ( IExcelExportSource<WorkTypeModel> ) DataContext );
 			}
 		}
 		catch ( Exception ex )

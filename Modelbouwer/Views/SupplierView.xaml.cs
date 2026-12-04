@@ -160,10 +160,7 @@ public partial class SupplierView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _excelExportService.ExportToExcelAsync<SupplierModel>(
-				SfDataGrid,
-				dialog.FileName,
-				columnHeaders );
+				await _excelExportService.ExportToExcelAsync( SfDataGrid, dialog.FileName, ( IExcelExportSource<SupplierModel> ) DataContext );
 			}
 		}
 		catch ( Exception ex )

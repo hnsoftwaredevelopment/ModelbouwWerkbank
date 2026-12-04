@@ -5253,4 +5253,205 @@ PowerShell:
   <data name="ProductFromUrlBrowserMissing" xml:space="preserve">
     <value>Der eingebaute Browser (WebView2 Runtime) ist nicht installiert.</value>
   </data>
+  <data name="ExcelValueYes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="ExcelValueNo" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="ExcelHeaderCode" xml:space="preserve">
+    <value>Suchname</value>
+  </data>
+  <data name="ExcelHeaderName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ExcelHeaderBrand" xml:space="preserve">
+    <value>Marke</value>
+  </data>
+  <data name="ExcelHeaderUnit" xml:space="preserve">
+    <value>Einheit</value>
+  </data>
+  <data name="ExcelHeaderContactType" xml:space="preserve">
+    <value>Funktion</value>
+  </data>
+  <data name="ExcelHeaderCountryCode" xml:space="preserve">
+    <value>Ländercode</value>
+  </data>
+  <data name="ExcelHeaderCountry" xml:space="preserve">
+    <value>Land</value>
+  </data>
+  <data name="ExcelHeaderCurrency" xml:space="preserve">
+    <value>Währung</value>
+  </data>
+  <data name="ExcelHeaderCurrencyCode" xml:space="preserve">
+    <value>Währungscode</value>
+  </data>
+  <data name="ExcelHeaderSymbol" xml:space="preserve">
+    <value>Symbol</value>
+  </data>
+  <data name="ExcelHeaderConversionRate" xml:space="preserve">
+    <value>Wechselkurs</value>
+  </data>
+  <data name="ExcelHeaderCategory" xml:space="preserve">
+    <value>Kategorie</value>
+  </data>
+  <data name="ExcelHeaderStorageLocation" xml:space="preserve">
+    <value>Lagerort</value>
+  </data>
+  <data name="ExcelHeaderWorkType" xml:space="preserve">
+    <value>Arbeitsart</value>
+  </data>
+  <data name="ExcelHeaderProductName" xml:space="preserve">
+    <value>Produktname</value>
+  </data>
+  <data name="ExcelHeaderDimensions" xml:space="preserve">
+    <value>Abmessungen</value>
+  </data>
+  <data name="ExcelHeaderCostPrice" xml:space="preserve">
+    <value>Kostpreis</value>
+  </data>
+  <data name="ExcelHeaderPackagePrice" xml:space="preserve">
+    <value>Packungspreis</value>
+  </data>
+  <data name="ExcelHeaderStandardQuantity" xml:space="preserve">
+    <value>Standard-Bestellmenge</value>
+  </data>
+  <data name="ExcelHeaderMinimalStock" xml:space="preserve">
+    <value>Mindestbestand</value>
+  </data>
+  <data name="ExcelHeaderStock" xml:space="preserve">
+    <value>Bestand</value>
+  </data>
+  <data name="ExcelHeaderInOrder" xml:space="preserve">
+    <value>In Bestellung</value>
+  </data>
+  <data name="ExcelHeaderProjectCosts" xml:space="preserve">
+    <value>Projektkosten</value>
+  </data>
+  <data name="ExcelHeaderHidden" xml:space="preserve">
+    <value>Ausgeblendet</value>
+  </data>
+  <data name="ExcelHeaderAddress1" xml:space="preserve">
+    <value>Adresse</value>
+  </data>
+  <data name="ExcelHeaderAddress2" xml:space="preserve">
+    <value>Adresse 2</value>
+  </data>
+  <data name="ExcelHeaderZip" xml:space="preserve">
+    <value>Postleitzahl</value>
+  </data>
+  <data name="ExcelHeaderCity" xml:space="preserve">
+    <value>Ort</value>
+  </data>
+  <data name="ExcelHeaderWebsite" xml:space="preserve">
+    <value>Webseite</value>
+  </data>
+  <data name="ExcelHeaderMail" xml:space="preserve">
+    <value>E-Mail</value>
+  </data>
+  <data name="ExcelHeaderPhone" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
+  <data name="ExcelHeaderShippingCosts" xml:space="preserve">
+    <value>Versandkosten</value>
+  </data>
+  <data name="ExcelHeaderShippingCostsMax" xml:space="preserve">
+    <value>Versandkosten bis Betrag</value>
+  </data>
+  <data name="ExcelHeaderOrderCosts" xml:space="preserve">
+    <value>Bestellkosten</value>
+  </data>
+  <data name="ExcelHeaderOrderCostsMax" xml:space="preserve">
+    <value>Bestellkosten bis Betrag</value>
+  </data>
+  <data name="ExcelHeaderProjectName" xml:space="preserve">
+    <value>Projektname</value>
+  </data>
+  <data name="ExcelHeaderStartDate" xml:space="preserve">
+    <value>Startdatum</value>
+  </data>
+  <data name="ExcelHeaderEndDate" xml:space="preserve">
+    <value>Enddatum</value>
+  </data>
+  <data name="ExcelHeaderClosed" xml:space="preserve">
+    <value>Abgeschlossen</value>
+  </data>
+  <data name="ExcelHeaderExpectedEndDate" xml:space="preserve">
+    <value>Voraussichtliches Enddatum</value>
+  </data>
+  <data name="ExcelHeaderExpectedHours" xml:space="preserve">
+    <value>Erwartete Bauzeit (Stunden)</value>
+  </data>
+  <data name="ExcelTableBrands" xml:space="preserve">
+    <value>Marken</value>
+  </data>
+  <data name="ExcelTableUnits" xml:space="preserve">
+    <value>Einheiten</value>
+  </data>
+  <data name="ExcelTableContactTypes" xml:space="preserve">
+    <value>Funktionen</value>
+  </data>
+  <data name="ExcelTableCountries" xml:space="preserve">
+    <value>Laender</value>
+  </data>
+  <data name="ExcelTableCurrencies" xml:space="preserve">
+    <value>Waehrungen</value>
+  </data>
+  <data name="ExcelTableCategories" xml:space="preserve">
+    <value>Kategorien</value>
+  </data>
+  <data name="ExcelTableStorageLocations" xml:space="preserve">
+    <value>Lagerorte</value>
+  </data>
+  <data name="ExcelTableWorkTypes" xml:space="preserve">
+    <value>Arbeitsarten</value>
+  </data>
+  <data name="ExcelTableProducts" xml:space="preserve">
+    <value>Produkte</value>
+  </data>
+  <data name="ExcelTableSuppliers" xml:space="preserve">
+    <value>Lieferanten</value>
+  </data>
+  <data name="ExcelTableProjects" xml:space="preserve">
+    <value>Projekte</value>
+  </data>
+  <data name="ExcelSheetHours" xml:space="preserve">
+    <value>Stunden</value>
+  </data>
+  <data name="ExcelSheetUsage" xml:space="preserve">
+    <value>Verbrauch</value>
+  </data>
+  <data name="ExcelHeaderProject" xml:space="preserve">
+    <value>Projekt</value>
+  </data>
+  <data name="ExcelHeaderDate" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="ExcelHeaderStartTime" xml:space="preserve">
+    <value>Beginn</value>
+  </data>
+  <data name="ExcelHeaderEndTime" xml:space="preserve">
+    <value>Ende</value>
+  </data>
+  <data name="ExcelHeaderHours" xml:space="preserve">
+    <value>Stunden</value>
+  </data>
+  <data name="ExcelHeaderComment" xml:space="preserve">
+    <value>Bemerkung</value>
+  </data>
+  <data name="ExcelHeaderProductCode" xml:space="preserve">
+    <value>Produkt-Suchname</value>
+  </data>
+  <data name="ExcelHeaderProduct" xml:space="preserve">
+    <value>Produkt</value>
+  </data>
+  <data name="ExcelHeaderAmount" xml:space="preserve">
+    <value>Menge</value>
+  </data>
+  <data name="ExcelHeaderPrice" xml:space="preserve">
+    <value>Preis</value>
+  </data>
+  <data name="ExcelHeaderCosts" xml:space="preserve">
+    <value>Kosten</value>
+  </data>
 </root>

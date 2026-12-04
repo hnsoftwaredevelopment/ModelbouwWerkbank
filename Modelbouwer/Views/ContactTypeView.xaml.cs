@@ -158,10 +158,7 @@ public partial class ContactTypeView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _excelExportService.ExportToExcelAsync<ContactTypeModel>(
-				SfDataGrid,
-				dialog.FileName,
-				columnHeaders );
+				await _excelExportService.ExportToExcelAsync( SfDataGrid, dialog.FileName, ( IExcelExportSource<ContactTypeModel> ) DataContext );
 			}
 		}
 		catch ( Exception ex )
