@@ -97,27 +97,16 @@ public partial class WorkTypePageViewModel : EntityPageViewModel<WorkTypeModel>
 		if ( item == null )
 			return;
 
-		var result = MessageBox.Show(
-			$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.WorktypeName}' {Lang.toolbarButtonActionDeleteMessageQuestionWorkTypeSuffix}",
-			$"{Lang.toolbarButtonActionDeleteMessageButtonText}",
-			MessageBoxButton.YesNo,
-			MessageBoxImage.Warning
-		);
-
-		if ( result != MessageBoxResult.Yes )
+		if ( !ConfirmDelete( $"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.WorktypeName}' {Lang.toolbarButtonActionDeleteMessageQuestionWorkTypeSuffix}" ) )
 			return;
+
 		try
 		{
 			await _dataService.DeleteWorkTypeAsync( item.WorktypeId, cancellationToken );
 		}
 		catch ( EntityInUseException ex )
 		{
-			MessageBox.Show(
-				ex.Message,
-				Lang.generalMessageboxWarningTitle,
-				MessageBoxButton.OK,
-				MessageBoxImage.Information
-			);
+			ShowMessage( ex.Message, MessageBoxImage.Information );
 		}
 	}
 

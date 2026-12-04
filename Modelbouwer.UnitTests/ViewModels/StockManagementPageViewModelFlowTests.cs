@@ -89,6 +89,45 @@ public class StockManagementPageViewModelFlowTests
 	}
 
 	[TestMethod]
+	public async Task Load_ShowsAllProductsAndSelectsOne()
+	{
+		var vm = await CreateAsync();
+
+		Assert.AreEqual( 2, vm.TotalInventoryCount );
+		Assert.IsNotNull( vm.SelectedItem );
+		Assert.IsFalse( vm.HasUnsavedChanges );
+	}
+
+	[TestMethod]
+	public async Task LoweringInventory_WritesANegativeCorrection()
+	{
+		var vm = await CreateAsync();
+
+		vm.Items.Single( i => i.ProductId == 1 ).ProductInventory = 1.5;
+		await WaitUntilAsync( () => _loads == 2 );
+
+		_service.Verify( s => s.InsertCorrectionAsync( It.Is<Dictionary<string, object?>>( p =>
+			Equals( p [ $"@{DBNames.StockLogFieldNameProductId}" ], 1 ) &&
+			Equals( p [ $"@{DBNames.StockLogFieldNameAmountCorrection}" ], -3.5 ) ) ), Times.Once );
+		Assert.AreEqual( 1, vm.SelectedItem?.ProductId );
+	}
+
+	[TestMethod]
+	public async Task EditingMinimalStock_UpdatesTheProductWithoutCorrection()
+	{
+		var vm = await CreateAsync();
+
+		vm.Items.Single( i => i.ProductId == 7 ).ProductMinimalStock = 4;
+		await WaitUntilAsync( () => _loads == 2 );
+
+		_service.Verify( s => s.InsertCorrectionAsync( It.IsAny<Dictionary<string, object?>>() ), Times.Never );
+		_service.Verify( s => s.UpdateProductCorrectionAsync( It.Is<Dictionary<string, object?>>( p =>
+			Equals( p [ $"@{DBNames.ProductFieldNameId}" ], 7 ) &&
+			Equals( p [ $"@{DBNames.ProductFieldNameMinimalStock}" ], 4d ) ) ), Times.Once );
+		Assert.AreEqual( 7, vm.SelectedItem?.ProductId );
+	}
+
+	[TestMethod]
 	public async Task EditingOtherColumns_WritesNothing()
 	{
 		var vm = await CreateAsync();

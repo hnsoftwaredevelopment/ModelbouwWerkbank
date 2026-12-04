@@ -364,27 +364,16 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 		if ( item == null )
 			return;
 
-		var result = MessageBox.Show(
-			$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.ProjectName}' {Lang.toolbarButtonActionDeleteMessageQuestionSuffix}",
-			$"{Lang.toolbarButtonActionDeleteMessageButtonText}",
-			MessageBoxButton.YesNo,
-			MessageBoxImage.Warning
-		);
-
-		if ( result != MessageBoxResult.Yes )
+		if ( !ConfirmDelete( $"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.ProjectName}' {Lang.toolbarButtonActionDeleteMessageQuestionSuffix}" ) )
 			return;
+
 		try
 		{
 			await _dataService.DeleteProjectAsync( item.ProjectId, cancellationToken );
 		}
 		catch ( EntityInUseException ex )
 		{
-			MessageBox.Show(
-				ex.Message,
-				Lang.generalMessageboxWarningTitle,
-				MessageBoxButton.OK,
-				MessageBoxImage.Information
-			);
+			ShowMessage( ex.Message, MessageBoxImage.Information );
 		}
 	}
 

@@ -37,6 +37,18 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	protected static string YesNo( bool value ) => value ? Lang.ExcelValueYes : Lang.ExcelValueNo;
 
 	// -----------------------------
+	// Messages (KAN-90: replaceable, so the delete and save flows can be tested without a message box)
+	// -----------------------------
+
+	/// <summary>Asks whether the item may be deleted; true for yes. Replaced in tests.</summary>
+	internal Func<string, bool> ConfirmDelete { get; set; } = message =>
+		MessageBox.Show( message, Lang.toolbarButtonActionDeleteMessageButtonText, MessageBoxButton.YesNo, MessageBoxImage.Warning ) == MessageBoxResult.Yes;
+
+	/// <summary>Shows a message, such as the reasons a save is refused or why an item cannot be deleted. Replaced in tests.</summary>
+	internal Action<string, MessageBoxImage> ShowMessage { get; set; } = ( message, image ) =>
+		MessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, image );
+
+	// -----------------------------
 	// Where used & go to item (KAN-149)
 	// -----------------------------
 
@@ -100,7 +112,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 		catch ( Exception ex ) when ( ex is not OperationCanceledException )
 		{
 			// A failing lookup must not take the application down.
-			MessageBox.Show( ex.Message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Error );
+			ShowMessage( ex.Message, MessageBoxImage.Error );
 			return;
 		}
 
@@ -251,11 +263,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 		var validation = await Validator.ValidateAsync( SelectedItem, cancellationToken );
 		if ( !validation.IsValid )
 		{
-			MessageBox.Show(
-				string.Join( "\n", validation.Errors ),
-				Lang.generalMessageboxWarningTitle,
-				MessageBoxButton.OK,
-				MessageBoxImage.Error, MessageBoxResult.Abort );
+			ShowMessage( string.Join( "\n", validation.Errors ), MessageBoxImage.Error );
 			return;
 		}
 
@@ -272,7 +280,11 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 				await UpdateAsync( SelectedItem, cancellationToken );
 			}
 
+			// The reload selects the first item; the item just saved stays selected instead (KAN-90).
+			var savedId = GetId( SelectedItem );
 			await ReloadAsync( cancellationToken );
+			if ( savedId != 0 && Items.FirstOrDefault( i => GetId( i ) == savedId ) is { } saved )
+				SelectedItem = saved;
 		}
 		finally
 		{
@@ -343,8 +355,8 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 		}
 		catch ( Exception ex )
 		{
-			// fallback logging, mocht er toch iets misgaan
-			MessageBox.Show( $"{Lang.generalMessageboxDeleteError}: {ex.Message}" );
+			// Any other failure: tell the user instead of taking the application down.
+			ShowMessage( $"{Lang.generalMessageboxDeleteError}: {ex.Message}", MessageBoxImage.Error );
 		}
 		finally
 		{
