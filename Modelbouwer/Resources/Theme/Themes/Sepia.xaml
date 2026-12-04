@@ -38,8 +38,8 @@
     <SolidColorBrush x:Key="Nav.Background" Color="#E7DBC4" />
     <Color x:Key="Nav.Text.Color">#3B2F22</Color>
     <SolidColorBrush x:Key="Nav.Text" Color="#3B2F22" />
-    <Color x:Key="Nav.GroupText.Color">#7A6750</Color>
-    <SolidColorBrush x:Key="Nav.GroupText" Color="#7A6750" />
+    <Color x:Key="Nav.GroupText.Color">#5E4C37</Color>
+    <SolidColorBrush x:Key="Nav.GroupText" Color="#5E4C37" />
     <Color x:Key="Nav.Hover.Color">#DFD0B4</Color>
     <SolidColorBrush x:Key="Nav.Hover" Color="#DFD0B4" />
     <Color x:Key="Nav.ActiveBackground.Color">#8A5A2B</Color>

@@ -82,6 +82,7 @@ public class ThemeServiceTests
 			AssertContrast( d, "App.TextMuted", "App.Surface", theme );
 			AssertContrast( d, "App.OnAccent", "App.Accent", theme );
 			AssertContrast( d, "Nav.Text", "Nav.Background", theme );
+			AssertContrast( d, "Nav.GroupText", "Nav.Background", theme );
 			AssertContrast( d, "Nav.ActiveText", "Nav.ActiveBackground", theme );
 			AssertContrast( d, "App.Warning.Text", "App.Warning.Background", theme );
 		}
@@ -122,6 +123,55 @@ public class ThemeServiceTests
 		Assert.AreEqual( "DarkGreen", vm.SelectedTheme );
 		Assert.AreEqual( 0, applied.Count );
 		service.Verify( s => s.SaveSettingAsync( It.IsAny<string>(), It.IsAny<string>() ), Times.Never );
+	}
+
+	[TestMethod]
+	public async Task QuickThemeSwitches_AlwaysEndWithTheLastChoiceSaved()
+	{
+		var (vm, service, _, _) = await CreateSettingsAsync();
+		var saved = new List<string>();
+		var firstSave = new TaskCompletionSource();
+		service.Setup( s => s.SaveSettingAsync( ThemeService.SettingKey, It.IsAny<string>() ) )
+			.Returns( async ( string _, string value ) =>
+			{
+				if ( saved.Count == 0 )
+					await firstSave.Task; // the first save is slow
+				saved.Add( value );
+			} );
+
+		vm.SelectedTheme = "Dark";
+		vm.SelectedTheme = "Sepia";
+		firstSave.SetResult();
+		await WaitUntilAsync( () => saved.LastOrDefault() == "Sepia" );
+		await Task.Delay( 50 );
+
+		Assert.AreEqual( "Sepia", saved.Last(), string.Join( ",", saved ) );
+	}
+
+	[TestMethod]
+	public async Task Reload_AppliesTheStoredThemeWithoutSavingIt()
+	{
+		var (vm, service, settings, applied) = await CreateSettingsAsync( "Blue" );
+
+		await vm.ReloadSettingsCommand.ExecuteAsync( null );
+
+		CollectionAssert.AreEqual( new [ ] { AppTheme.Blue }, applied );
+		service.Verify( s => s.SaveSettingAsync( It.IsAny<string>(), It.IsAny<string>() ), Times.Never );
+	}
+
+	[TestMethod]
+	public async Task ThemeList_IsOffWhileTheSettingsLoad()
+	{
+		var load = new TaskCompletionSource();
+		var service = new Mock<ISettingsService>();
+		service.Setup( s => s.Settings ).Returns( new AppSettings { Theme = "Dark" } );
+		service.Setup( s => s.LoadSettingsAsync() ).Returns( load.Task );
+		var vm = new SettingsPageViewModel( service.Object ) { ApplyTheme = _ => { } };
+
+		Assert.IsFalse( vm.IsThemeChoiceEnabled );
+		load.SetResult();
+		await WaitUntilAsync( () => vm.IsThemeChoiceEnabled );
+		Assert.AreEqual( "Dark", vm.SelectedTheme );
 	}
 
 	private static async Task<(SettingsPageViewModel Vm, Mock<ISettingsService> Service, AppSettings Settings, List<AppTheme> Applied)> CreateSettingsAsync( string theme = "Light" )

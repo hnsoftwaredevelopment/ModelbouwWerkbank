@@ -163,6 +163,7 @@
                     Width="240"
                     Height="26"
                     AutomationProperties.Name="{x:Static language:Language.SettingsThemeLabel}"
+                    IsEnabled="{Binding IsThemeChoiceEnabled}"
                     DisplayMemberPath="DisplayName"
                     ItemsSource="{Binding ThemeOptions}"
                     SelectedValue="{Binding SelectedTheme, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
