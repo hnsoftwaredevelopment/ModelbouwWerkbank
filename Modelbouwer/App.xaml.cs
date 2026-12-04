@@ -28,6 +28,9 @@ public partial class App : Application
 
 	private void ConfigureServices( IServiceCollection services )
 	{
+		// Syncfusion 34.2+ sends usage data while developing; switch it off before any Syncfusion control is used (KAN-87)
+		Syncfusion.Telemetry.Telemetry.Disable();
+
 		// Register Syncfusion license (key is kept outside the repository, see SyncfusionLicenseKeyResolver)
 		var syncfusionLicenseKey = SyncfusionLicenseKeyResolver.ResolveFromEnvironmentAndLocalFiles();
 		if ( !string.IsNullOrWhiteSpace( syncfusionLicenseKey ) )
