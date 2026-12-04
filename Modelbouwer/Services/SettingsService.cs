@@ -35,6 +35,9 @@ public class SettingsService : ISettingsService
 				case "Language":
 					Settings.Language = value;
 					break;
+				case ThemeService.SettingKey:
+					Settings.Theme = value;
+					break;
 				case "StockManagementGridLayout":
 					Settings.StockManagementGridLayout = value;
 					break;

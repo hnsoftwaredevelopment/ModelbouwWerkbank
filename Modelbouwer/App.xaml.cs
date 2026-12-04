@@ -165,6 +165,9 @@ public partial class App : Application
 			await settingsService.LoadSettingsAsync( _appLifetime.Token );
 			ApplyCulture( settingsService.Settings.Culture, settingsService.Settings.Language );
 
+			// Before the first window is made, so Syncfusion styles every control with the chosen theme (KAN-309)
+			ThemeService.Apply( ThemeService.Parse( settingsService.Settings.Theme ) );
+
 			_ = _host.Services.GetRequiredService<NavigationViewModel>();
 			var mainWindow = _host.Services.GetRequiredService<MainWindow>();
 			mainWindow.Show();

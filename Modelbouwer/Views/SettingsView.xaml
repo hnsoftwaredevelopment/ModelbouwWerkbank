@@ -135,5 +135,49 @@
                     TextWrapping="Wrap" />
             </Grid>
         </GroupBox>
+
+        <GroupBox Grid.Row="3" Margin="10,6" Width="560" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <GroupBox.Header>
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="{StaticResource Settings}" Style="{DynamicResource ImageHeaderGroup}" />
+                    <TextBlock Text="{x:Static language:Language.SettingsAppearanceGroupTitle}" Style="{DynamicResource TextBlockBold}" />
+                </StackPanel>
+            </GroupBox.Header>
+
+            <Grid Margin="8,6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="36" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="260" />
+                </Grid.ColumnDefinitions>
+
+                <Label Grid.Row="0" Grid.Column="0" Content="{x:Static language:Language.SettingsThemeLabel}" Style="{DynamicResource EntryLabel}" />
+                <Label Grid.Row="0" Grid.Column="1" Style="{DynamicResource EntrySemicolon}" />
+                <ComboBox
+                    Grid.Row="0"
+                    Grid.Column="2"
+                    Width="240"
+                    Height="26"
+                    AutomationProperties.Name="{x:Static language:Language.SettingsThemeLabel}"
+                    IsEnabled="{Binding IsThemeChoiceEnabled}"
+                    DisplayMemberPath="DisplayName"
+                    ItemsSource="{Binding ThemeOptions}"
+                    SelectedValue="{Binding SelectedTheme, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    SelectedValuePath="Value" />
+
+                <TextBlock
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="3"
+                    Margin="0,10,0,0"
+                    Foreground="{DynamicResource App.TextMuted}"
+                    Text="{x:Static language:Language.SettingsThemeNotice}"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </GroupBox>
     </Grid>
 </UserControl>

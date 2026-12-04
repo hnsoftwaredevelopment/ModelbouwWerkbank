@@ -16250,5 +16250,77 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("ExcelHeaderCosts", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Weergave.
+        /// </summary>
+        public static string SettingsAppearanceGroupTitle {
+            get {
+                return ResourceManager.GetString("SettingsAppearanceGroupTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Thema.
+        /// </summary>
+        public static string SettingsThemeLabel {
+            get {
+                return ResourceManager.GetString("SettingsThemeLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Licht.
+        /// </summary>
+        public static string SettingsThemeLight {
+            get {
+                return ResourceManager.GetString("SettingsThemeLight", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Donker.
+        /// </summary>
+        public static string SettingsThemeDark {
+            get {
+                return ResourceManager.GetString("SettingsThemeDark", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Blauw.
+        /// </summary>
+        public static string SettingsThemeBlue {
+            get {
+                return ResourceManager.GetString("SettingsThemeBlue", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Donkerrood.
+        /// </summary>
+        public static string SettingsThemeDarkRed {
+            get {
+                return ResourceManager.GetString("SettingsThemeDarkRed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Donkergroen.
+        /// </summary>
+        public static string SettingsThemeDarkGreen {
+            get {
+                return ResourceManager.GetString("SettingsThemeDarkGreen", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Sepia.
+        /// </summary>
+        public static string SettingsThemeSepia {
+            get {
+                return ResourceManager.GetString("SettingsThemeSepia", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Het thema wordt direct toegepast en bewaard..
+        /// </summary>
+        public static string SettingsThemeNotice {
+            get {
+                return ResourceManager.GetString("SettingsThemeNotice", resourceCulture);
+            }
+        }
     }
 }

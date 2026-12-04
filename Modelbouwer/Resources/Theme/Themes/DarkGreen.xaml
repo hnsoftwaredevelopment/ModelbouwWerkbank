@@ -1,0 +1,70 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- Theme DarkGreen (KAN-309). Generated with the same keys in every theme; screens use these keys with DynamicResource. -->
+    <sys:String x:Key="App.ThemeName">DarkGreen</sys:String>
+    <sys:String x:Key="App.SyncfusionTheme">FluentLight</sys:String>
+
+    <!--#region Tokens-->
+    <Color x:Key="App.Background.Color">#EEF4F1</Color>
+    <SolidColorBrush x:Key="App.Background" Color="#EEF4F1" />
+    <Color x:Key="App.Surface.Color">#FFFFFF</Color>
+    <SolidColorBrush x:Key="App.Surface" Color="#FFFFFF" />
+    <Color x:Key="App.SurfaceAlt.Color">#F6FAF8</Color>
+    <SolidColorBrush x:Key="App.SurfaceAlt" Color="#F6FAF8" />
+    <Color x:Key="App.Border.Color">#D7E3DD</Color>
+    <SolidColorBrush x:Key="App.Border" Color="#D7E3DD" />
+    <Color x:Key="App.InputBorder.Color">#BCCDC5</Color>
+    <SolidColorBrush x:Key="App.InputBorder" Color="#BCCDC5" />
+    <Color x:Key="App.Text.Color">#13261F</Color>
+    <SolidColorBrush x:Key="App.Text" Color="#13261F" />
+    <Color x:Key="App.TextMuted.Color">#4E6259</Color>
+    <SolidColorBrush x:Key="App.TextMuted" Color="#4E6259" />
+    <Color x:Key="App.Accent.Color">#1E6B52</Color>
+    <SolidColorBrush x:Key="App.Accent" Color="#1E6B52" />
+    <Color x:Key="App.AccentHover.Color">#185744</Color>
+    <SolidColorBrush x:Key="App.AccentHover" Color="#185744" />
+    <Color x:Key="App.AccentSoft.Color">#DCEDE6</Color>
+    <SolidColorBrush x:Key="App.AccentSoft" Color="#DCEDE6" />
+    <Color x:Key="App.OnAccent.Color">#FFFFFF</Color>
+    <SolidColorBrush x:Key="App.OnAccent" Color="#FFFFFF" />
+    <Color x:Key="App.Warning.Background.Color">#FDECD3</Color>
+    <SolidColorBrush x:Key="App.Warning.Background" Color="#FDECD3" />
+    <Color x:Key="App.Warning.Text.Color">#8A4B00</Color>
+    <SolidColorBrush x:Key="App.Warning.Text" Color="#8A4B00" />
+    <Color x:Key="App.Danger.Color">#B42318</Color>
+    <SolidColorBrush x:Key="App.Danger" Color="#B42318" />
+    <Color x:Key="Nav.Background.Color">#133A2E</Color>
+    <SolidColorBrush x:Key="Nav.Background" Color="#133A2E" />
+    <Color x:Key="Nav.Text.Color">#D6E8E0</Color>
+    <SolidColorBrush x:Key="Nav.Text" Color="#D6E8E0" />
+    <Color x:Key="Nav.GroupText.Color">#97B8AA</Color>
+    <SolidColorBrush x:Key="Nav.GroupText" Color="#97B8AA" />
+    <Color x:Key="Nav.Hover.Color">#1A4A3B</Color>
+    <SolidColorBrush x:Key="Nav.Hover" Color="#1A4A3B" />
+    <Color x:Key="Nav.ActiveBackground.Color">#1E6B52</Color>
+    <SolidColorBrush x:Key="Nav.ActiveBackground" Color="#1E6B52" />
+    <Color x:Key="Nav.ActiveText.Color">#FFFFFF</Color>
+    <SolidColorBrush x:Key="Nav.ActiveText" Color="#FFFFFF" />
+    <!--#endregion-->
+
+    <!--#region Keys used by the existing styles-->
+    <SolidColorBrush x:Key="ComboBox.Background" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Border" Color="#BCCDC5" />
+    <SolidColorBrush x:Key="DataGridHeaderBackground" Color="#F6FAF8" />
+    <SolidColorBrush x:Key="DataGridHeaderBrush" Color="#D7E3DD" />
+    <SolidColorBrush x:Key="DataGridHeaderForeground" Color="#4E6259" />
+    <SolidColorBrush x:Key="EntryFontBrush" Color="#13261F" />
+    <SolidColorBrush x:Key="HeaderBackground" Color="#F6FAF8" />
+    <SolidColorBrush x:Key="HeaderFontBrush" Color="#13261F" />
+    <SolidColorBrush x:Key="SecondaryGrayColor" Color="#4E6259" />
+    <SolidColorBrush x:Key="TextBox.Border.Focus" Color="#1E6B52" />
+    <SolidColorBrush x:Key="TextBox.Focus.Border" Color="#1E6B52" />
+    <SolidColorBrush x:Key="TextBox.Border.MouseOver" Color="#185744" />
+    <SolidColorBrush x:Key="TextBox.MouseOver.Border" Color="#185744" />
+    <SolidColorBrush x:Key="TextBox.Border.Static" Color="#BCCDC5" />
+    <SolidColorBrush x:Key="TextBox.Static.Border" Color="#BCCDC5" />
+    <Color x:Key="Default.Box.Border">#BCCDC5</Color>
+    <Color x:Key="Default.Box.Background">Transparent</Color>
+    <!--#endregion-->
+</ResourceDictionary>
