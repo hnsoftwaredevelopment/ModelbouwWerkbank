@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -6,17 +6,27 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Modelbouwer.ViewModels;
 
+/// <summary>
+/// The navigation menu on the left (KAN-315): groups that open and close, the active screen marked, and a narrow
+/// mode with icons only. Which groups are open and whether the menu is narrow is kept in the settings.
+/// </summary>
 public class NavigationViewModel : INotifyPropertyChanged
 {
-	private readonly IServiceProvider _serviceProvider;
+	internal const string ExpandedGroupsSetting = "NavigationExpandedGroups";
+	internal const string CompactSetting = "NavigationCompact";
 
+	internal const string TimeGroup = "Time";
+	internal const string InventoryGroup = "Inventory";
+	internal const string MasterDataGroup = "MasterData";
+
+	private readonly IServiceProvider _serviceProvider;
+	private readonly ISettingsService? _settingsService;
+
+	/// <summary>The menu entries above the line: screens and groups of screens.</summary>
 	public ObservableCollection<NavigationModel> NavigationItems { get; set; }
 
-	readonly ObservableCollection<NavigationModel> TimeSubItems = [];
-	readonly ObservableCollection<NavigationModel> InventorySubItems = [];
-	readonly ObservableCollection<NavigationModel> ProjectSubItems = [];
-	readonly ObservableCollection<NavigationModel> MetadataSubItems = [];
-	readonly ObservableCollection<NavigationModel> MetadataCountriesSubItems = [];
+	/// <summary>The entries at the bottom of the menu (settings, about).</summary>
+	public ObservableCollection<NavigationModel> FooterItems { get; } = [ ];
 
 	private object? _currentView;
 	private int _navigationAttempt;
@@ -40,6 +50,7 @@ public class NavigationViewModel : INotifyPropertyChanged
 
 			_currentView = value;
 			OnPropertyChanged();
+			UpdateSelection( value?.GetType() );
 		}
 	}
 
@@ -57,40 +68,170 @@ public class NavigationViewModel : INotifyPropertyChanged
 		}
 	}
 
+	private bool _isCompact;
+	/// <summary>Narrow menu with icons only, for smaller screens.</summary>
+	public bool IsCompact
+	{
+		get => _isCompact;
+		set
+		{
+			if ( _isCompact == value )
+				return;
+
+			_isCompact = value;
+			OnPropertyChanged();
+			SaveSetting( CompactSetting, value ? "1" : "0" );
+		}
+	}
+
+	public ICommand ToggleCompactCommand { get; }
+	public ICommand ToggleGroupCommand { get; }
+	public ICommand OpenItemCommand { get; }
+
 	public event PropertyChangedEventHandler? PropertyChanged;
 
 	protected void OnPropertyChanged( [CallerMemberName] string? propertyName = null ) =>
 		PropertyChanged?.Invoke( this, new PropertyChangedEventArgs( propertyName ) );
 
-	public NavigationViewModel( IServiceProvider serviceProvider, SettingsService? settingsService = null )
+	public NavigationViewModel( IServiceProvider serviceProvider, ISettingsService? settingsService = null )
 	{
 		_serviceProvider = serviceProvider ?? throw new ArgumentNullException( nameof( serviceProvider ) );
+		_settingsService = settingsService;
 		NavigationItems = [ ];
+
+		ToggleCompactCommand = new SimpleCommand( _ => IsCompact = !IsCompact );
+		ToggleGroupCommand = new SimpleCommand( p => ToggleGroup( p as NavigationModel ) );
+		OpenItemCommand = new SimpleCommand( p => ( p as NavigationModel )?.Command?.Execute( null ) );
+
 		if ( settingsService != null )
+		{
 			settingsService.SettingsChanged += OnSettingsChanged;
+			_isCompact = settingsService.Settings.NavigationCompact;
+		}
 
 		ItemNavigator.Requested += OpenScreen;
 
 		_ = LoadNavigationItemsAsync();
 	}
 
+	#region Groups and selection
+	/// <summary>
+	/// A click on a group opens or closes it. In the narrow menu the subitems have no room, so the click widens the
+	/// menu and opens the group.
+	/// </summary>
+	internal void ToggleGroup( NavigationModel? group )
+	{
+		if ( group is not { IsGroup: true } )
+		{
+			group?.Command?.Execute( null );
+			return;
+		}
+
+		if ( IsCompact )
+		{
+			IsCompact = false;
+			group.IsExpanded = true;
+		}
+		else
+		{
+			group.IsExpanded = !group.IsExpanded;
+		}
+
+		SaveSetting( ExpandedGroupsSetting, string.Join( ",", NavigationItems.Where( i => i.IsGroup && i.IsExpanded ).Select( i => i.Key ) ) );
+	}
+
+	/// <summary>Marks the entry of the screen on display, and its group.</summary>
+	internal void UpdateSelection( Type? viewType )
+	{
+		foreach ( var item in AllEntries() )
+		{
+			item.IsSelected = viewType != null && item.ViewType == viewType;
+			if ( item.IsGroup )
+				item.ContainsSelection = item.SubItems!.Any( s => s.ViewType != null && s.ViewType == viewType );
+		}
+	}
+
+	private IEnumerable<NavigationModel> AllEntries() =>
+		NavigationItems.Concat( FooterItems ).SelectMany( i => i.IsGroup ? i.SubItems!.Prepend( i ) : [ i ] );
+
+	/// <summary>The groups that are open; no stored value yet means all open.</summary>
+	internal static HashSet<string>? ParseExpandedGroups( string? value ) =>
+		value == null ? null : value.Split( ',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries ).ToHashSet( StringComparer.OrdinalIgnoreCase );
+
+	private void SaveSetting( string key, string value )
+	{
+		if ( _settingsService == null )
+			return;
+
+		if ( key == ExpandedGroupsSetting )
+			_settingsService.Settings.NavigationExpandedGroups = value;
+		else if ( key == CompactSetting )
+			_settingsService.Settings.NavigationCompact = value == "1";
+
+		lock ( _pendingSettings )
+			_pendingSettings [ key ] = value;
+
+		_ = WritePendingSettingsAsync();
+	}
+
+	// Writes run one after another and always write the latest value per key, so quick clicks (narrow, wide,
+	// narrow) never end with an older choice in the database (CodeRabbit, PR #74)
+	private readonly SemaphoreSlim _settingsWriteLock = new( 1, 1 );
+	private readonly Dictionary<string, string> _pendingSettings = [ ];
+
+	private async Task WritePendingSettingsAsync()
+	{
+		await _settingsWriteLock.WaitAsync();
+		try
+		{
+			while ( true )
+			{
+				KeyValuePair<string, string> next;
+				lock ( _pendingSettings )
+				{
+					if ( _pendingSettings.Count == 0 )
+						return;
+
+					next = _pendingSettings.First();
+					_pendingSettings.Remove( next.Key );
+				}
+
+				try
+				{
+					await _settingsService!.SaveSettingAsync( next.Key, next.Value );
+				}
+				catch ( Exception ex )
+				{
+					// Only the menu layout is lost after a restart; not worth interrupting the user for, and the
+					// next write still runs
+					Debug.WriteLine( $"Error saving {next.Key}: {ex.Message}" );
+				}
+			}
+		}
+		finally
+		{
+			_settingsWriteLock.Release();
+		}
+	}
+	#endregion
+
 	/// <summary>Opens the screen for a "go to item" request (KAN-149); the screen selects the item after loading.</summary>
 	internal void OpenScreen( MasterDataKind kind )
 	{
 		switch ( kind )
 		{
-			case MasterDataKind.Brand: LoadBrandView(); break;
-			case MasterDataKind.Category: LoadCategoryView(); break;
-			case MasterDataKind.ContactType: LoadContactTypeView(); break;
-			case MasterDataKind.Country: LoadCountryView(); break;
-			case MasterDataKind.Currency: LoadCurrencyView(); break;
-			case MasterDataKind.StorageLocation: LoadStorageLocationView(); break;
-			case MasterDataKind.Supplier: LoadSupplierView(); break;
-			case MasterDataKind.Unit: LoadUnitView(); break;
-			case MasterDataKind.WorkType: LoadWorktypeView(); break;
-			case MasterDataKind.Product: LoadProductView(); break;
-			case MasterDataKind.Project: LoadProjectView(); break;
-			case MasterDataKind.Order: LoadStockOrderManagementView(); break;
+			case MasterDataKind.Brand: Show<BrandView>(); break;
+			case MasterDataKind.Category: Show<CategoryView>(); break;
+			case MasterDataKind.ContactType: Show<ContactTypeView>(); break;
+			case MasterDataKind.Country: Show<CountryView>(); break;
+			case MasterDataKind.Currency: Show<CurrencyView>(); break;
+			case MasterDataKind.StorageLocation: Show<StorageLocationView>(); break;
+			case MasterDataKind.Supplier: Show<SupplierView>(); break;
+			case MasterDataKind.Unit: Show<UnitView>(); break;
+			case MasterDataKind.WorkType: Show<WorkTypeView>(); break;
+			case MasterDataKind.Product: Show<ProductView>(); break;
+			case MasterDataKind.Project: Show<ProjectView>(); break;
+			case MasterDataKind.Order: Show<StockOrderView>(); break;
 		}
 	}
 
@@ -102,7 +243,7 @@ public class NavigationViewModel : INotifyPropertyChanged
 		Application.Current.Dispatcher.Invoke( () =>
 		{
 			BuildNavigationItems();
-			LoadSettingsView();
+			Show<SettingsView>();
 		} );
 	}
 
@@ -110,7 +251,7 @@ public class NavigationViewModel : INotifyPropertyChanged
 	{
 		try
 		{
-			// Wacht tot de applicatie volledig is geladen
+			// Wait until the application has finished loading
 			await Task.Delay( 100 );
 
 			if ( Application.Current == null )
@@ -121,356 +262,35 @@ public class NavigationViewModel : INotifyPropertyChanged
 				try
 				{
 					BuildNavigationItems();
-					IsNavigationLoaded = true;
 				}
 				catch ( Exception ex )
 				{
 					Debug.WriteLine( $"Error loading navigation: {ex.Message}" );
-					// Fallback: minimaal navigatie-item
-					AddFallbackNavigation();
-					IsNavigationLoaded = true;
 				}
+				IsNavigationLoaded = true;
 			} );
 		}
 		catch ( Exception ex )
 		{
 			Debug.WriteLine( $"Unexpected error loading navigation: {ex}" );
-			AddFallbackNavigation();
 			IsNavigationLoaded = true;
 		}
 	}
 
-	private void AddFallbackNavigation()
-	{
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_Brand_Label}",
-			NavigationIcon = CreateNavigationImage( "Brands" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_Brand_Tooltip}",
-			Command = new SimpleCommand( () => LoadBrandView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_Category_Label}",
-			NavigationIcon = CreateNavigationImage( "Category" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_Category_Tooltip}",
-			Command = new SimpleCommand( () => LoadCategoryView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_ContactType_Label}",
-			NavigationIcon = CreateNavigationImage( "contacttype" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_ContactType_Tooltip}",
-			Command = new SimpleCommand( () => LoadContactTypeView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_Country_Label}",
-			NavigationIcon = CreateNavigationImage( "Countries" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_Country_Tooltip}",
-			Command = new SimpleCommand( () => LoadCountryView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_Currency_Label}",
-			NavigationIcon = CreateNavigationImage( "Currency" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_Currency_Tooltip}",
-			Command = new SimpleCommand( () => LoadCurrencyView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_StorageLocation_Label}",
-			NavigationIcon = CreateNavigationImage( "StorageLocation" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_StorageLocation_Tooltip}",
-			Command = new SimpleCommand( () => LoadStorageLocationView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_Unit_Label}",
-			NavigationIcon = CreateNavigationImage( "Unit" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_Unit_Tooltip}",
-			Command = new SimpleCommand( () => LoadUnitView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_Worktype_Label}",
-			NavigationIcon = CreateNavigationImage( "Worktype" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_Worktype_Tooltip}",
-			Command = new SimpleCommand( () => LoadWorktypeView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_Project_Label}",
-			NavigationIcon = CreateNavigationImage( "Project" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_Project_Tooltip}",
-			Command = new SimpleCommand( () => LoadProjectView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_Supplier_Label}",
-			NavigationIcon = CreateNavigationImage( "supplier" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_Supplier_Tooltip}",
-			Command = new SimpleCommand( () => LoadSupplierView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_Product_Label}",
-			NavigationIcon = CreateNavigationImage( "product" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_Product_Tooltip}",
-			Command = new SimpleCommand( () => LoadProductView() )
-		} );
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Inventory_SubItem_Report_Label,
-			NavigationIcon = CreateNavigationImage( "Inventory" ),
-			NavigationTooltip = Language.navigation_Inventory_SubItem_Report_Tooltip,
-			Command = new SimpleCommand( () => LoadStockManagementView() )
-		} );
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Inventory_SubItem_Order_Label,
-			NavigationIcon = CreateNavigationImage( "Order" ),
-			NavigationTooltip = Language.navigation_Inventory_SubItem_Order_Tooltip,
-			Command = new SimpleCommand( () => LoadStockOrderManagementView() )
-		} );
-	}
-
-	private static Image? CreateNavigationImage( string resourceKey )
+	#region Screens
+	private void Show<TView>() where TView : class
 	{
 		try
 		{
-			if ( Application.Current == null )
-				return null;
-
-			var style = Application.Current.FindResource("NavigationIconStyle") as Style;
-			var source = Application.Current.FindResource(resourceKey) as ImageSource;
-
-			if ( source == null )
-			{
-				Debug.WriteLine( $"Resource not found: {resourceKey}" );
-				return null;
-			}
-
-			return new Image
-			{
-				Style = style,
-				Source = source
-			};
+			CurrentView = _serviceProvider.GetRequiredService<TView>();
 		}
 		catch ( Exception ex )
 		{
-			Debug.WriteLine( $"Error creating image for {resourceKey}: {ex.Message}" );
-			return null;
+			Debug.WriteLine( $"Error loading {typeof( TView ).Name}: {ex.Message}" );
 		}
 	}
 
-	private void LoadBrandView()
-	{
-		try
-		{
-			var brandView = _serviceProvider.GetRequiredService<BrandView>();
-			CurrentView = brandView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading BrandView: {ex.Message}" );
-		}
-	}
-
-	private void LoadCategoryView()
-	{
-		try
-		{
-			var categoryView = _serviceProvider.GetRequiredService<CategoryView>();
-			CurrentView = categoryView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading CategoryView: {ex.Message}" );
-		}
-	}
-
-	private void LoadContactTypeView()
-	{
-		try
-		{
-			var contacttypeView = _serviceProvider.GetRequiredService<ContactTypeView>();
-			CurrentView = contacttypeView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading ContactTypeView: {ex.Message}" );
-		}
-	}
-
-	private void LoadCountryView()
-	{
-		try
-		{
-			var countryView = _serviceProvider.GetRequiredService<CountryView>();
-			CurrentView = countryView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading CountryView: {ex.Message}" );
-		}
-	}
-
-	private void LoadCurrencyView()
-	{
-		try
-		{
-			var currencyView = _serviceProvider.GetRequiredService<CurrencyView>();
-			CurrentView = currencyView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading CurrencyView: {ex.Message}" );
-		}
-	}
-
-	private void LoadStorageLocationView()
-	{
-		try
-		{
-			var storagelocationView = _serviceProvider.GetRequiredService<StorageLocationView>();
-			CurrentView = storagelocationView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading StorageLocationView: {ex.Message}" );
-		}
-	}
-
-	private void LoadUnitView()
-	{
-		try
-		{
-			var unitView = _serviceProvider.GetRequiredService<UnitView>();
-			CurrentView = unitView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading UnitView: {ex.Message}" );
-		}
-	}
-
-	private void LoadWorktypeView()
-	{
-		try
-		{
-			var worktypeView = _serviceProvider.GetRequiredService<WorkTypeView>();
-			CurrentView = worktypeView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading WorkTypeView: {ex.Message}" );
-		}
-	}
-
-	private void LoadProjectView()
-	{
-		try
-		{
-			var projectView = _serviceProvider.GetRequiredService<ProjectView>();
-			CurrentView = projectView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading ProjectView: {ex.Message}" );
-		}
-	}
-
-	private void LoadSupplierView()
-	{
-		try
-		{
-			var supplierView = _serviceProvider.GetRequiredService<SupplierView>();
-			CurrentView = supplierView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading SupplierView: {ex.Message}" );
-		}
-	}
-
-	private void LoadProductView()
-	{
-		try
-		{
-			var productView = _serviceProvider.GetRequiredService<ProductView>();
-			CurrentView = productView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading ProductView: {ex.Message}" );
-		}
-	}
-
-	private void LoadStockManagementView()
-	{
-		try
-		{
-			var stockmanagementView = _serviceProvider.GetRequiredService<StockManagementView>();
-			CurrentView = stockmanagementView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading StockManagementView: {ex.Message}" );
-		}
-	}
-
-	private void LoadStockOrderManagementView()
-	{
-		try
-		{
-			var stockorderView = _serviceProvider.GetRequiredService<StockOrderView>();
-			CurrentView = stockorderView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading StockOrderView: {ex.Message}" );
-		}
-	}
-
-	private void LoadStockReceiptView()
-	{
-		try
-		{
-			var stockReceiptView = _serviceProvider.GetRequiredService<StockReceiptView>();
-			CurrentView = stockReceiptView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading StockReceiptView: {ex.Message}" );
-		}
-	}
-
-	private void LoadTimeRegistrationView()
-	{
-		try
-		{
-			var timeRegistrationView = _serviceProvider.GetRequiredService<TimeRegistrationView>();
-			CurrentView = timeRegistrationView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading TimeRegistrationView: {ex.Message}" );
-		}
-	}
-
-	private void LoadProjectReportsView( int selectedTabIndex = 0 )
+	private void ShowProjectReports( int selectedTabIndex )
 	{
 		try
 		{
@@ -485,245 +305,135 @@ public class NavigationViewModel : INotifyPropertyChanged
 			Debug.WriteLine( $"Error loading ProjectReportsView: {ex.Message}" );
 		}
 	}
+	#endregion
 
-	private void LoadSettingsView()
+	#region Menu
+	private NavigationModel Screen<TView>( string key, string label, string tooltip, string icon ) where TView : class =>
+		new()
+		{
+			Key = key,
+			NavigationItem = label,
+			NavigationTooltip = tooltip,
+			IconKey = icon,
+			ViewType = typeof( TView ),
+			Command = new SimpleCommand( _ => Show<TView>() )
+		};
+
+	private static NavigationModel Group( string key, string label, string tooltip, string icon, HashSet<string>? expanded, params NavigationModel [ ] items ) =>
+		new()
+		{
+			Key = key,
+			NavigationItem = label,
+			NavigationTooltip = tooltip,
+			IconKey = icon,
+			SubItems = [ .. items ],
+			IsExpanded = expanded == null || expanded.Contains( key )
+		};
+
+	/// <summary>
+	/// Builds the whole menu first and only then shows it, so a failure never leaves a half menu. When building fails
+	/// a plain list of the main screens is shown, so the user can always reach them (CodeRabbit, PR #74).
+	/// </summary>
+	internal void BuildNavigationItems()
 	{
+		List<NavigationModel> items, footer;
 		try
 		{
-			var settingsView = _serviceProvider.GetRequiredService<SettingsView>();
-			CurrentView = settingsView;
+			(items, footer) = CreateMenu();
 		}
 		catch ( Exception ex )
 		{
-			Debug.WriteLine( $"Error loading SettingsView: {ex.Message}" );
+			Debug.WriteLine( $"Error building navigation, showing the main screens only: {ex}" );
+			(items, footer) = CreateFallbackMenu();
 		}
-	}
 
-	private void LoadAboutView()
-	{
-		try
-		{
-			var aboutView = _serviceProvider.GetRequiredService<AboutView>();
-			CurrentView = aboutView;
-		}
-		catch ( Exception ex )
-		{
-			Debug.WriteLine( $"Error loading AboutView: {ex.Message}" );
-		}
-	}
-
-	private void BuildNavigationItems()
-	{
 		NavigationItems.Clear();
-		TimeSubItems.Clear();
-		InventorySubItems.Clear();
-		ProjectSubItems.Clear();
-		MetadataSubItems.Clear();
-		MetadataCountriesSubItems.Clear();
+		foreach ( var item in items )
+			NavigationItems.Add( item );
 
-		#region Time section
-		#region Subitems
-		TimeSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.TimeRegistrationHeaderTitle,
-			NavigationIcon = CreateNavigationImage( "Time" ),
-			NavigationTooltip = Language.TimeRegistrationHeaderSubtitle,
-			Command = new SimpleCommand( () => LoadTimeRegistrationView() )
-		} );
+		FooterItems.Clear();
+		foreach ( var item in footer )
+			FooterItems.Add( item );
 
-		TimeSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Time_SubItem_Report_Label,
-			NavigationIcon = CreateNavigationImage( "Report" ),
-			NavigationTooltip = Language.navigation_Time_SubItem_Report_Tooltip,
-			Command = new SimpleCommand( () => LoadProjectReportsView( 0 ) )
-		} );
-		#endregion
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Time_MainItem_Label,
-			NavigationIcon = CreateNavigationImage( "Time" ),
-			NavigationTooltip = Language.navigation_Time_MainItem_Label,
-			SubItems = TimeSubItems
-		} );
-		#endregion
-
-		#region Inventory section
-		#region Subitems
-		InventorySubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Inventory_SubItem_Report_Label,
-			NavigationIcon = CreateNavigationImage( "Inventory" ),
-			NavigationTooltip = Language.navigation_Inventory_SubItem_Report_Tooltip,
-			Command = new SimpleCommand( () => LoadStockManagementView() )
-		} );
-
-		InventorySubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Inventory_SubItem_Order_Label,
-			NavigationIcon = CreateNavigationImage( "Order" ),
-			NavigationTooltip = Language.navigation_Inventory_SubItem_Order_Tooltip,
-			Command = new SimpleCommand( () => LoadStockOrderManagementView() )
-		} );
-
-		InventorySubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Inventory_SubItem_Receipt_Label,
-			NavigationIcon = CreateNavigationImage( "Recieve" ),
-			NavigationTooltip = Language.navigation_Inventory_SubItem_Receipt_Tooltip,
-			Command = new SimpleCommand( () => LoadStockReceiptView() )
-		} );
-		#endregion
-
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Inventory_MainItem_Label,
-			NavigationIcon = CreateNavigationImage( "Inventory" ),
-			NavigationTooltip = Language.navigation_Inventory_MainItem_Tooltip,
-			SubItems = InventorySubItems
-		} );
-		#endregion
-
-		#region Projects section
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Projects_MainItem_Label,
-			NavigationIcon = CreateNavigationImage( "Projects" ),
-			NavigationTooltip = Language.navigation_Projects_MainItem_Tooltip,
-			Command = new SimpleCommand( () => LoadProjectView() )
-		} );
-		#endregion
-
-		#region Metadata section
-		#region Subitems
-		MetadataSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Resources_SubItem_Brand_Label,
-			NavigationIcon = CreateNavigationImage( "Brands" ),
-			NavigationTooltip = Language.navigation_Resources_SubItem_Brand_Tooltip,
-			Command = new SimpleCommand( () => LoadBrandView() )
-		} );
-
-		MetadataSubItems.Add( new NavigationModel
-		{
-			NavigationItem = $"{Lang.navigation_Resources_SubItem_Category_Label}",
-			NavigationIcon = CreateNavigationImage( "Category" ),
-			NavigationTooltip = $"{Lang.navigation_Resources_SubItem_Category_Tooltip}",
-			Command = new SimpleCommand( () => LoadCategoryView() )
-		} );
-
-		MetadataSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Resources_SubItem_ContactType_Label,
-			NavigationIcon = CreateNavigationImage( "contacttype" ),
-			NavigationTooltip = Language.navigation_Resources_SubItem_ContactType_Tooltip,
-			Command = new SimpleCommand( () => LoadContactTypeView() )
-		} );
-
-		MetadataSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Resources_SubItem_Country_Label,
-			NavigationIcon = CreateNavigationImage( "Countries" ),
-			NavigationTooltip = Language.navigation_Resources_SubItem_Country_Tooltip,
-			Command = new SimpleCommand( () => LoadCountryView() )
-		} );
-
-		MetadataSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Resources_SubItem_Currency_Label,
-			NavigationIcon = CreateNavigationImage( "Currency" ),
-			NavigationTooltip = Language.navigation_Resources_SubItem_Currency_Tooltip,
-			Command = new SimpleCommand( () => LoadCurrencyView() )
-		} );
-
-		MetadataSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Resources_SubItem_StorageLocation_Label,
-			NavigationIcon = CreateNavigationImage( "StorageLocation" ),
-			NavigationTooltip = Language.navigation_Resources_SubItem_StorageLocation_Tooltip,
-			Command = new SimpleCommand( () => LoadStorageLocationView() )
-		} );
-
-		MetadataSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Resources_SubItem_Supplier_Label,
-			NavigationIcon = CreateNavigationImage( "supplier" ),
-			NavigationTooltip = Language.navigation_Resources_SubItem_Supplier_Tooltip,
-			Command = new SimpleCommand( () => LoadSupplierView() )
-		} );
-
-		MetadataSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Resources_SubItem_Unit_Label,
-			NavigationIcon = CreateNavigationImage( "Unit" ),
-			NavigationTooltip = Language.navigation_Resources_SubItem_Unit_Tooltip,
-			Command = new SimpleCommand( () => LoadUnitView() )
-		} );
-
-		MetadataSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Resources_SubItem_Worktype_Label,
-			NavigationIcon = CreateNavigationImage( "Worktype" ),
-			NavigationTooltip = Language.navigation_Resources_SubItem_Worktype_Tooltip,
-			Command = new SimpleCommand( () => LoadWorktypeView() )
-		} );
-
-		MetadataSubItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Resources_SubItem_Product_Label,
-			NavigationIcon = CreateNavigationImage( "product" ),
-			NavigationTooltip = Language.navigation_Resources_SubItem_Product_Tooltip,
-			Command = new SimpleCommand( () => LoadProductView() )
-		} );
-		#endregion
-
-		#region Resources main item
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Resources_MainItem_Label,
-			NavigationIcon = CreateNavigationImage( "Resources" ),
-			NavigationTooltip = Language.navigation_Resources_MainItem_Tooltip,
-			SubItems = MetadataSubItems
-		} );
-		#endregion
-		#endregion
-
-		#region Settings section
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = Language.navigation_Settings_MainItem_Label,
-			NavigationIcon = CreateNavigationImage( "Settings" ),
-			NavigationTooltip = Language.navigation_Settings_MainItem_Tooltip,
-			Command = new SimpleCommand( () => LoadSettingsView() )
-		} );
-		#endregion
-
-		#region About section
-		NavigationItems.Add( new NavigationModel
-		{
-			NavigationItem = Lang.ResourceManager.GetString( "AboutNavigationLabel", Lang.Culture ) ?? "Over Modelbouwer",
-			NavigationIcon = CreateNavigationImage( "AppLogo" ),
-			NavigationTooltip = Lang.ResourceManager.GetString( "AboutNavigationTooltip", Lang.Culture ) ?? "Informatie over Modelbouwer en de release historie",
-			Command = new SimpleCommand( () => LoadAboutView() )
-		} );
-		#endregion
+		UpdateSelection( _currentView?.GetType() );
 	}
 
-	// Simple command implementation zonder parameter conflicts
-	private class SimpleCommand : ICommand
-	{
-		private readonly Action _execute;
+	/// <summary>The main screens without groups; fixed names, so it does not depend on what made the menu fail.</summary>
+	internal (List<NavigationModel> Items, List<NavigationModel> Footer) CreateFallbackMenu() =>
+	(
+		[
+			Screen<TimeRegistrationView>( "TimeRegistration", "Urenregistratie", "Urenregistratie", "NavIcon.Timer" ),
+			Screen<ProjectView>( "Projects", "Projecten", "Projecten", "NavIcon.Folder" ),
+			Screen<StockManagementView>( "StockManagement", "Voorraad", "Voorraad", "NavIcon.Clipboard" ),
+			Screen<ProductView>( "Product", "Producten", "Producten", "NavIcon.Package" ),
+			Screen<SupplierView>( "Supplier", "Leveranciers", "Leveranciers", "NavIcon.Truck" )
+		],
+		[ Screen<SettingsView>( "Settings", "Instellingen", "Instellingen", "NavIcon.Settings" ) ]
+	);
 
+	/// <summary>Test hook: makes building the menu fail, to check the fallback.</summary>
+	internal Func<(List<NavigationModel> Items, List<NavigationModel> Footer)>? CreateMenuOverride { get; set; }
+
+	private (List<NavigationModel> Items, List<NavigationModel> Footer) CreateMenu() =>
+		CreateMenuOverride?.Invoke() ?? CreateFullMenu();
+
+	private (List<NavigationModel> Items, List<NavigationModel> Footer) CreateFullMenu()
+	{
+		var expanded = ParseExpandedGroups( _settingsService?.Settings.NavigationExpandedGroups );
+		var items = new List<NavigationModel>();
+		var footer = new List<NavigationModel>();
+
+
+		items.Add( Group( TimeGroup, Language.navigation_Time_MainItem_Label, Language.navigation_Time_MainItem_Label, "NavIcon.Clock", expanded,
+			Screen<TimeRegistrationView>( "TimeRegistration", Language.TimeRegistrationHeaderTitle, Language.TimeRegistrationHeaderSubtitle, "NavIcon.Timer" ),
+			new NavigationModel
+			{
+				Key = "TimeReports",
+				NavigationItem = Language.navigation_Time_SubItem_Report_Label,
+				NavigationTooltip = Language.navigation_Time_SubItem_Report_Tooltip,
+				IconKey = "NavIcon.Chart",
+				ViewType = typeof( ProjectReportsView ),
+				Command = new SimpleCommand( _ => ShowProjectReports( 0 ) )
+			} ) );
+
+		items.Add( Screen<ProjectView>( "Projects", Language.navigation_Projects_MainItem_Label, Language.navigation_Projects_MainItem_Tooltip, "NavIcon.Folder" ) );
+
+		items.Add( Group( InventoryGroup, Language.navigation_Inventory_MainItem_Label, Language.navigation_Inventory_MainItem_Tooltip, "NavIcon.Warehouse", expanded,
+			Screen<StockManagementView>( "StockManagement", Language.navigation_Inventory_SubItem_Report_Label, Language.navigation_Inventory_SubItem_Report_Tooltip, "NavIcon.Clipboard" ),
+			Screen<StockOrderView>( "StockOrder", Language.navigation_Inventory_SubItem_Order_Label, Language.navigation_Inventory_SubItem_Order_Tooltip, "NavIcon.Cart" ),
+			Screen<StockReceiptView>( "StockReceipt", Language.navigation_Inventory_SubItem_Receipt_Label, Language.navigation_Inventory_SubItem_Receipt_Tooltip, "NavIcon.Check" ) ) );
+
+		items.Add( Group( MasterDataGroup, Language.navigation_Resources_MainItem_Label, Language.navigation_Resources_MainItem_Tooltip, "NavIcon.Database", expanded,
+			Screen<ProductView>( "Product", Language.navigation_Resources_SubItem_Product_Label, Language.navigation_Resources_SubItem_Product_Tooltip, "NavIcon.Package" ),
+			Screen<SupplierView>( "Supplier", Language.navigation_Resources_SubItem_Supplier_Label, Language.navigation_Resources_SubItem_Supplier_Tooltip, "NavIcon.Truck" ),
+			Screen<CategoryView>( "Category", Lang.navigation_Resources_SubItem_Category_Label, Lang.navigation_Resources_SubItem_Category_Tooltip, "NavIcon.Layers" ),
+			Screen<BrandView>( "Brand", Language.navigation_Resources_SubItem_Brand_Label, Language.navigation_Resources_SubItem_Brand_Tooltip, "NavIcon.Tag" ),
+			Screen<StorageLocationView>( "StorageLocation", Language.navigation_Resources_SubItem_StorageLocation_Label, Language.navigation_Resources_SubItem_StorageLocation_Tooltip, "NavIcon.Drawer" ),
+			Screen<WorkTypeView>( "WorkType", Language.navigation_Resources_SubItem_Worktype_Label, Language.navigation_Resources_SubItem_Worktype_Tooltip, "NavIcon.Tool" ),
+			Screen<UnitView>( "Unit", Language.navigation_Resources_SubItem_Unit_Label, Language.navigation_Resources_SubItem_Unit_Tooltip, "NavIcon.Ruler" ),
+			Screen<ContactTypeView>( "ContactType", Language.navigation_Resources_SubItem_ContactType_Label, Language.navigation_Resources_SubItem_ContactType_Tooltip, "NavIcon.User" ),
+			Screen<CountryView>( "Country", Language.navigation_Resources_SubItem_Country_Label, Language.navigation_Resources_SubItem_Country_Tooltip, "NavIcon.Globe" ),
+			Screen<CurrencyView>( "Currency", Language.navigation_Resources_SubItem_Currency_Label, Language.navigation_Resources_SubItem_Currency_Tooltip, "NavIcon.Euro" ) ) );
+
+		footer.Add( Screen<SettingsView>( "Settings", Language.navigation_Settings_MainItem_Label, Language.navigation_Settings_MainItem_Tooltip, "NavIcon.Settings" ) );
+		footer.Add( Screen<AboutView>( "About",
+			Lang.ResourceManager.GetString( "AboutNavigationLabel", Lang.Culture ) ?? "Over Modelbouwer",
+			Lang.ResourceManager.GetString( "AboutNavigationTooltip", Lang.Culture ) ?? "Informatie over Modelbouwer en de release historie",
+			"NavIcon.Info" ) );
+
+		return (items, footer);
+	}
+	#endregion
+
+	private sealed class SimpleCommand( Action<object?> execute ) : ICommand
+	{
 #pragma warning disable CS0067
 		public event EventHandler? CanExecuteChanged;
 #pragma warning restore CS0067
 
-		public SimpleCommand( Action execute ) => _execute = execute ?? throw new ArgumentNullException( nameof( execute ) );
-
 		public bool CanExecute( object? parameter ) => true;
 
-		public void Execute( object? parameter ) => _execute();
+		public void Execute( object? parameter ) => execute( parameter );
 	}
 
 	// Get the Assembly File Version for display in the UI

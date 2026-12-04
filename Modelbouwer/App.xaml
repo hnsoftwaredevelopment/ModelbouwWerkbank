@@ -10,6 +10,7 @@
                 <ResourceDictionary Source="Resources/Icons/ApplicationIcons.xaml" />
                 <ResourceDictionary Source="Resources/Icons/Icons.xaml" />
                 <ResourceDictionary Source="Resources/Icons/NavigationIcons.xaml" />
+                <ResourceDictionary Source="Resources/Icons/NavigationLineIcons.xaml" />
                 <ResourceDictionary Source="Resources/Icons/TimeIcons.xaml" />
                 <ResourceDictionary Source="Resources/Icons/ToolbarIcons.xaml" />
 

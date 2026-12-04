@@ -5481,4 +5481,7 @@ PowerShell:
   <data name="SettingsThemeNotice" xml:space="preserve">
     <value>Das Design wird sofort übernommen und gespeichert.</value>
   </data>
+  <data name="generalUnsavedLeaveQuestion" xml:space="preserve">
+    <value>Es gibt Änderungen, die noch nicht gespeichert sind. Was möchten Sie tun?</value>
+  </data>
 </root>

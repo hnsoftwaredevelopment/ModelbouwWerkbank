@@ -5481,4 +5481,7 @@ PowerShell:
   <data name="SettingsThemeNotice" xml:space="preserve">
     <value>The theme is applied and saved straight away.</value>
   </data>
+  <data name="generalUnsavedLeaveQuestion" xml:space="preserve">
+    <value>There are changes that have not been saved yet. What do you want to do?</value>
+  </data>
 </root>

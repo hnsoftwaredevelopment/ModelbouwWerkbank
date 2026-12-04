@@ -2,7 +2,7 @@
 
 namespace Modelbouwer.ViewModels;
 
-public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>, ILeaveGuard
+public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 {
 	private readonly ISupplierService _dataService;
 	private readonly ICountryService _countryService;
@@ -245,8 +245,9 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>,
 			dispatcher.BeginInvoke( action );
 	}
 
-	/// <summary>Asked by the navigation before another screen opens (KAN-299).</summary>
-	public bool ConfirmLeave( Action continueLeaving ) => ConfirmLeaveContact( continueLeaving );
+	/// <summary>Asked by the navigation before another screen opens. First the contact person, then the supplier itself (KAN-299, KAN-315).</summary>
+	public override bool ConfirmLeave( Action continueLeaving ) =>
+		ConfirmLeaveContact( continueLeaving ) && base.ConfirmLeave( continueLeaving );
 
 	private ContactTypeModel? _selectedContactFunction;
 	public ContactTypeModel? SelectedContactFunction
