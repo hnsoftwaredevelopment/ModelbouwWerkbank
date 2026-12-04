@@ -32,4 +32,21 @@ public class SyncfusionLicenseKeyResolverTests
 		Assert.AreEqual( Path.Combine( start, "docs", "SyncfusionLicense.txt" ), candidates [ 1 ] );
 		CollectionAssert.Contains( candidates, Path.Combine( Path.GetTempPath(), "a", "docs", "SyncfusionLicense.txt" ) );
 	}
+
+	/// <summary>
+	/// KAN-87: a key belongs to one Syncfusion major version. After an upgrade the local key must be replaced,
+	/// otherwise the app shows the trial notice. Skipped where no key is available (CI).
+	/// </summary>
+	[TestMethod]
+	public void LocalKey_IsValidForTheSyncfusionVersionInUse()
+	{
+		var key = SyncfusionLicenseKeyResolver.ResolveFromEnvironmentAndLocalFiles();
+		if ( string.IsNullOrWhiteSpace( key ) )
+			Assert.Inconclusive( "No Syncfusion license key available." );
+
+		Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense( key );
+
+		Assert.IsTrue( Syncfusion.Licensing.SyncfusionLicenseProvider.ValidateLicense( [ Syncfusion.Licensing.Platform.WPF ], out var message ),
+			$"The local Syncfusion license key does not match this Syncfusion version: {message}" );
+	}
 }
