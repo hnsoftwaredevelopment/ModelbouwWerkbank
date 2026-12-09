@@ -203,6 +203,185 @@
     </Style>
     <!--#endregion-->
 
+    <!--#region Date field (KAN-333): same look as App.TextBox, Tag as placeholder, calendar button on the right-->
+    <Style x:Key="App.DatePickerTextBox" TargetType="DatePickerTextBox">
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DatePickerTextBox">
+                    <Grid Background="Transparent">
+                        <TextBlock x:Name="Placeholder"
+                                   Margin="{TemplateBinding Padding}"
+                                   Padding="2,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource App.TextMuted}"
+                                   IsHitTestVisible="False"
+                                   Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=DatePicker}}"
+                                   Visibility="Collapsed" />
+                        <!-- No margin: the text view applies the Padding itself (see App.TextBox) -->
+                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="App.DatePicker" TargetType="DatePicker">
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource App.FontSize.Body}" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+        <Setter Property="Background" Value="{DynamicResource App.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource App.InputBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="MinHeight" Value="{DynamicResource App.ControlHeight}" />
+        <Setter Property="IsTodayHighlighted" Value="True" />
+        <Setter Property="SelectedDateFormat" Value="Short" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DatePicker">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource App.Radius}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <DatePickerTextBox x:Name="PART_TextBox" Style="{StaticResource App.DatePickerTextBox}" />
+                            <Button x:Name="PART_Button"
+                                    Grid.Column="1"
+                                    Width="34"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    Focusable="False">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="Transparent">
+                                            <!-- Calendar: frame, top bar and two rings -->
+                                            <Path Width="16"
+                                                  Height="16"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Data="M2,3 H14 V14 H2 Z M2,6 H14 M5,1 V4 M11,1 V4"
+                                                  Stretch="None"
+                                                  Stroke="{DynamicResource App.TextMuted}"
+                                                  StrokeThickness="1.3" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Placement="Bottom"
+                                   PlacementTarget="{Binding ElementName=Root}"
+                                   StaysOpen="False" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource App.AccentHover}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource App.Accent}" />
+                            <Setter TargetName="Root" Property="BorderThickness" Value="2" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--#endregion-->
+
+    <!--#region Status switch (KAN-333)-->
+    <!--
+        A bar that stays in place, green with Content while unchecked, red with Tag while checked. A larger round knob
+        sits on the start of the bar when unchecked and on the end when checked; the text fills the rest of the bar.
+    -->
+    <SolidColorBrush x:Key="App.StatusSwitch.Open" Color="#2F9E44" />
+    <SolidColorBrush x:Key="App.StatusSwitch.OpenKnob" Color="#237A34" />
+    <SolidColorBrush x:Key="App.StatusSwitch.Closed" Color="#C92A2A" />
+    <SolidColorBrush x:Key="App.StatusSwitch.ClosedKnob" Color="#9C1F1F" />
+
+    <!-- Keyboard focus only (Tab), not after a mouse click; follows the outline of the switch -->
+    <Style x:Key="App.StatusSwitch.Focus">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-3" BorderBrush="{DynamicResource App.Accent}" BorderThickness="2" CornerRadius="19" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="App.StatusSwitch" TargetType="ToggleButton">
+        <Setter Property="Width" Value="128" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource App.StatusSwitch.Focus}" />
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent">
+                        <!-- Full width, so the free end of the bar lines up with the outer edge of the knob -->
+                        <Border x:Name="Bar"
+                                Height="24"
+                                VerticalAlignment="Center"
+                                Background="{StaticResource App.StatusSwitch.Open}"
+                                CornerRadius="12">
+                            <TextBlock x:Name="Label"
+                                       Margin="26,0,6,0"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontWeight="SemiBold"
+                                       Foreground="White"
+                                       Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Border>
+                        <Ellipse x:Name="Knob"
+                                 Width="32"
+                                 Height="32"
+                                 HorizontalAlignment="Left"
+                                 Fill="{StaticResource App.StatusSwitch.OpenKnob}"
+                                 Stroke="White"
+                                 StrokeThickness="2" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bar" Property="Background" Value="{StaticResource App.StatusSwitch.Closed}" />
+                            <Setter TargetName="Knob" Property="Fill" Value="{StaticResource App.StatusSwitch.ClosedKnob}" />
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="Label" Property="Margin" Value="6,0,26,0" />
+                            <Setter TargetName="Label" Property="Text" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bar" Property="Opacity" Value="0.9" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--#endregion-->
+
     <!--#region Tabs and sections (KAN-330)-->
     <!-- Heading of a group of fields inside a card, replaces the old GroupBox -->
     <Style x:Key="App.FormSectionTitle" TargetType="TextBlock">

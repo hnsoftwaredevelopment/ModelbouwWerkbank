@@ -5526,4 +5526,10 @@ PowerShell:
   <data name="TreeMoveSaveFirst" xml:space="preserve">
     <value>Speichern Sie zuerst die Änderungen, bevor Sie ein Element verschieben.</value>
   </data>
+  <data name="ProjectStatusOpen" xml:space="preserve">
+    <value>In Arbeit</value>
+  </data>
+  <data name="ProjectStatusClosed" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
 </root>
