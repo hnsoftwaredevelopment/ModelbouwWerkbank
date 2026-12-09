@@ -5523,4 +5523,7 @@ PowerShell:
   <data name="generalSaveFailedMessage" xml:space="preserve">
     <value>Speichern fehlgeschlagen. Die Änderungen sind noch auf dem Bildschirm.</value>
   </data>
+  <data name="TreeMoveSaveFirst" xml:space="preserve">
+    <value>Speichern Sie zuerst die Änderungen, bevor Sie ein Element verschieben.</value>
+  </data>
 </root>

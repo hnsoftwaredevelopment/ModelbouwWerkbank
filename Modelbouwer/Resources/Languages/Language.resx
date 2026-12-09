@@ -5523,4 +5523,7 @@ PowerShell:
   <data name="generalSaveFailedMessage" xml:space="preserve">
     <value>Opslaan is mislukt. De wijzigingen staan nog op het scherm.</value>
   </data>
+  <data name="TreeMoveSaveFirst" xml:space="preserve">
+    <value>Sla eerst de wijzigingen op voordat je een item verplaatst.</value>
+  </data>
 </root>

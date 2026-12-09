@@ -144,6 +144,11 @@ public partial class WorkTypePageViewModel : EntityPageViewModel<WorkTypeModel>
 
 	protected override int GetId( WorkTypeModel item ) => item.WorktypeId;
 
+	// Rearranging the tree by dragging (KAN-359)
+	protected override bool SupportsMove => true;
+	protected override int? GetParentId( WorkTypeModel item ) => item.ParentId;
+	protected override void SetParentId( WorkTypeModel item, int? parentId ) => item.ParentId = parentId;
+
 	protected override MasterDataKind? NavigationKind => MasterDataKind.WorkType;
 
 	protected override bool ShowsUsageCount => true;

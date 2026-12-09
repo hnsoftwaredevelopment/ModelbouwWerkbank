@@ -16434,5 +16434,13 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("generalSaveFailedMessage", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Sla eerst de wijzigingen op voordat je een item verplaatst..
+        /// </summary>
+        public static string TreeMoveSaveFirst {
+            get {
+                return ResourceManager.GetString("TreeMoveSaveFirst", resourceCulture);
+            }
+        }
     }
 }
