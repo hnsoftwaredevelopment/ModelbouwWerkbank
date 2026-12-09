@@ -46,6 +46,13 @@ public class MasterDataPage : ContentControl
 	public static readonly DependencyProperty ShowCountProperty = DependencyProperty.Register( nameof( ShowCount ), typeof( bool ), typeof( MasterDataPage ), new PropertyMetadata( true ) );
 	public bool ShowCount { get => (bool)GetValue( ShowCountProperty ); set => SetValue( ShowCountProperty, value ); }
 
+	/// <summary>
+	/// A wide detail card for screens with tabs, such as Product and Supplier (KAN-330): list 40%, detail 60%. The detail
+	/// does not scroll as a whole then; each tab scrolls its own content.
+	/// </summary>
+	public static readonly DependencyProperty WideDetailProperty = DependencyProperty.Register( nameof( WideDetail ), typeof( bool ), typeof( MasterDataPage ), new PropertyMetadata( false ) );
+	public bool WideDetail { get => (bool)GetValue( WideDetailProperty ); set => SetValue( WideDetailProperty, value ); }
+
 	/// <summary>Command of the "new" button; the style sets it to the screen's AddCommand.</summary>
 	public static readonly DependencyProperty NewCommandProperty = DependencyProperty.Register( nameof( NewCommand ), typeof( ICommand ), typeof( MasterDataPage ) );
 	public ICommand? NewCommand { get => (ICommand?)GetValue( NewCommandProperty ); set => SetValue( NewCommandProperty, value ); }
