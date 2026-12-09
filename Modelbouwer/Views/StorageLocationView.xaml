@@ -73,6 +73,7 @@
 
         <syncfusion:SfTreeGrid
             x:Name="SfGridTree"
+            hlp:TreeGridDragMove.IsEnabled="True"
             AllowFiltering="True"
             AutoExpandMode="RootNodesExpanded"
             AutoGenerateColumns="False"

@@ -5523,4 +5523,7 @@ PowerShell:
   <data name="generalSaveFailedMessage" xml:space="preserve">
     <value>Saving failed. The changes are still on the screen.</value>
   </data>
+  <data name="TreeMoveSaveFirst" xml:space="preserve">
+    <value>Save your changes before you move an item.</value>
+  </data>
 </root>

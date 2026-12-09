@@ -146,6 +146,11 @@ public partial class CategoryPageViewModel : EntityPageViewModel<CategoryModel>
 
 	protected override int GetId( CategoryModel item ) => item.CategoryId;
 
+	// Rearranging the tree by dragging (KAN-359)
+	protected override bool SupportsMove => true;
+	protected override int? GetParentId( CategoryModel item ) => item.ParentId;
+	protected override void SetParentId( CategoryModel item, int? parentId ) => item.ParentId = parentId;
+
 	protected override MasterDataKind? NavigationKind => MasterDataKind.Category;
 
 	protected override bool ShowsUsageCount => true;

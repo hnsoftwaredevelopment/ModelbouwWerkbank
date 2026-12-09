@@ -142,6 +142,11 @@ public partial class StorageLocationPageViewModel : EntityPageViewModel<StorageL
 
 	protected override int GetId( StorageLocationModel item ) => item.StorageId;
 
+	// Rearranging the tree by dragging (KAN-359)
+	protected override bool SupportsMove => true;
+	protected override int? GetParentId( StorageLocationModel item ) => item.ParentId;
+	protected override void SetParentId( StorageLocationModel item, int? parentId ) => item.ParentId = parentId;
+
 	protected override MasterDataKind? NavigationKind => MasterDataKind.StorageLocation;
 
 	protected override bool ShowsUsageCount => true;
