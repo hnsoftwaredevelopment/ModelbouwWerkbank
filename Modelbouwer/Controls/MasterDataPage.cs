@@ -46,6 +46,13 @@ public class MasterDataPage : ContentControl
 	public static readonly DependencyProperty ShowCountProperty = DependencyProperty.Register( nameof( ShowCount ), typeof( bool ), typeof( MasterDataPage ), new PropertyMetadata( true ) );
 	public bool ShowCount { get => (bool)GetValue( ShowCountProperty ); set => SetValue( ShowCountProperty, value ); }
 
+	/// <summary>
+	/// A wide detail card for screens with tabs, such as Product and Supplier (KAN-330): list 40%, detail 60%. The detail
+	/// does not scroll as a whole then; each tab scrolls its own content.
+	/// </summary>
+	public static readonly DependencyProperty WideDetailProperty = DependencyProperty.Register( nameof( WideDetail ), typeof( bool ), typeof( MasterDataPage ), new PropertyMetadata( false ) );
+	public bool WideDetail { get => (bool)GetValue( WideDetailProperty ); set => SetValue( WideDetailProperty, value ); }
+
 	/// <summary>Command of the "new" button; the style sets it to the screen's AddCommand.</summary>
 	public static readonly DependencyProperty NewCommandProperty = DependencyProperty.Register( nameof( NewCommand ), typeof( ICommand ), typeof( MasterDataPage ) );
 	public ICommand? NewCommand { get => (ICommand?)GetValue( NewCommandProperty ); set => SetValue( NewCommandProperty, value ); }
@@ -93,6 +100,67 @@ public class MasterDataPage : ContentControl
 		if ( _import != null ) _import.Click += OnImport;
 		if ( _csv != null ) _csv.Click += OnCsv;
 		if ( _excel != null ) _excel.Click += OnExcel;
+
+		if ( _toolbarButtons != null ) _toolbarButtons.SizeChanged -= OnToolbarSizeChanged;
+		SizeChanged -= OnToolbarSizeChanged;
+		_toolbar = GetTemplateChild( "PART_Toolbar" ) as Grid;
+		_toolbarButtons = GetTemplateChild( "PART_ToolbarButtons" ) as FrameworkElement;
+		_search = GetTemplateChild( "PART_Search" ) as FrameworkElement;
+		_listColumn = GetTemplateChild( "ListColumn" ) as ColumnDefinition;
+		if ( _toolbarButtons != null ) _toolbarButtons.SizeChanged += OnToolbarSizeChanged;
+		SizeChanged += OnToolbarSizeChanged;
+	}
+	#endregion
+
+	#region Search position (KAN-330)
+	/// <summary>Smallest width of the search field next to the buttons, including its left margin.</summary>
+	internal const double SearchMinWidth = 12 + 132;
+
+	/// <summary>Card border (1 + 1) and toolbar padding (10 + 10) between the list column and the toolbar content.</summary>
+	private const double ToolbarChrome = 22;
+
+	private Grid? _toolbar;
+	private FrameworkElement? _toolbarButtons, _search;
+	private ColumnDefinition? _listColumn;
+
+	/// <summary>True when the buttons and the search field do not fit next to each other in this width.</summary>
+	internal static bool SearchNeedsOwnRow( double toolbarWidth, double buttonsWidth ) =>
+		toolbarWidth > 0 && buttonsWidth + SearchMinWidth > toolbarWidth;
+
+	/// <summary>
+	/// The search field stands right of the buttons; when the list is too narrow for both it moves to a row of its own
+	/// under the buttons, so it never falls outside the card.
+	/// </summary>
+	private void OnToolbarSizeChanged( object sender, SizeChangedEventArgs e )
+	{
+		if ( _toolbar == null || _toolbarButtons == null || _search == null || _listColumn == null || _toolbar.ColumnDefinitions.Count < 3 )
+			return;
+
+		// The list column, not the toolbar: a grid is never laid out narrower than its content, the column is
+		var available = _listColumn.ActualWidth - ToolbarChrome;
+		var ownRow = SearchNeedsOwnRow( available, _toolbarButtons.DesiredSize.Width );
+		var searchColumn = _toolbar.ColumnDefinitions [ 2 ];
+		if ( ownRow )
+		{
+			searchColumn.MinWidth = 0;
+			Grid.SetRow( _search, 1 );
+			Grid.SetColumn( _search, 0 );
+			Grid.SetColumnSpan( _search, 3 );
+			// Exactly the visible width: the buttons row (for example with the import status) can make the grid wider
+			_search.Width = Math.Max( 0, available );
+			_search.HorizontalAlignment = HorizontalAlignment.Left;
+			_search.Margin = new Thickness( 0, 6, 0, 0 );
+		}
+		else if ( Grid.GetRow( _search ) != 0 )
+		{
+			searchColumn.MinWidth = SearchMinWidth - 12;
+			Grid.SetRow( _search, 0 );
+			Grid.SetColumn( _search, 2 );
+			Grid.SetColumnSpan( _search, 1 );
+			_search.ClearValue( WidthProperty );
+			_search.HorizontalAlignment = HorizontalAlignment.Stretch;
+			_search.Margin = new Thickness( 12, 0, 0, 0 );
+		}
 	}
 
 	private void OnImport( object sender, RoutedEventArgs e ) => RaiseEvent( new RoutedEventArgs( ImportClickEvent, this ) );

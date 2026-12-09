@@ -265,7 +265,7 @@
             <!--#endregion-->
 
             <!--#region Image and Image toolbar -->
-            <Grid Grid.Row="0" Grid.Column="3" Grid.RowSpan="5" Height="183" VerticalAlignment="Top">
+            <Grid Grid.Row="0" Grid.Column="3" Grid.RowSpan="5" Height="192" VerticalAlignment="Top">
                 <controls:ImageEditor
                     ImageSource="{Binding SelectedItem.ProjectImage, Mode=TwoWay}"
                     RotationAngle="{Binding SelectedItem.ProjectImageRotationAngle, Mode=TwoWay}"

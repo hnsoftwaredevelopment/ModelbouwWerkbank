@@ -39,12 +39,6 @@
 
                             <!-- Header -->
                             <DockPanel LastChildFill="True">
-                                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Bottom" Orientation="Horizontal">
-                                    <controls:SearchBox Width="280"
-                                             Tag="{TemplateBinding SearchPlaceholder}"
-                                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                             ToolTip="{x:Static language:Language.SearchGridTooltip}" />
-                                </StackPanel>
                                 <StackPanel Margin="0,0,16,0">
                                     <TextBlock Style="{StaticResource App.MutedText}" FontSize="13" Text="{TemplateBinding Breadcrumb}" />
                                     <TextBlock Margin="0,2,0,0" Style="{StaticResource App.PageTitle}" Text="{TemplateBinding PageTitle}" />
@@ -55,9 +49,9 @@
                             <!-- List and detail -->
                             <Grid Grid.Row="2">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="3*" MinWidth="260" />
+                                    <ColumnDefinition x:Name="ListColumn" Width="3*" MinWidth="260" />
                                     <ColumnDefinition Width="20" />
-                                    <ColumnDefinition Width="2*" MinWidth="280" MaxWidth="380" />
+                                    <ColumnDefinition x:Name="DetailColumn" Width="2*" MinWidth="280" MaxWidth="380" />
                                 </Grid.ColumnDefinitions>
 
                                 <Border Background="{DynamicResource App.Surface}"
@@ -74,7 +68,28 @@
                                             </TextBlock>
                                         </Border>
                                         <Border DockPanel.Dock="Top" Padding="10,6" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,0,0,1">
-                                            <StackPanel Orientation="Horizontal">
+                                            <Grid x:Name="PART_Toolbar">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" MinWidth="132" MaxWidth="272" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <!--
+                                                Search right above the list it filters (KAN-330). MasterDataPage moves it to the second row
+                                                when the list is too narrow for the buttons and the search field next to each other.
+                                            -->
+                                            <controls:SearchBox x:Name="PART_Search"
+                                                                Grid.Column="2"
+                                                                Margin="12,0,0,0"
+                                                                HorizontalAlignment="Stretch"
+                                                                Tag="{TemplateBinding SearchPlaceholder}"
+                                                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                                                ToolTip="{x:Static language:Language.SearchGridTooltip}" />
+                                            <StackPanel x:Name="PART_ToolbarButtons" HorizontalAlignment="Left" Orientation="Horizontal">
                                                 <Button Command="{TemplateBinding NewCommand}"
                                                         Style="{DynamicResource ActionBarButtonStyle}"
                                                         ToolTip="{TemplateBinding NewButtonToolTip}">
@@ -105,7 +120,15 @@
                                                     <Border Style="{DynamicResource ActionBarSeparatorStyle}" />
                                                     <ContentPresenter Content="{TemplateBinding ListToolbar}" />
                                                 </StackPanel>
+                                                <!-- Progress of an import (EntityPageViewModel.ImportStatus) -->
+                                                <TextBlock Margin="10,0,0,0"
+                                                           VerticalAlignment="Center"
+                                                           FontStyle="Italic"
+                                                           Style="{StaticResource App.MutedText}"
+                                                           Text="{Binding ImportStatus}"
+                                                           Visibility="{Binding IsImporting, Converter={StaticResource MdBoolToVisibility}}" />
                                             </StackPanel>
+                                            </Grid>
                                         </Border>
                                         <ContentPresenter Margin="1,1,1,0" />
                                     </DockPanel>
@@ -131,7 +154,7 @@
                                                     Style="{StaticResource App.PrimaryButton}"
                                                     ToolTip="{x:Static language:Language.toolbarButtonActionSave}" />
                                         </Border>
-                                        <ScrollViewer Padding="20,4,20,12" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                        <ScrollViewer x:Name="DetailScroll" Padding="20,4,20,12" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                                             <ContentPresenter Content="{TemplateBinding Detail}" />
                                         </ScrollViewer>
                                     </DockPanel>
@@ -142,6 +165,16 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="ShowCount" Value="False">
                             <Setter TargetName="CountHost" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!-- Tabbed detail (KAN-330): list 40%, detail 60%, each tab scrolls its own content -->
+                        <Trigger Property="WideDetail" Value="True">
+                            <Setter TargetName="ListColumn" Property="Width" Value="2*" />
+                            <Setter TargetName="ListColumn" Property="MinWidth" Value="240" />
+                            <Setter TargetName="DetailColumn" Property="Width" Value="3*" />
+                            <Setter TargetName="DetailColumn" Property="MinWidth" Value="400" />
+                            <Setter TargetName="DetailColumn" Property="MaxWidth" Value="Infinity" />
+                            <Setter TargetName="DetailScroll" Property="VerticalScrollBarVisibility" Value="Disabled" />
+                            <Setter TargetName="DetailScroll" Property="Padding" Value="20,0,20,12" />
                         </Trigger>
                         <Trigger Property="ListToolbar" Value="{x:Null}">
                             <Setter TargetName="ListToolbarHost" Property="Visibility" Value="Collapsed" />

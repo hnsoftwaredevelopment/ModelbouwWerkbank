@@ -2,1069 +2,591 @@
     x:Class="Modelbouwer.Views.SupplierView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
-    xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
-    xmlns:helpers="clr-namespace:Modelbouwer.Helpers"
-    xmlns:converters="clr-namespace:Modelbouwer.Converters"
     xmlns:controls="clr-namespace:Modelbouwer.Controls"
-    xmlns:local="clr-namespace:Modelbouwer.Views" >
+    xmlns:converters="clr-namespace:Modelbouwer.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helpers="clr-namespace:Modelbouwer.Helpers"
+    xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
+    xmlns:viewmodels="clr-namespace:Modelbouwer.ViewModels"
+    d:DataContext="{d:DesignInstance Type=viewmodels:SupplierPageViewModel, IsDesignTimeCreatable=False}"
+    HorizontalAlignment="Stretch"
+    VerticalAlignment="Stretch"
+    mc:Ignorable="d">
 
     <UserControl.Resources>
         <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     </UserControl.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <!-- 0. Header -->
-            <RowDefinition Height="85" />
-            <!-- 1. Detail section (resizable with the splitter in row 2) -->
-            <RowDefinition Height="325" MinHeight="150" />
-            <!-- 2. Splitter between details and the supplier list -->
-            <RowDefinition Height="Auto" />
-            <!-- 3. Toolbar + DataGrid -->
-            <RowDefinition Height="*" MinHeight="150" />
-            <!-- 4. Footer -->
-            <RowDefinition Height="25" />
-        </Grid.RowDefinitions>
+    <!-- KAN-330: supplier in the new style, list left and a wide detail card with tabs right -->
+    <controls:MasterDataPage
+        CountLabel="{x:Static language:Language.toolbarVisibleRowLabelSupplier}"
+        CsvExportClick="ButtonCSVExport"
+        DetailTitle="{Binding SelectedItem.Name}"
+        ExcelExportClick="ButtonExcelExport"
+        ImportClick="ButtonImport"
+        PageTitle="{x:Static language:Language.navigation_Resources_SubItem_Supplier_Label}"
+        Subtitle="{x:Static language:Language.metadataSupplierHeaderSubtitle}"
+        WideDetail="True">
 
-        <!--#region Page header-->
-        <StackPanel
-            Grid.Row="0"
-            VerticalAlignment="Center"
-            Background="{DynamicResource HeaderBackground}">
-            <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
-                <Image
-                    Style="{DynamicResource HeaderIconStyle}"
-                    Source="{StaticResource supplier}" />
-                <TextBlock Style="{DynamicResource HeaderTitle}" Text="{x:Static language:Language.metadataSupplierHeaderTitle}" />
-            </StackPanel>
-            <Canvas>
-                <Path Style="{DynamicResource HeadertTitleLine}" />
-            </Canvas>
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Style="{DynamicResource HeaderSubTitle}" Text="{x:Static language:Language.metadataSupplierHeaderSubtitle}" />
+        <controls:MasterDataPage.Detail>
+            <TabControl Style="{StaticResource App.TabControl}">
 
-                <TextBlock Text="{x:Static language:Language.generalUnsavedChanges}"
-                           Visibility="{Binding HasUnsavedChanges, Converter={StaticResource BooleanToVisibilityConverter}}"
-                           Style="{DynamicResource TextBlockUnsavedChangesWarning}" />
-            </StackPanel>
-        </StackPanel>
-        <!--#endregion-->
-
-        <!--#region Details-->
-        <syncfusion:TabControlExt
-            Name="tabControl"
-            Grid.Row="1"
-            TabStripPlacement="Bottom" CloseButtonType="Hide"
-            TabItemHeaderStyle="Curve"
-            Height="Auto"
-            Width="Auto">
-
-            <!--#region General supplier information-->
-            <syncfusion:TabItemExt
-                Header="{x:Static language:Language.metadataSupplierDetailTabGeneralTitle}"
-                Image="{StaticResource supplier}"
-                ImageWidth="17"
-                ImageHeight="17">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="500" />
-                        <ColumnDefinition Width="325" />
-                    </Grid.ColumnDefinitions>
-
-                    <!--#region Adddress information-->
-                    <StackPanel
-                        Grid.Column="0"
-                        Margin="5">
-                        <GroupBox Opacity="1">
-                            <GroupBox.Header>
-                                <StackPanel
-                                    Background="Transparent"
-                                    Orientation="Horizontal">
-                                    <Image
-                                        Source="{StaticResource supplier}"
-                                        Style="{DynamicResource ImageHeaderGroup}" />
-                                    <TextBlock
-                                        Style="{DynamicResource TextBlockBold}"
-                                        Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressTitle}" />
-                                </StackPanel>
-                            </GroupBox.Header>
-
+                <!--#region General: address and financial information-->
+                <TabItem Header="{x:Static language:Language.metadataSupplierDetailTabGeneralTitle}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Margin="0,0,0,12" Style="{StaticResource App.FormSectionTitle}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressTitle}" />
                             <Grid>
-                                <!--#region Grid defenitions for groupbox-->
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCodeLabel}" />
+                                    <TextBox
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCodeLabel}"
+                                        Style="{StaticResource App.TextBox}"
+                                        Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCodeTag}"
+                                        Text="{Binding SelectedItem.Code, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCodeTooltip}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressNameLabel}" />
+                                    <TextBox
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressNameLabel}"
+                                        Style="{StaticResource App.TextBox}"
+                                        Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressNameTag}"
+                                        Text="{Binding SelectedItem.Name, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressNameTooltip}" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Style="{StaticResource App.Field}">
+                                <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress1Label}" />
+                                <TextBox
+                                    Margin="0,0,0,8"
+                                    AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress1Label}"
+                                    Style="{StaticResource App.TextBox}"
+                                    Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress1Tag}"
+                                    Text="{Binding SelectedItem.Address1, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress1Tooltip}" />
+                                <TextBox
+                                    Style="{StaticResource App.TextBox}"
+                                    Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress2Tag}"
+                                    Text="{Binding SelectedItem.Address2, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress2Tooltip}" />
+                            </StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressZipLabel}" />
+                                    <TextBox
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressZipLabel}"
+                                        Style="{StaticResource App.TextBox}"
+                                        Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressZipTag}"
+                                        Text="{Binding SelectedItem.Zip, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressZipTooltip}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCityLabel}" />
+                                    <TextBox
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCityLabel}"
+                                        Style="{StaticResource App.TextBox}"
+                                        Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCityTag}"
+                                        Text="{Binding SelectedItem.City, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCityTooltip}" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <!--#endregion-->
-
-                                <!--#region  Supplier code  -->
-                                <Label
-                                    Grid.Row="0"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCodeLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <TextBox
-                                    Grid.Row="0"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="150"
-                                    Style="{DynamicResource DefaultTextBox}"
-                                    Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCodeTag}"
-                                    Text="{Binding SelectedItem.Code, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCodeTooltip}" />
-                                <!--#endregion-->
-
-                                <!--#region  Supplier name  -->
-                                <Label
-                                    Grid.Row="1"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressNameLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <TextBox
-                                    Grid.Row="1"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="325"
-                                    Style="{DynamicResource DefaultTextBox}"
-                                    Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressNameTag}"
-                                    Text="{Binding SelectedItem.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressNameTooltip}" />
-                                <!--#endregion-->
-
-                                <!--#region  Supplier Address  -->
-                                <Label
-                                    Grid.Row="2"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress1Label}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <TextBox
-                                    Grid.Row="2"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="325"
-                                    Style="{DynamicResource DefaultTextBox}"
-                                    Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress1Tag}"
-                                    Text="{Binding SelectedItem.Address1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress1Tooltip}" />
-
-                                <TextBox
-                                    Grid.Row="3"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="325"
-                                    Style="{DynamicResource DefaultTextBox}"
-                                    Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress2Tag}"
-                                    Text="{Binding SelectedItem.Address2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressAddress2Tooltip}" />
-                                <!--#endregion-->
-
-                                <!--#region  Supplier zip and city  -->
-                                <StackPanel Orientation="Horizontal" Grid.Row="4" Grid.Column="0" Margin="0 2 0 2">
-                                    <Label
-                                        Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressZipLabel}"
-                                        Style="{DynamicResource EntryLabelHorizontal}" Margin="5 0 -7 0"/>
-                                    <Label Content="," Style="{DynamicResource EntryLabelHorizontal}" Margin="-1,0,0,0"/>
-                                    <Label
-                                        Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCityLabel}"
-                                        Style="{DynamicResource EntryLabelHorizontal}" Margin="-5 0 0 0" HorizontalContentAlignment="Left"/>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCountryLabel}" />
+                                    <syncfusion:ComboBoxAdv
+                                        x:Name="SupplierCountry"
+                                        MinHeight="38"
+                                        Padding="10,0,0,0"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCountryLabel}"
+                                        DefaultText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCountryTag}"
+                                        DisplayMemberPath="CountryName"
+                                        ItemsSource="{Binding SupplierCountry}"
+                                        SelectedItem="{Binding SelectedCountry, Mode=TwoWay}"
+                                        TextSearch.TextPath="CountryName"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCountryTooltip}" />
                                 </StackPanel>
-
-                                <Grid Grid.Row="4" Grid.Column="1">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="155" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
+                                <StackPanel Grid.Column="2" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressPhoneLabel}" />
                                     <TextBox
-                                        Grid.Column="0"
-                                        Margin="0 2 0 2"
-                                        Width="150"
-                                        Style="{DynamicResource DefaultTextBox}"
-                                        Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressZipTag}"
-                                        Text="{Binding SelectedItem.Zip, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressZipTooltip}" />
-
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressPhoneLabel}"
+                                        Style="{StaticResource App.TextBox}"
+                                        Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressPhoneTag}"
+                                        Text="{Binding SelectedItem.Phone, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressPhoneTooltip}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressMailLabel}" />
                                     <TextBox
-                                        Grid.Column="1"
-                                        Margin="0 2 0 2"
-                                        Width="170"
-                                        Style="{DynamicResource DefaultTextBox}"
-                                        Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCityTag}"
-                                        Text="{Binding SelectedItem.City, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCityTooltip}" />
-                                </Grid>
-                                <!--#endregion-->
-
-                                <!--#region  Supplier country  -->
-                                <Label
-                                    Grid.Row="5"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCountryLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <syncfusion:ComboBoxAdv
-                                    x:Name="SupplierCountry"
-                                    Grid.Row="5"
-                                    Grid.Column="1"
-                                    Width="200"
-                                    HorizontalAlignment="Left"
-                                    Cursor="Arrow"
-                                    DefaultText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCountryTag}"
-                                    DisplayMemberPath="CountryName"
-                                    ItemsSource="{Binding SupplierCountry}"
-                                    SelectedItem="{Binding SelectedCountry, Mode=TwoWay}"
-                                    TextSearch.TextPath="CountryName"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressCountryTooltip}" />
-                                <!--#endregion-->
-
-                                <!--#region  Supplier phone number  -->
-                                <Label
-                                    Grid.Row="6"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressPhoneLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <TextBox
-                                    Grid.Row="6"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="325"
-                                    Style="{DynamicResource DefaultTextBox}"
-                                    Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressPhoneTag}"
-                                    Text="{Binding SelectedItem.Phone, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressPhoneTooltip}" />
-                                <!--#endregion-->
-
-                                <!--#region  Supplier E-mail address  -->
-                                <Label
-                                    Grid.Row="7"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressMailLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <TextBox
-                                    Grid.Row="7"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="325"
-                                    Style="{DynamicResource DefaultTextBox}"
-                                    Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressMailTag}"
-                                    Text="{Binding SelectedItem.Mail, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressMailTooltip}" />
-                                <!--#endregion-->
-
-                                <!--#region  Supplier Website  -->
-                                <Label
-                                    Grid.Row="8"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressUrlLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <StackPanel Orientation="Horizontal" Grid.Row="8" Grid.Column="1" Margin="0 2 0 2">
-                                    <TextBox
-                                        Width="290"
-                                        Style="{DynamicResource DefaultTextBox}"
-                                        Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressUrlTag}"
-                                        Text="{Binding SelectedItem.Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressUrlTooltip}" />
-
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressMailLabel}"
+                                        Style="{StaticResource App.TextBox}"
+                                        Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressMailTag}"
+                                        Text="{Binding SelectedItem.Mail, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressMailTooltip}" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Style="{StaticResource App.Field}">
+                                <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressUrlLabel}" />
+                                <DockPanel>
                                     <Button
                                         x:Name="GotoWeb"
-                                        Width="25"
-                                        Height="25"
-                                        BorderBrush="Transparent"
-                                        BorderThickness="0"
-                                        Background="Transparent"
+                                        Width="38"
                                         Margin="8,0,0,0"
+                                        Padding="0"
                                         Command="{Binding OpenWebsiteCommand}"
-                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressUrlButtonTooltip}" >
-                                        <Border
-                                            BorderBrush="DarkBlue"
-                                            BorderThickness=".25"
-                                            CornerRadius="4"
-                                            Padding="2"
-                                            Margin="0">
-                                            <Image
-                                                IsEnabled="False"
-                                                Style="{DynamicResource GotoWebIcon}"
-                                                />
-                                        </Border>
+                                        DockPanel.Dock="Right"
+                                        Style="{StaticResource App.SecondaryButton}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressUrlButtonTooltip}">
+                                        <Image Width="18" Height="18" Style="{DynamicResource GotoWebIcon}" />
                                     </Button>
-
-                                </StackPanel>
-                                <!--#endregion-->
-                            </Grid>
-                        </GroupBox>
-                    </StackPanel>
-                    <!--#endregion-->
-
-                    <!--#region Financial information-->
-                    <StackPanel
-                        Grid.Column="1"
-                        Margin="5">
-                        <GroupBox Opacity="1">
-                            <GroupBox.Header>
-                                <StackPanel
-                                    Background="Transparent"
-                                    Orientation="Horizontal">
-                                    <Image
-                                        Source="{StaticResource calculator}"
-                                        Style="{DynamicResource ImageHeaderGroup}" />
-                                    <TextBlock
-                                        Style="{DynamicResource TextBlockBold}"
-                                        Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceTitle}" />
-                                </StackPanel>
-                            </GroupBox.Header>
-
-                            <Grid>
-                                <!--#region Grid defenitions for groupbox-->
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="2" />
-                                </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="170" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <!--#endregion-->
-
-                                <!--#region  Supplier currency  -->
-                                <Label
-                                    Grid.Row="0"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceCurrencyLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <syncfusion:ComboBoxAdv
-                                    Grid.Row="0"
-                                    Grid.Column="1"
-                                    Width="80"
-                                    HorizontalAlignment="Left"
-                                    Cursor="Arrow"
-                                    DefaultText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceCurrencyTag}"
-                                    DisplayMemberPath="CurrencyName"
-                                    ItemsSource="{Binding SupplierCurrency}"
-                                    SelectedItem="{Binding SelectedCurrency, Mode=TwoWay}"
-                                    TextSearch.TextPath="CurrencyName"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceCurrencyTooltip}" />
-                                <!--#endregion-->
-
-                                <!--#region  Supplier Shipping costs  -->
-                                <Label
-                                    Grid.Row="1"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <syncfusion:DoubleTextBox
-                                    Grid.Row="1"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="120"
-                                    NumberDecimalDigits="2"
-                                    Style="{DynamicResource SyncfusionDoubleTextBox}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsTooltip}"
-                                    WatermarkText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsTag}"
-                                    Value="{Binding SelectedItem.ShippingCosts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <!--#endregion-->
-
-                                <!--#region  Supplier Shipping costs freem from... -->
-                                <Label
-                                    Grid.Row="2"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsMaxLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <syncfusion:DoubleTextBox
-                                    Grid.Row="2"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="120"
-                                    NumberDecimalDigits="2"
-                                    Style="{DynamicResource SyncfusionDoubleTextBox}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsMaxTooltip}"
-                                    WatermarkText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsMaxTag}"
-                                    Value="{Binding SelectedItem.MinShippingCosts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <!--#endregion-->
-
-                                <!--#region  Supplier Handling costs  -->
-                                <Label
-                                    Grid.Row="3"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <syncfusion:DoubleTextBox
-                                    Grid.Row="3"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="120"
-                                    NumberDecimalDigits="2"
-                                    Style="{DynamicResource SyncfusionDoubleTextBox}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsTooltip}"
-                                    WatermarkText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsTag}"
-                                    Value="{Binding SelectedItem.OrderCosts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <!--#endregion-->
-
-                                <!--#region  Supplier Shipping costs freem from... -->
-                                <Label
-                                    Grid.Row="4"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsMaxLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <syncfusion:DoubleTextBox
-                                    Grid.Row="4"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="120"
-                                    NumberDecimalDigits="2"
-                                    Style="{DynamicResource SyncfusionDoubleTextBox}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsMaxTooltip}"
-                                    WatermarkText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsMaxTag}"
-                                    Value="{Binding SelectedItem.MinOrderCosts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <!--#endregion-->
-
-                            </Grid>
-                        </GroupBox>
-                    </StackPanel>
-                    <!--#endregion-->
-                </Grid>
-            </syncfusion:TabItemExt>
-            <!--#endregion-->
-
-            <!--#region Contacts per supplier-->
-            <syncfusion:TabItemExt
-                Header="{x:Static language:Language.metadataSupplierDetailTabContactsTitle}"
-                Image="{StaticResource contacts}"
-                ImageWidth="17"
-                ImageHeight="17">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="400" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <!--#region Contact information-->
-                    <StackPanel
-                        Grid.Column="0"
-                        Margin="5">
-                        <GroupBox Opacity="1">
-                            <GroupBox.Header>
-                                <StackPanel
-                                    Background="Transparent"
-                                    Orientation="Horizontal">
-                                    <Image
-                                        Source="{StaticResource contacts}"
-                                        Style="{DynamicResource ImageHeaderGroup}" />
-                                    <TextBlock
-                                        Style="{DynamicResource TextBlockBold}"
-                                        Text="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralTitle}" />
-                                </StackPanel>
-                            </GroupBox.Header>
-
-                            <Grid>
-                                <!--#region Grid defenitions for groupbox-->
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="2" />
-                                </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="130" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <!--#endregion-->
-
-                                <!--#region  Contact full Name  -->
-                                <Label
-                                    Grid.Row="0"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralNameLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <TextBox
-                                    Grid.Row="0"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="240"
-                                    Style="{DynamicResource DefaultTextBox}"
-                                    Tag="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralNameTag}"
-                                    Text="{Binding SelectedContact.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralNameTooltip}" />
-                                <!--#endregion-->
-
-                                <!--#region  Contact function  -->
-                                <Label
-                                    Grid.Row="1"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralFunctionLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <syncfusion:ComboBoxAdv
-                                    Grid.Row="1"
-                                    Grid.Column="1"
-                                    Width="240"
-                                    HorizontalAlignment="Left"
-                                    Cursor="Arrow"
-                                    DefaultText="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralFunctionTag}"
-                                    DisplayMemberPath="ContactTypeName"
-                                    ItemsSource="{Binding SupplierContactFunctions}"
-                                    SelectedItem="{Binding SelectedContactFunction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    TextSearch.TextPath="ContactTypeName"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralFunctionTooltip}" />
-                                <!--#endregion-->
-
-                                <!--#region  Contact E-mail address  -->
-                                <Label
-                                    Grid.Row="2"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralMailLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <TextBox
-                                    Grid.Row="2"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="240"
-                                    Style="{DynamicResource DefaultTextBox}"
-                                    Tag="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralMailTag}"
-                                    Text="{Binding SelectedContact.Mail, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralMailTooltip}" />
-                                <!--#endregion-->
-
-                                <!--#region  Contact full Name  -->
-                                <Label
-                                    Grid.Row="3"
-                                    Grid.Column="0"
-                                    Content="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralPhoneLabel}"
-                                    Style="{DynamicResource EntryLabelHorizontal}" />
-
-                                <TextBox
-                                    Grid.Row="3"
-                                    Grid.Column="1"
-                                    Margin="0 2 0 2"
-                                    Width="240"
-                                    Style="{DynamicResource DefaultTextBox}"
-                                    Tag="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralPhoneTag}"
-                                    Text="{Binding SelectedContact.Phone, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    ToolTip="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralPhoneTooltip}" />
-                                <!--#endregion-->
-                            </Grid>
-                        </GroupBox>
-                    </StackPanel>
-                    <!--#endregion-->
-
-                    <!--#region Contacts DataGrid -->
-                    <Grid Grid.Column="1" >
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <!--#region Toolbar section-->
-                        <Grid Grid.Row="0"
-                              Margin="15,2,15,2"
-                              VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <!--#region Toolbar-->
-                            <StackPanel Orientation="Horizontal" Grid.Column="0" Margin="10,2,0,2">
-                                <Button
-                                    Style="{StaticResource ActionBarButtonStyle}"
-                                    Command="{Binding AddContactCommand}"
-                                    ToolTip="{x:Static language:Language.toolbarButtonActionNewContact}">
-                                    <Image Style="{DynamicResource ToolBarAddIcon}" />
-                                </Button>
-
-                                <Button
-                                    Style="{StaticResource ActionBarButtonStyle}"
-                                    Command="{Binding DeleteContactCommand}"
-                                    ToolTip="{x:Static language:Language.toolbarButtonActionDeleteContact}">
-                                    <Image Style="{DynamicResource ToolBarDeleteIcon}" />
-                                </Button>
-
-                                <Button
-                                    Style="{StaticResource ActionBarButtonStyle}"
-                                    Command="{Binding SaveContactCommand}"
-                                    ToolTip="{x:Static language:Language.toolbarButtonActionSaveContact}">
-                                    <Image Style="{DynamicResource ToolBarSaveIcon}" />
-                                </Button>
-
-                                <!-- KAN-299: the contact on screen is new or edited and not saved yet -->
-                                <TextBlock Margin="8,0,0,0"
-                                           VerticalAlignment="Center"
-                                           Text="{x:Static language:Language.generalUnsavedChanges}"
-                                           Visibility="{Binding HasUnsavedContactChanges, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                           Style="{DynamicResource TextBlockUnsavedChangesWarning}" />
+                                    <TextBox
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressUrlLabel}"
+                                        Style="{StaticResource App.TextBox}"
+                                        Tag="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressUrlTag}"
+                                        Text="{Binding SelectedItem.Url, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupAddressUrlTooltip}" />
+                                </DockPanel>
                             </StackPanel>
-                            <!--#endregion-->
 
-                            <!--#region Record Count Section -->
-                            <TextBlock
-                                Grid.Column="1"
-                                Width="Auto"
-                                Height="23" FontSize="14" FontWeight="Bold"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
+                            <!-- Financial -->
+                            <TextBlock Style="{StaticResource App.FormSectionTitle}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceTitle}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceCurrencyLabel}" />
+                                    <syncfusion:ComboBoxAdv
+                                        MinHeight="38"
+                                        Padding="10,0,0,0"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceCurrencyLabel}"
+                                        DefaultText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceCurrencyTag}"
+                                        DisplayMemberPath="CurrencyName"
+                                        ItemsSource="{Binding SupplierCurrency}"
+                                        SelectedItem="{Binding SelectedCurrency, Mode=TwoWay}"
+                                        TextSearch.TextPath="CurrencyName"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceCurrencyTooltip}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsLabel}" />
+                                    <syncfusion:DoubleTextBox
+                                        MinHeight="38"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsLabel}"
+                                        NumberDecimalDigits="2"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsTooltip}"
+                                        Value="{Binding SelectedItem.ShippingCosts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        WatermarkText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsTag}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="2" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsMaxLabel}" />
+                                    <syncfusion:DoubleTextBox
+                                        MinHeight="38"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsMaxLabel}"
+                                        NumberDecimalDigits="2"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsMaxTooltip}"
+                                        Value="{Binding SelectedItem.MinShippingCosts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        WatermarkText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceShippingCostsMaxTag}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsLabel}" />
+                                    <syncfusion:DoubleTextBox
+                                        MinHeight="38"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsLabel}"
+                                        NumberDecimalDigits="2"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsTooltip}"
+                                        Value="{Binding SelectedItem.OrderCosts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        WatermarkText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsTag}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="2" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsMaxLabel}" />
+                                    <syncfusion:DoubleTextBox
+                                        MinHeight="38"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsMaxLabel}"
+                                        NumberDecimalDigits="2"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsMaxTooltip}"
+                                        Value="{Binding SelectedItem.MinOrderCosts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        WatermarkText="{x:Static language:Language.metadataSupplierDetailTabGeneralGroupFinanceHandlingCostsMaxTag}" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <!--#endregion-->
 
-                                <Run Text="{x:Static language:Language.toolbarVisibleRowLabelContacts}" />
-                                <Run Text=": " />
-                                <Run
-                                    FontSize="16"
-                                    Text="{Binding TotalContactCount, Mode=OneWay}"
-                                    FontStyle="Italic" />
-                            </TextBlock>
-                            <!--#endregion-->
-                        </Grid>
-                        <!--#endregion-->
+                <!--#region Contacts: the list of contacts, with the details of the selected one below-->
+                <TabItem Header="{x:Static language:Language.metadataSupplierDetailTabContactsTitle}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <Border
+                                BorderBrush="{DynamicResource App.Border}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource App.Radius}">
+                                <DockPanel>
+                                    <Border Padding="8,4" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,0,0,1" DockPanel.Dock="Top">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource App.MutedText}">
+                                                <Run Text="{x:Static language:Language.toolbarVisibleRowLabelContacts}" /><Run Text=": " /><Run FontWeight="SemiBold" Text="{Binding TotalContactCount, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button
+                                                    Command="{Binding AddContactCommand}"
+                                                    Style="{DynamicResource ActionBarButtonStyle}"
+                                                    ToolTip="{x:Static language:Language.toolbarButtonActionNewContact}">
+                                                    <Image Style="{DynamicResource ToolBarAddIcon}" />
+                                                </Button>
+                                                <Button
+                                                    Command="{Binding DeleteContactCommand}"
+                                                    Style="{DynamicResource ActionBarButtonStyle}"
+                                                    ToolTip="{x:Static language:Language.toolbarButtonActionDeleteContact}">
+                                                    <Image Style="{DynamicResource ToolBarDeleteIcon}" />
+                                                </Button>
+                                                <Button
+                                                    Command="{Binding SaveContactCommand}"
+                                                    Style="{DynamicResource ActionBarButtonStyle}"
+                                                    ToolTip="{x:Static language:Language.toolbarButtonActionSaveContact}">
+                                                    <Image Style="{DynamicResource ToolBarSaveIcon}" />
+                                                </Button>
+                                                <!-- KAN-299: the contact on screen is new or edited and not saved yet -->
+                                                <Border
+                                                    Margin="8,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource App.WarningBadge}"
+                                                    Visibility="{Binding HasUnsavedContactChanges, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                    <TextBlock Text="{x:Static language:Language.MasterDataUnsavedBadge}" />
+                                                </Border>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <syncfusion:SfDataGrid
+                                        x:Name="SfContactsDataGrid"
+                                        Height="190"
+                                        AllowSorting="True"
+                                        AutoGenerateColumns="False"
+                                        BorderThickness="0"
+                                        ColumnSizer="Star"
+                                        CurrentCellBorderThickness="0"
+                                        GridLinesVisibility="Horizontal"
+                                        HeaderRowHeight="34"
+                                        ItemsSource="{Binding FilteredContacts}"
+                                        RowHeight="34"
+                                        RowSelectionBrush="{DynamicResource App.AccentSoft}"
+                                        SelectedItem="{Binding SelectedContact, Mode=TwoWay}">
+                                        <syncfusion:SfDataGrid.Columns>
+                                            <syncfusion:GridTextColumn Width="0" IsHidden="True" MappingName="SupplierContactId" />
+                                            <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.metadataSupplierDetailTabContactsDataGridNameHeader}" MappingName="Name" />
+                                            <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.metadataSupplierDetailTabContactsDataGridTypeHeader}" MappingName="ContactTypeName" />
+                                            <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.metadataSupplierDetailTabContactsDataGridMailHeader}" MappingName="Mail" />
+                                            <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.metadataSupplierDetailTabContactsDataGridPhoneHeader}" MappingName="Phone" />
+                                        </syncfusion:SfDataGrid.Columns>
+                                    </syncfusion:SfDataGrid>
+                                </DockPanel>
+                            </Border>
 
-                        <!--#region Contacts per supplier DataGrid-->
-                        <syncfusion:SfDataGrid
-                            x:Name="SfContactsDataGrid"
-                            Grid.Row="1"
-                            Margin="15,3,15,5"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Top"
-                            AllowDraggingColumns="True"
-                            AllowGrouping="True"
-                            AllowSorting="True"
-                            AllowTriStateSorting="True"
-                            AutoGenerateColumns="False"
-                            ColumnSizer="Star"
-                            ItemsSource="{Binding FilteredContacts}"
-                            SelectedItem="{Binding SelectedContact, Mode=TwoWay}">
+                            <TextBlock Margin="0,20,0,12" Style="{StaticResource App.FormSectionTitle}" Text="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralTitle}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralNameLabel}" />
+                                    <TextBox
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralNameLabel}"
+                                        Style="{StaticResource App.TextBox}"
+                                        Tag="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralNameTag}"
+                                        Text="{Binding SelectedContact.Name, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralNameTooltip}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralFunctionLabel}" />
+                                    <syncfusion:ComboBoxAdv
+                                        MinHeight="38"
+                                        Padding="10,0,0,0"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralFunctionLabel}"
+                                        DefaultText="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralFunctionTag}"
+                                        DisplayMemberPath="ContactTypeName"
+                                        ItemsSource="{Binding SupplierContactFunctions}"
+                                        SelectedItem="{Binding SelectedContactFunction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        TextSearch.TextPath="ContactTypeName"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralFunctionTooltip}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralMailLabel}" />
+                                    <TextBox
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralMailLabel}"
+                                        Style="{StaticResource App.TextBox}"
+                                        Tag="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralMailTag}"
+                                        Text="{Binding SelectedContact.Mail, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralMailTooltip}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="2" Style="{StaticResource App.Field}">
+                                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralPhoneLabel}" />
+                                    <TextBox
+                                        AutomationProperties.Name="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralPhoneLabel}"
+                                        Style="{StaticResource App.TextBox}"
+                                        Tag="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralPhoneTag}"
+                                        Text="{Binding SelectedContact.Phone, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ToolTip="{x:Static language:Language.metadataSupplierDetailTabContactsGroupGeneralPhoneTooltip}" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <!--#endregion-->
 
-                            <syncfusion:SfDataGrid.Columns>
-
-                                <!--#region hidden columns-->
-                                <syncfusion:GridTextColumn
-                                    Width="0"
-                                    IsHidden="True"
-                                    MappingName="SupplierContactId" />
-
-                                <syncfusion:GridTextColumn
-                                    Width="0"
-                                    IsHidden="True"
-                                    MappingName="ContactTypeId" />
-                                <!--#endregion-->
-
-                                <!--#region Contact Name-->
-                                <syncfusion:GridTemplateColumn
-                                    HeaderText="{x:Static language:Language.metadataSupplierDetailTabContactsDataGridNameHeader}"
-                                    MappingName="Name">
-                                    <syncfusion:GridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock
-                                                Margin="5 0"
-                                                Text="{Binding Name}" />
-                                        </DataTemplate>
-                                    </syncfusion:GridTemplateColumn.CellTemplate>
-                                </syncfusion:GridTemplateColumn>
-                                <!--#endregion-->
-
-                                <!--#region Contact Finction-->
-                                <syncfusion:GridTemplateColumn
-                                    Width="200"
-                                    HeaderText="{x:Static language:Language.metadataSupplierDetailTabContactsDataGridTypeHeader}"
-                                    MappingName="ContactTypeId">
-                                    <syncfusion:GridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock
-                                                Margin="5 0"
-                                                Text="{Binding ContactTypeName}" />
-                                        </DataTemplate>
-                                    </syncfusion:GridTemplateColumn.CellTemplate>
-                                </syncfusion:GridTemplateColumn>
-                                <!--#endregion-->
-
-                                <!--#region Contact E-Mail-->
-                                <syncfusion:GridTemplateColumn
-                                    HeaderText="{x:Static language:Language.metadataSupplierDetailTabContactsDataGridMailHeader}"
-                                    MappingName="Mail">
-                                    <syncfusion:GridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock
-                                                Margin="5 0"
-                                                Text="{Binding Mail}" />
-                                        </DataTemplate>
-                                    </syncfusion:GridTemplateColumn.CellTemplate>
-                                </syncfusion:GridTemplateColumn>
-                                <!--#endregion-->
-
-                                <!--#region Contact Phone-->
-                                <syncfusion:GridTemplateColumn
-                                    Width="150"
-                                    HeaderText="{x:Static language:Language.metadataSupplierDetailTabContactsDataGridPhoneHeader}"
-                                    MappingName="Phone">
-                                    <syncfusion:GridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock
-                                                Margin="5 0"
-                                                Text="{Binding Phone}" />
-                                        </DataTemplate>
-                                    </syncfusion:GridTemplateColumn.CellTemplate>
-                                </syncfusion:GridTemplateColumn>
-                                <!--#endregion-->
-                            </syncfusion:SfDataGrid.Columns>
-                        </syncfusion:SfDataGrid>
-                        <!--#endregion-->
-                    </Grid>
-
-                    <!--#endregion-->
-                </Grid>
-            </syncfusion:TabItemExt>
-            <!--#endregion-->
-
-            <!--#region Memo-->
-            <syncfusion:TabItemExt
-                Header="{x:Static language:Language.metadataSupplierDetailTabMemoTitle}"
-                Image="{StaticResource memo}"
-                ImageWidth="17"
-                ImageHeight="17">
-                <Grid>
-                    <!--#region Memo field section -->
+                <!--#region Memo-->
+                <TabItem Header="{x:Static language:Language.metadataSupplierDetailTabMemoTitle}">
                     <controls:RtfEditor
                         x:Name="SupplierMemoEditor"
-                        Margin="5"
                         RtfText="{Binding SelectedItem.Memo, Mode=TwoWay, UpdateSourceTrigger=Explicit}" />
+                </TabItem>
+                <!--#endregion-->
 
-                    <!--#endregion-->
-                </Grid>
-            </syncfusion:TabItemExt>
-            <!--#endregion-->
+                <!--#region Order history (KAN-81): orders of this supplier, the lines of the selected order below-->
+                <TabItem Header="{x:Static language:Language.metadataSupplierDetailTabOrderHistoryTitle}">
+                    <!-- Fills the tab; below its minimum height the tab scrolls, so the order lines stay reachable -->
+                    <ScrollViewer x:Name="OrderHistoryScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <Grid MinHeight="300" Height="{Binding ViewportHeight, ElementName=OrderHistoryScroll}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" MinHeight="80" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" MinHeight="80" />
+                        </Grid.RowDefinitions>
 
-            <!--#region Order history (KAN-81)-->
-            <syncfusion:TabItemExt
-                Header="{x:Static language:Language.metadataSupplierDetailTabOrderHistoryTitle}"
-                Image="{StaticResource orderhistory}"
-                ImageWidth="17"
-                ImageHeight="17">
-                <Grid Margin="15,8,15,5">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" MinHeight="80" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" MinHeight="80" />
-                    </Grid.RowDefinitions>
+                        <TextBlock Margin="0,0,0,12" Style="{StaticResource App.FormSectionTitle}">
+                            <Run Text="{x:Static language:Language.SupplierOrderHistoryOrderCount}" /><Run Text=": " /><Run Text="{Binding SupplierOrderCount, Mode=OneWay}" /><Run Text="     " /><Run Text="{x:Static language:Language.SupplierOrderHistoryTotal}" /><Run Text=": " /><Run Text="{Binding SupplierOrdersTotal, Mode=OneWay, StringFormat={}{0:N2}}" />
+                        </TextBlock>
 
-                    <TextBlock Grid.Row="0" Margin="0,0,0,6" FontSize="14" FontWeight="Bold">
-                        <Run Text="{x:Static language:Language.SupplierOrderHistoryOrderCount}" />
-                        <Run Text=": " />
-                        <Run Text="{Binding SupplierOrderCount, Mode=OneWay}" />
-                        <Run Text="   " />
-                        <Run Text="{x:Static language:Language.SupplierOrderHistoryTotal}" />
-                        <Run Text=": " />
-                        <Run Text="{Binding SupplierOrdersTotal, Mode=OneWay, StringFormat={}{0:N2}}" />
-                    </TextBlock>
+                        <TextBlock
+                            Grid.Row="1"
+                            FontStyle="Italic"
+                            Style="{StaticResource App.MutedText}"
+                            Text="{x:Static language:Language.SupplierOrderHistoryEmpty}"
+                            Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=invert}" />
 
-                    <TextBlock Grid.Row="1"
-                               Margin="5"
-                               Foreground="Gray"
-                               FontStyle="Italic"
-                               Text="{x:Static language:Language.SupplierOrderHistoryEmpty}"
-                               Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=invert}" />
+                        <Border
+                            Grid.Row="1"
+                            BorderBrush="{DynamicResource App.Border}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource App.Radius}"
+                            Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <syncfusion:SfDataGrid
+                                x:Name="SupplierOrdersGrid"
+                                AllowEditing="False"
+                                AllowSorting="True"
+                                AutoGenerateColumns="False"
+                                BorderThickness="0"
+                                ColumnSizer="Star"
+                                CurrentCellBorderThickness="0"
+                                GridLinesVisibility="Horizontal"
+                                HeaderRowHeight="34"
+                                ItemsSource="{Binding SupplierOrders}"
+                                RowHeight="34"
+                                RowSelectionBrush="{DynamicResource App.AccentSoft}"
+                                SelectedItem="{Binding SelectedSupplierOrder, Mode=TwoWay}">
+                                <syncfusion:SfDataGrid.Columns>
+                                    <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderOrderNumber}" MappingName="OrderNumber" />
+                                    <syncfusion:GridDateTimeColumn Width="100" ColumnSizer="Auto" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderOrderDate}" MappingName="OrderDate" Pattern="ShortDate" />
+                                    <syncfusion:GridNumericColumn Width="70" ColumnSizer="Auto" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderLines}" MappingName="LineCount" NumberDecimalDigits="0" />
+                                    <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderStatus}" MappingName="OpenLinesText" />
+                                    <syncfusion:GridDateTimeColumn Width="110" AllowNullValue="True" ColumnSizer="Auto" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderClosedDate}" MappingName="ClosedDate" Pattern="ShortDate" />
+                                    <syncfusion:GridNumericColumn Width="100" ColumnSizer="Auto" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderTotal}" MappingName="GrandTotal" NumberDecimalDigits="2" />
+                                </syncfusion:SfDataGrid.Columns>
+                            </syncfusion:SfDataGrid>
+                        </Border>
 
-                    <!-- Orders of the selected supplier, newest first -->
-                    <syncfusion:SfDataGrid
-                        x:Name="SupplierOrdersGrid"
-                        Grid.Row="1"
-                        AllowEditing="False"
-                        AllowSorting="True"
-                        AutoGenerateColumns="False"
-                        ColumnSizer="Star"
-                        ItemsSource="{Binding SupplierOrders}"
-                        SelectedItem="{Binding SelectedSupplierOrder, Mode=TwoWay}"
-                        Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <syncfusion:SfDataGrid.Columns>
-                            <syncfusion:GridTextColumn MappingName="OrderNumber" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderOrderNumber}" />
-                            <syncfusion:GridDateTimeColumn MappingName="OrderDate" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderOrderDate}" Pattern="ShortDate" Width="100" ColumnSizer="Auto" />
-                            <syncfusion:GridNumericColumn MappingName="LineCount" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderLines}" NumberDecimalDigits="0" Width="70" ColumnSizer="Auto" />
-                            <syncfusion:GridTextColumn MappingName="OpenLinesText" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderStatus}" />
-                            <syncfusion:GridDateTimeColumn MappingName="ClosedDate" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderClosedDate}" Pattern="ShortDate" AllowNullValue="True" Width="110" ColumnSizer="Auto" />
-                            <syncfusion:GridNumericColumn MappingName="GrandTotal" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderTotal}" NumberDecimalDigits="2" Width="100" ColumnSizer="Auto" />
-                        </syncfusion:SfDataGrid.Columns>
-                    </syncfusion:SfDataGrid>
+                        <!-- 12 px to drag, a thin line and a short grip in the theme colour to show it -->
+                        <GridSplitter
+                            Grid.Row="2"
+                            Height="12"
+                            HorizontalAlignment="Stretch"
+                            Cursor="SizeNS"
+                            ResizeBehavior="PreviousAndNext"
+                            ResizeDirection="Rows"
+                            ToolTip="{x:Static language:Language.SupplierOrderHistorySplitterTooltip}"
+                            Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <GridSplitter.Template>
+                                <ControlTemplate TargetType="GridSplitter">
+                                    <Grid Background="Transparent">
+                                        <Border Height="1" VerticalAlignment="Center" Background="{DynamicResource App.Border}" />
+                                        <Border
+                                            Width="40"
+                                            Height="4"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Background="{DynamicResource App.InputBorder}"
+                                            CornerRadius="2" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </GridSplitter.Template>
+                        </GridSplitter>
 
-                    <GridSplitter Grid.Row="2" Height="6" Margin="0,1" HorizontalAlignment="Stretch" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Background="LightGray" ToolTip="{x:Static language:Language.SupplierOrderHistorySplitterTooltip}" />
+                        <Border
+                            Grid.Row="3"
+                            BorderBrush="{DynamicResource App.Border}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource App.Radius}"
+                            Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <syncfusion:SfDataGrid
+                                x:Name="SupplierOrderLinesGrid"
+                                AllowEditing="False"
+                                AllowSorting="True"
+                                AutoGenerateColumns="False"
+                                BorderThickness="0"
+                                ColumnSizer="Star"
+                                CurrentCellBorderThickness="0"
+                                GridLinesVisibility="Horizontal"
+                                HeaderRowHeight="34"
+                                ItemsSource="{Binding SupplierOrderLines}"
+                                RowHeight="34"
+                                RowSelectionBrush="{DynamicResource App.AccentSoft}">
+                                <syncfusion:SfDataGrid.Columns>
+                                    <syncfusion:GridTextColumn Width="120" ColumnSizer="Auto" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderArticle}" MappingName="DisplayProductNumber" />
+                                    <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderDescription}" MappingName="DisplayProductDescription" />
+                                    <syncfusion:GridNumericColumn Width="80" ColumnSizer="Auto" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderOrdered}" MappingName="Amount" NumberDecimalDigits="2" />
+                                    <syncfusion:GridNumericColumn Width="80" ColumnSizer="Auto" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderReceived}" MappingName="Received" NumberDecimalDigits="2" />
+                                    <syncfusion:GridNumericColumn Width="80" ColumnSizer="Auto" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderPrice}" MappingName="Price" NumberDecimalDigits="2" />
+                                    <syncfusion:GridNumericColumn Width="90" ColumnSizer="Auto" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderRowTotal}" MappingName="DisplayRowTotal" NumberDecimalDigits="2" />
+                                </syncfusion:SfDataGrid.Columns>
+                            </syncfusion:SfDataGrid>
+                        </Border>
+                    </Grid>
+                    </ScrollViewer>
+                </TabItem>
+                <!--#endregion-->
+            </TabControl>
+        </controls:MasterDataPage.Detail>
 
-                    <!-- Lines of the selected order -->
-                    <syncfusion:SfDataGrid
-                        x:Name="SupplierOrderLinesGrid"
-                        Grid.Row="3"
-                        AllowEditing="False"
-                        AllowSorting="True"
-                        AutoGenerateColumns="False"
-                        ColumnSizer="Star"
-                        ItemsSource="{Binding SupplierOrderLines}"
-                        Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <syncfusion:SfDataGrid.Columns>
-                            <syncfusion:GridTextColumn MappingName="DisplayProductNumber" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderArticle}" Width="120" ColumnSizer="Auto" />
-                            <syncfusion:GridTextColumn MappingName="DisplayProductDescription" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderDescription}" />
-                            <syncfusion:GridNumericColumn MappingName="Amount" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderOrdered}" NumberDecimalDigits="2" Width="80" ColumnSizer="Auto" />
-                            <syncfusion:GridNumericColumn MappingName="Received" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderReceived}" NumberDecimalDigits="2" Width="80" ColumnSizer="Auto" />
-                            <syncfusion:GridNumericColumn MappingName="Price" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderPrice}" NumberDecimalDigits="2" Width="80" ColumnSizer="Auto" />
-                            <syncfusion:GridNumericColumn MappingName="DisplayRowTotal" HeaderText="{x:Static language:Language.SupplierOrderHistoryHeaderRowTotal}" NumberDecimalDigits="2" Width="90" ColumnSizer="Auto" />
-                        </syncfusion:SfDataGrid.Columns>
-                    </syncfusion:SfDataGrid>
-                </Grid>
-            </syncfusion:TabItemExt>
-            <!--#endregion-->
-        </syncfusion:TabControlExt>
-        <!--#endregion-->
-
-        <GridSplitter
-            Grid.Row="2"
-            Height="6"
-            Margin="0,1"
-            HorizontalAlignment="Stretch"
-            ResizeDirection="Rows"
-            ResizeBehavior="PreviousAndNext"
-            Background="LightGray"
-            ToolTip="{x:Static language:Language.SupplierDetailSplitterTooltip}" />
-
-        <Grid Grid.Row="3">
-        <Grid.RowDefinitions>
-            <!-- 0. Toolbar -->
-            <RowDefinition Height="40" />
-            <!-- 1. DataGrid -->
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
-        <!--#region Toolbar section-->
-        <Grid Grid.Row="0"
-              Margin="15,2,15,2"
-              VerticalAlignment="Center">
-
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="250" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <TextBlock
-                Text="{Binding ImportStatus}"
-                Foreground="Gray"
-                FontStyle="Italic"
-                Margin="5"
-                Visibility="{Binding IsImporting, Converter={StaticResource BooleanToVisibilityConverter}}"
-                TextWrapping="Wrap"/>
-
-            <!--#region Toolbar-->
-            <StackPanel Orientation="Horizontal" Grid.Column="0" Margin="10,2,0,2">
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Command="{Binding AddSupplierCommand}"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionNew}">
-                    <Image Style="{DynamicResource ToolBarAddIcon}" />
-                </Button>
-
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Command="{Binding DeleteSupplierCommand}"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionDelete}">
-                    <Image Style="{DynamicResource ToolBarDeleteIcon}" />
-                </Button>
-
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Command="{Binding SaveSupplierCommand}"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionSave}">
-                    <Image Style="{DynamicResource ToolBarSaveIcon}" />
-                </Button>
-
-                <Border Style="{StaticResource ActionBarSeparatorStyle}" />
-
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Click="ButtonImport"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionImport}">
-                    <Image Style="{DynamicResource ToolBarImportIcon}" />
-                </Button>
-
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Click="ButtonCSVExport"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionExportCSV}">
-                    <Image Style="{DynamicResource ToolBarCSVExportIcon}" />
-                </Button>
-
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Click="ButtonExcelExport"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionExportExcel}">
-                    <Image Style="{DynamicResource ToolBarExcelExportIcon}" />
-                </Button>
-            </StackPanel>
-            <!--#endregion-->
-
-            <!--#region Record Count Section -->
-            <TextBlock
-                Grid.Column="1"
-                Width="Auto"
-                Height="23" FontSize="14" FontWeight="Bold"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center">
-
-                <Run Text="{x:Static language:Language.toolbarVisibleRowLabelSupplier}" />
-                <Run Text=": " />
-                <Run
-                    FontSize="16"
-                    Text="{Binding VisibleItemCount, StringFormat={}{0:N0}}"
-                    FontStyle="Italic" />
-                <Run Text=" " />
-                <Run Text="{x:Static language:Language.toolbarVisibleRowLabelNumberSeperator}" FontWeight="Normal"/>
-                <Run Text=" " />
-                <Run Text="{Binding TotalSupplierCount, StringFormat={}{0:N0}, Mode=OneWay}" FontSize="16" FontWeight="Bold" FontStyle="Italic"/>
-            </TextBlock>
-            <!--#endregion-->
-
-            <!--#region Search field-->
-            <!-- Search field, the same on every screen (KAN-321) -->
-            <controls:SearchBox
-                Grid.Column="2"
-                Grid.ColumnSpan="3"
-                HorizontalAlignment="Right"
-                Width="280"
-                VerticalAlignment="Center"
-                Tag="{x:Static language:Language.SearchGridTag}"
-                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                ToolTip="{x:Static language:Language.SearchGridTooltip}" />
-            <!--#endregion-->
-        </Grid>
-        <!--#endregion-->
-
-        <!--#region Datagrid-->
         <syncfusion:SfDataGrid
             x:Name="SfDataGrid"
-            Grid.Row="1"
-            Margin="15,3,15,5"
-            HorizontalAlignment="Stretch"
-            VerticalAlignment="Top"
             AllowDraggingColumns="True"
             AllowGrouping="True"
             AllowSorting="True"
             AllowTriStateSorting="True"
             AutoGenerateColumns="False"
+            BorderThickness="0"
             ColumnSizer="Star"
+            CurrentCellBorderThickness="0"
+            GridLinesVisibility="Horizontal"
+            HeaderRowHeight="38"
             ItemsSource="{Binding Suppliers}"
             Loaded="SupplierDataGrid_Loaded"
+            RowHeight="40"
+            RowSelectionBrush="{DynamicResource App.AccentSoft}"
             SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
             <syncfusion:SfDataGrid.Columns>
-                <!--#region hidden columns-->
-                <syncfusion:GridTextColumn
-                    Width="0"
-                    IsHidden="True"
-                    MappingName="Id" />
+                <syncfusion:GridTextColumn Width="0" IsHidden="True" MappingName="Id" />
+                <syncfusion:GridTextColumn Width="0" IsHidden="True" MappingName="CurrencyId" />
+                <syncfusion:GridTextColumn Width="0" IsHidden="True" MappingName="CountryId" />
 
-                <syncfusion:GridTextColumn
-                    Width="0"
-                    IsHidden="True"
-                    MappingName="CurrencyId" />
-
-                <syncfusion:GridTextColumn
-                    Width="0"
-                    IsHidden="True"
-                    MappingName="CountryId" />
-                <!--#endregion-->
-
-                <!--#region Supplier Code-->
                 <syncfusion:GridTemplateColumn
-                    Width="150"
+                    Width="110"
                     HeaderText="{x:Static language:Language.metadataSupplierDataGridSupplierCodeHeader}"
                     MappingName="Code">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock
-                                Margin="5 0"
+                                Margin="8,0"
+                                VerticalAlignment="Center"
                                 helpers:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 Text="{Binding Code}" />
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
-                <!--#endregion-->
 
-                <!--#region Supplier Name-->
                 <syncfusion:GridTemplateColumn
                     HeaderText="{x:Static language:Language.metadataSupplierDataGridSupplierNameHeader}"
                     MappingName="Name">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock
-                                Margin="5 0"
+                                Margin="8,0"
+                                VerticalAlignment="Center"
                                 helpers:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                Text="{Binding Name}" />
+                                Text="{Binding Name}"
+                                TextTrimming="CharacterEllipsis" />
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
-                <!--#endregion-->
 
-                <!--#region Supplier City-->
                 <syncfusion:GridTemplateColumn
                     HeaderText="{x:Static language:Language.metadataSupplierDataGridSupplierCityHeader}"
                     MappingName="City">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock
-                                Margin="5 0"
+                                Margin="8,0"
+                                VerticalAlignment="Center"
                                 helpers:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                Text="{Binding City}" />
+                                Text="{Binding City}"
+                                TextTrimming="CharacterEllipsis" />
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
-                <!--#endregion-->
 
-                <!--#region Supplier Name-->
                 <syncfusion:GridTemplateColumn
                     HeaderText="{x:Static language:Language.metadataSupplierDataGridCountryHeader}"
                     MappingName="Country">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock
-                                Margin="5 0"
+                                Margin="8,0"
+                                VerticalAlignment="Center"
                                 helpers:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                Text="{Binding CountryName}" />
+                                Text="{Binding CountryName}"
+                                TextTrimming="CharacterEllipsis" />
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
-                <!--#endregion-->
-                <!--#region Used (KAN-149)-->
+
+                <!-- Used (KAN-149) -->
                 <syncfusion:GridTemplateColumn
                     Width="90"
-                    ColumnSizer="None"
-                    AllowSorting="False"
                     AllowFiltering="False"
+                    AllowSorting="False"
+                    ColumnSizer="None"
                     HeaderText="{x:Static language:Language.WhereUsedColumnHeader}"
                     MappingName="WhereUsedCount">
                     <syncfusion:GridTemplateColumn.CellTemplate>
@@ -1091,10 +613,7 @@
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
-                <!--#endregion-->
             </syncfusion:SfDataGrid.Columns>
         </syncfusion:SfDataGrid>
-        <!--#endregion-->
-        </Grid>
-    </Grid>
+    </controls:MasterDataPage>
 </UserControl>
