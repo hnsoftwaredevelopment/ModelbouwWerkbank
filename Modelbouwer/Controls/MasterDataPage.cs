@@ -100,6 +100,64 @@ public class MasterDataPage : ContentControl
 		if ( _import != null ) _import.Click += OnImport;
 		if ( _csv != null ) _csv.Click += OnCsv;
 		if ( _excel != null ) _excel.Click += OnExcel;
+
+		if ( _toolbarButtons != null ) _toolbarButtons.SizeChanged -= OnToolbarSizeChanged;
+		SizeChanged -= OnToolbarSizeChanged;
+		_toolbar = GetTemplateChild( "PART_Toolbar" ) as Grid;
+		_toolbarButtons = GetTemplateChild( "PART_ToolbarButtons" ) as FrameworkElement;
+		_search = GetTemplateChild( "PART_Search" ) as FrameworkElement;
+		_listColumn = GetTemplateChild( "ListColumn" ) as ColumnDefinition;
+		if ( _toolbarButtons != null ) _toolbarButtons.SizeChanged += OnToolbarSizeChanged;
+		SizeChanged += OnToolbarSizeChanged;
+	}
+	#endregion
+
+	#region Search position (KAN-330)
+	/// <summary>Smallest width of the search field next to the buttons, including its left margin.</summary>
+	internal const double SearchMinWidth = 12 + 132;
+
+	/// <summary>Card border (1 + 1) and toolbar padding (10 + 10) between the list column and the toolbar content.</summary>
+	private const double ToolbarChrome = 22;
+
+	private Grid? _toolbar;
+	private FrameworkElement? _toolbarButtons, _search;
+	private ColumnDefinition? _listColumn;
+
+	/// <summary>True when the buttons and the search field do not fit next to each other in this width.</summary>
+	internal static bool SearchNeedsOwnRow( double toolbarWidth, double buttonsWidth ) =>
+		toolbarWidth > 0 && buttonsWidth + SearchMinWidth > toolbarWidth;
+
+	/// <summary>
+	/// The search field stands right of the buttons; when the list is too narrow for both it moves to a row of its own
+	/// under the buttons, so it never falls outside the card.
+	/// </summary>
+	private void OnToolbarSizeChanged( object sender, SizeChangedEventArgs e )
+	{
+		if ( _toolbar == null || _toolbarButtons == null || _search == null || _listColumn == null || _toolbar.ColumnDefinitions.Count < 3 )
+			return;
+
+		// The list column, not the toolbar: a grid is never laid out narrower than its content, the column is
+		var ownRow = SearchNeedsOwnRow( _listColumn.ActualWidth - ToolbarChrome, _toolbarButtons.DesiredSize.Width );
+		if ( Grid.GetRow( _search ) == ( ownRow ? 1 : 0 ) )
+			return;
+
+		var searchColumn = _toolbar.ColumnDefinitions [ 2 ];
+		if ( ownRow )
+		{
+			searchColumn.MinWidth = 0;
+			Grid.SetRow( _search, 1 );
+			Grid.SetColumn( _search, 0 );
+			Grid.SetColumnSpan( _search, 3 );
+			_search.Margin = new Thickness( 0, 6, 0, 0 );
+		}
+		else
+		{
+			searchColumn.MinWidth = SearchMinWidth - 12;
+			Grid.SetRow( _search, 0 );
+			Grid.SetColumn( _search, 2 );
+			Grid.SetColumnSpan( _search, 1 );
+			_search.Margin = new Thickness( 12, 0, 0, 0 );
+		}
 	}
 
 	private void OnImport( object sender, RoutedEventArgs e ) => RaiseEvent( new RoutedEventArgs( ImportClickEvent, this ) );

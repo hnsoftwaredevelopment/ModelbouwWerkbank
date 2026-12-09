@@ -68,20 +68,28 @@
                                             </TextBlock>
                                         </Border>
                                         <Border DockPanel.Dock="Top" Padding="10,6" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,0,0,1">
-                                            <Grid>
+                                            <Grid x:Name="PART_Toolbar">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="*" MinWidth="132" MaxWidth="272" />
                                             </Grid.ColumnDefinitions>
-                                            <!-- Search right above the list it filters (KAN-330); it shrinks before the icons do -->
-                                            <controls:SearchBox Grid.Column="2"
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <!--
+                                                Search right above the list it filters (KAN-330). MasterDataPage moves it to the second row
+                                                when the list is too narrow for the buttons and the search field next to each other.
+                                            -->
+                                            <controls:SearchBox x:Name="PART_Search"
+                                                                Grid.Column="2"
                                                                 Margin="12,0,0,0"
                                                                 HorizontalAlignment="Stretch"
                                                                 Tag="{TemplateBinding SearchPlaceholder}"
                                                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                                                 ToolTip="{x:Static language:Language.SearchGridTooltip}" />
-                                            <StackPanel Orientation="Horizontal">
+                                            <StackPanel x:Name="PART_ToolbarButtons" HorizontalAlignment="Left" Orientation="Horizontal">
                                                 <Button Command="{TemplateBinding NewCommand}"
                                                         Style="{DynamicResource ActionBarButtonStyle}"
                                                         ToolTip="{TemplateBinding NewButtonToolTip}">

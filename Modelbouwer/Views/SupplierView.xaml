@@ -384,7 +384,9 @@
 
                 <!--#region Order history (KAN-81): orders of this supplier, the lines of the selected order below-->
                 <TabItem Header="{x:Static language:Language.metadataSupplierDetailTabOrderHistoryTitle}">
-                    <Grid>
+                    <!-- Fills the tab; below its minimum height the tab scrolls, so the order lines stay reachable -->
+                    <ScrollViewer x:Name="OrderHistoryScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <Grid MinHeight="300" Height="{Binding ViewportHeight, ElementName=OrderHistoryScroll}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" MinHeight="80" />
@@ -434,15 +436,31 @@
                             </syncfusion:SfDataGrid>
                         </Border>
 
+                        <!-- 12 px to drag, a thin line and a short grip in the theme colour to show it -->
                         <GridSplitter
                             Grid.Row="2"
                             Height="12"
                             HorizontalAlignment="Stretch"
-                            Background="Transparent"
+                            Cursor="SizeNS"
                             ResizeBehavior="PreviousAndNext"
                             ResizeDirection="Rows"
                             ToolTip="{x:Static language:Language.SupplierOrderHistorySplitterTooltip}"
-                            Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <GridSplitter.Template>
+                                <ControlTemplate TargetType="GridSplitter">
+                                    <Grid Background="Transparent">
+                                        <Border Height="1" VerticalAlignment="Center" Background="{DynamicResource App.Border}" />
+                                        <Border
+                                            Width="40"
+                                            Height="4"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Background="{DynamicResource App.InputBorder}"
+                                            CornerRadius="2" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </GridSplitter.Template>
+                        </GridSplitter>
 
                         <Border
                             Grid.Row="3"
@@ -474,6 +492,7 @@
                             </syncfusion:SfDataGrid>
                         </Border>
                     </Grid>
+                    </ScrollViewer>
                 </TabItem>
                 <!--#endregion-->
             </TabControl>
