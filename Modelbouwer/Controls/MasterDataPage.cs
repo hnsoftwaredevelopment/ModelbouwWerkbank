@@ -137,10 +137,8 @@ public class MasterDataPage : ContentControl
 			return;
 
 		// The list column, not the toolbar: a grid is never laid out narrower than its content, the column is
-		var ownRow = SearchNeedsOwnRow( _listColumn.ActualWidth - ToolbarChrome, _toolbarButtons.DesiredSize.Width );
-		if ( Grid.GetRow( _search ) == ( ownRow ? 1 : 0 ) )
-			return;
-
+		var available = _listColumn.ActualWidth - ToolbarChrome;
+		var ownRow = SearchNeedsOwnRow( available, _toolbarButtons.DesiredSize.Width );
 		var searchColumn = _toolbar.ColumnDefinitions [ 2 ];
 		if ( ownRow )
 		{
@@ -148,14 +146,19 @@ public class MasterDataPage : ContentControl
 			Grid.SetRow( _search, 1 );
 			Grid.SetColumn( _search, 0 );
 			Grid.SetColumnSpan( _search, 3 );
+			// Exactly the visible width: the buttons row (for example with the import status) can make the grid wider
+			_search.Width = Math.Max( 0, available );
+			_search.HorizontalAlignment = HorizontalAlignment.Left;
 			_search.Margin = new Thickness( 0, 6, 0, 0 );
 		}
-		else
+		else if ( Grid.GetRow( _search ) != 0 )
 		{
 			searchColumn.MinWidth = SearchMinWidth - 12;
 			Grid.SetRow( _search, 0 );
 			Grid.SetColumn( _search, 2 );
 			Grid.SetColumnSpan( _search, 1 );
+			_search.ClearValue( WidthProperty );
+			_search.HorizontalAlignment = HorizontalAlignment.Stretch;
 			_search.Margin = new Thickness( 12, 0, 0, 0 );
 		}
 	}
