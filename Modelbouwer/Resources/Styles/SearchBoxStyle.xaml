@@ -1,0 +1,109 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Modelbouwer.Controls"
+                    xmlns:language="clr-namespace:Modelbouwer.Resources.Languages">
+    <!--
+        One search field for every screen (KAN-321): the magnifier of the new style, the italic hint and the clear
+        icon of the old search field, in one rounded box. Colours from the theme.
+    -->
+    <Style TargetType="controls:SearchBox">
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource App.FontSize.Body}" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+        <Setter Property="Background" Value="{DynamicResource App.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource App.InputBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Tag" Value="{x:Static language:Language.SearchGridTag}" />
+        <Setter Property="AutomationProperties.Name" Value="{x:Static language:Language.SearchGridTooltip}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:SearchBox">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource App.Radius}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="34" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Magnifier -->
+                            <Path Width="15" Height="15"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Stretch="Uniform" StrokeThickness="2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Stroke="{DynamicResource App.TextMuted}"
+                                  Data="M11,4 A7,7 0 1 1 10.99,4 Z M20,20 L16,16" />
+
+                            <!-- Hint and text share the same left edge, so the caret starts where the hint starts -->
+                            <TextBlock x:Name="Hint"
+                                       Grid.Column="1"
+                                       Margin="2,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontStyle="Italic"
+                                       Foreground="{DynamicResource App.TextMuted}"
+                                       IsHitTestVisible="False"
+                                       Text="{TemplateBinding Tag}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Visibility="Collapsed" />
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Grid.Column="1"
+                                          Margin="0"
+                                          Padding="0"
+                                          VerticalAlignment="Center"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden" />
+
+                            <!-- Clear icon (the one of the old search field) -->
+                            <Button x:Name="PART_Clear"
+                                    Grid.Column="2"
+                                    Width="26" Height="26" Margin="0,0,5,0"
+                                    AutomationProperties.Name="{x:Static language:Language.SearchGridClear}"
+                                    Cursor="Hand"
+                                    Focusable="False"
+                                    ToolTip="{x:Static language:Language.SearchGridClear}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bg" Background="Transparent" CornerRadius="4">
+                                            <Image Width="16" Height="16" Source="{DynamicResource clear}" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource App.SurfaceAlt}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Hint" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="Hint" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}, FallbackValue=0}" Value="0">
+                            <Setter TargetName="PART_Clear" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource App.AccentHover}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource App.Accent}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

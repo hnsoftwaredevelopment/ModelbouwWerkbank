@@ -5484,4 +5484,43 @@ PowerShell:
   <data name="generalUnsavedLeaveQuestion" xml:space="preserve">
     <value>There are changes that have not been saved yet. What do you want to do?</value>
   </data>
+  <data name="SearchGridClear" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="MasterDataImportButton" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="MasterDataExportButton" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="MasterDataNewButton" xml:space="preserve">
+    <value>+ New</value>
+  </data>
+  <data name="MasterDataUnsavedBadge" xml:space="preserve">
+    <value>Not saved</value>
+  </data>
+  <data name="MasterDataDeleteButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="MasterDataSaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="MasterDataBreadcrumb" xml:space="preserve">
+    <value>Master data</value>
+  </data>
+  <data name="MasterDataNoSelection" xml:space="preserve">
+    <value>Select a row or choose New.</value>
+  </data>
+  <data name="MasterDataNewSubButton" xml:space="preserve">
+    <value>+ Sub level</value>
+  </data>
+  <data name="MasterDataExpandButton" xml:space="preserve">
+    <value>Expand all</value>
+  </data>
+  <data name="MasterDataCollapseButton" xml:space="preserve">
+    <value>Collapse all</value>
+  </data>
+  <data name="generalSaveFailedMessage" xml:space="preserve">
+    <value>Saving failed. The changes are still on the screen.</value>
+  </data>
 </root>

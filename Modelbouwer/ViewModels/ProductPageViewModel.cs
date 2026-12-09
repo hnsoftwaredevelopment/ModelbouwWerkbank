@@ -968,12 +968,18 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	public UnitModel? SelectedUnit { get; set; }
 
 
+	/// <summary>
+	/// Not chosen (0) is stored as empty (NULL): 0 is no row in brand, category, storage or unit, so the foreign key refused
+	/// the product and the app stopped (KAN-321).
+	/// </summary>
+	internal static object? IdOrNull( int? id ) => id is > 0 ? id : null;
+
 	// Parameter dictionary voor save
 	private static Dictionary<string, object?> CreateParameters( ProductModel c ) => new()
 	{
 		{ $"@{DBNames.ProductFieldNameId}", c.ProductId },
-		{ $"@{DBNames.ProductFieldNameBrandId}", c.ProductBrandId },
-		{ $"@{DBNames.ProductFieldNameCategoryId}", c.ProductCategoryId },
+		{ $"@{DBNames.ProductFieldNameBrandId}", IdOrNull( c.ProductBrandId ) },
+		{ $"@{DBNames.ProductFieldNameCategoryId}", IdOrNull( c.ProductCategoryId ) },
 		{ $"@{DBNames.ProductFieldNameCode}", c.ProductCode },
 		{ $"@{DBNames.ProductFieldNameDimensions}", c.ProductDimensions },
 		{ $"@{DBNames.ProductFieldNameHide}", c.ProductHide },
@@ -985,8 +991,8 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		{ $"@{DBNames.ProductFieldNamePrice}", c.ProductPrice },
 		{ $"@{DBNames.ProductFieldNameProjectCosts}", c.ProductProjectCosts },
 		{ $"@{DBNames.ProductFieldNameStandardOrderQuantity}", c.ProductStandardQuantity },
-		{ $"@{DBNames.ProductFieldNameStorageId}", c.ProductStorageId },
-		{ $"@{DBNames.ProductFieldNameUnitId}", c.ProductUnitId }
+		{ $"@{DBNames.ProductFieldNameStorageId}", IdOrNull( c.ProductStorageId ) },
+		{ $"@{DBNames.ProductFieldNameUnitId}", IdOrNull( c.ProductUnitId ) }
 	};
 
 }

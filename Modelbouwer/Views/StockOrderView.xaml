@@ -1,4 +1,4 @@
-<UserControl x:Class="Modelbouwer.Views.StockOrderView"
+﻿<UserControl x:Class="Modelbouwer.Views.StockOrderView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -169,15 +169,13 @@
                                     Content="{x:Static language:Language.StockOrderAddShortages}" />
                         </StackPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBox Width="200"
-                                     VerticalAlignment="Center"
-                                     Style="{DynamicResource DefaultTextBox}"
-                                     Tag="{x:Static language:Language.SearchGridTag}"
-                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                     ToolTip="{x:Static language:Language.SearchGridTooltip}" />
-                            <Button Width="24" Height="24" Margin="5,0,0,0" VerticalAlignment="Center"
-                                    Command="{Binding ClearSearchCommand}"
-                                    Style="{DynamicResource ClearButtonStyle}" />
+                            <!-- Search field, the same on every screen (KAN-321) -->
+                            <controls:SearchBox
+                                Width="280"
+                                VerticalAlignment="Center"
+                                Tag="{x:Static language:Language.SearchGridTag}"
+                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="{x:Static language:Language.SearchGridTooltip}" />
                         </StackPanel>
                     </DockPanel>
 
