@@ -1,4 +1,4 @@
-﻿<Application
+<Application
     x:Class="Modelbouwer.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -35,6 +35,8 @@
 
                 <ResourceDictionary Source="Resources/Theme/IconColors.xaml" />
                 <ResourceDictionary Source="Resources/Theme/BaseStyles.xaml" />
+                <ResourceDictionary Source="Resources/Styles/SearchBoxStyle.xaml" />
+                <ResourceDictionary Source="Resources/Styles/MasterDataPageStyle.xaml" />
                 <!-- The active theme; ThemeService replaces this dictionary when another theme is chosen (KAN-309) -->
                 <ResourceDictionary Source="Resources/Theme/Themes/Light.xaml" />
             </ResourceDictionary.MergedDictionaries>

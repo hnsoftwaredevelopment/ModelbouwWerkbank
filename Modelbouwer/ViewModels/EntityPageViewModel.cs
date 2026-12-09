@@ -322,14 +322,24 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 				return false;
 			}
 
-			if ( GetId( saving ) == 0 )
+			try
 			{
-				var id = await InsertAsync( saving, cancellationToken );
-				SetId( saving, id );
+				if ( GetId( saving ) == 0 )
+				{
+					var id = await InsertAsync( saving, cancellationToken );
+					SetId( saving, id );
+				}
+				else
+				{
+					await UpdateAsync( saving, cancellationToken );
+				}
 			}
-			else
+			catch ( Exception ex ) when ( ex is not OperationCanceledException && ex is not EntityInUseException )
 			{
-				await UpdateAsync( saving, cancellationToken );
+				// The database refused the save: show why and keep the changes, instead of stopping the app (KAN-321)
+				Debug.WriteLine( $"Save failed: {ex}" );
+				ShowMessage( $"{Lang.generalSaveFailedMessage}\n\n{ex.Message}", MessageBoxImage.Error );
+				return false;
 			}
 
 			// The reload selects the first item; the item just saved stays selected instead (KAN-90).
@@ -383,6 +393,9 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 
 			OnItemsLoaded();
 			ApplyPendingSelection( pendingSelection );
+
+			// The counter under the list ("12 of 61") counts the rows the grid shows; recount after a load (KAN-321)
+			RefreshGridFilter?.Invoke();
 		}
 		finally
 		{

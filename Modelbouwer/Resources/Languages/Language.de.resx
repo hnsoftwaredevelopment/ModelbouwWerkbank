@@ -5484,4 +5484,43 @@ PowerShell:
   <data name="generalUnsavedLeaveQuestion" xml:space="preserve">
     <value>Es gibt Änderungen, die noch nicht gespeichert sind. Was möchten Sie tun?</value>
   </data>
+  <data name="SearchGridClear" xml:space="preserve">
+    <value>Suche löschen</value>
+  </data>
+  <data name="MasterDataImportButton" xml:space="preserve">
+    <value>Importieren</value>
+  </data>
+  <data name="MasterDataExportButton" xml:space="preserve">
+    <value>Exportieren</value>
+  </data>
+  <data name="MasterDataNewButton" xml:space="preserve">
+    <value>+ Neu</value>
+  </data>
+  <data name="MasterDataUnsavedBadge" xml:space="preserve">
+    <value>Nicht gespeichert</value>
+  </data>
+  <data name="MasterDataDeleteButton" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="MasterDataSaveButton" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="MasterDataBreadcrumb" xml:space="preserve">
+    <value>Stammdaten</value>
+  </data>
+  <data name="MasterDataNoSelection" xml:space="preserve">
+    <value>Wählen Sie eine Zeile oder Neu.</value>
+  </data>
+  <data name="MasterDataNewSubButton" xml:space="preserve">
+    <value>+ Unterebene</value>
+  </data>
+  <data name="MasterDataExpandButton" xml:space="preserve">
+    <value>Alle aufklappen</value>
+  </data>
+  <data name="MasterDataCollapseButton" xml:space="preserve">
+    <value>Alle zuklappen</value>
+  </data>
+  <data name="generalSaveFailedMessage" xml:space="preserve">
+    <value>Speichern fehlgeschlagen. Die Änderungen sind noch auf dem Bildschirm.</value>
+  </data>
 </root>

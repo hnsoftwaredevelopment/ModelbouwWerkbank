@@ -7,12 +7,12 @@
     <Style TargetType="{x:Type local:GridHeaderCellControl}">
         <Setter Property="Background" Value="{DynamicResource DataGridHeaderBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DataGridHeaderBrush}" />
-        <Setter Property="BorderThickness" Value="0,0,2,2" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Padding" Value="5,0,0,3" />
+        <Setter Property="Padding" Value="8,0,0,2" />
         <Setter Property="Foreground" Value="{DynamicResource DataGridHeaderForeground}" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <!--#endregion-->
 </ResourceDictionary>

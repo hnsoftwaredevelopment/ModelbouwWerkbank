@@ -5484,4 +5484,43 @@ PowerShell:
   <data name="generalUnsavedLeaveQuestion" xml:space="preserve">
     <value>Er zijn wijzigingen die nog niet zijn opgeslagen. Wat wil je doen?</value>
   </data>
+  <data name="SearchGridClear" xml:space="preserve">
+    <value>Zoektekst wissen</value>
+  </data>
+  <data name="MasterDataImportButton" xml:space="preserve">
+    <value>Importeren</value>
+  </data>
+  <data name="MasterDataExportButton" xml:space="preserve">
+    <value>Exporteren</value>
+  </data>
+  <data name="MasterDataNewButton" xml:space="preserve">
+    <value>+ Nieuw</value>
+  </data>
+  <data name="MasterDataUnsavedBadge" xml:space="preserve">
+    <value>Niet opgeslagen</value>
+  </data>
+  <data name="MasterDataDeleteButton" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="MasterDataSaveButton" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="MasterDataBreadcrumb" xml:space="preserve">
+    <value>Stambestanden</value>
+  </data>
+  <data name="MasterDataNoSelection" xml:space="preserve">
+    <value>Selecteer een regel of kies Nieuw.</value>
+  </data>
+  <data name="MasterDataNewSubButton" xml:space="preserve">
+    <value>+ Subniveau</value>
+  </data>
+  <data name="MasterDataExpandButton" xml:space="preserve">
+    <value>Alles uitklappen</value>
+  </data>
+  <data name="MasterDataCollapseButton" xml:space="preserve">
+    <value>Alles inklappen</value>
+  </data>
+  <data name="generalSaveFailedMessage" xml:space="preserve">
+    <value>Opslaan is mislukt. De wijzigingen staan nog op het scherm.</value>
+  </data>
 </root>

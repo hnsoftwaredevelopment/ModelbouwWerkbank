@@ -16330,5 +16330,109 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("generalUnsavedLeaveQuestion", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Zoektekst wissen.
+        /// </summary>
+        public static string SearchGridClear {
+            get {
+                return ResourceManager.GetString("SearchGridClear", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Importeren.
+        /// </summary>
+        public static string MasterDataImportButton {
+            get {
+                return ResourceManager.GetString("MasterDataImportButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Exporteren.
+        /// </summary>
+        public static string MasterDataExportButton {
+            get {
+                return ResourceManager.GetString("MasterDataExportButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to + Nieuw.
+        /// </summary>
+        public static string MasterDataNewButton {
+            get {
+                return ResourceManager.GetString("MasterDataNewButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Niet opgeslagen.
+        /// </summary>
+        public static string MasterDataUnsavedBadge {
+            get {
+                return ResourceManager.GetString("MasterDataUnsavedBadge", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verwijderen.
+        /// </summary>
+        public static string MasterDataDeleteButton {
+            get {
+                return ResourceManager.GetString("MasterDataDeleteButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opslaan.
+        /// </summary>
+        public static string MasterDataSaveButton {
+            get {
+                return ResourceManager.GetString("MasterDataSaveButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Stambestanden.
+        /// </summary>
+        public static string MasterDataBreadcrumb {
+            get {
+                return ResourceManager.GetString("MasterDataBreadcrumb", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Selecteer een regel of kies Nieuw..
+        /// </summary>
+        public static string MasterDataNoSelection {
+            get {
+                return ResourceManager.GetString("MasterDataNoSelection", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to + Subniveau.
+        /// </summary>
+        public static string MasterDataNewSubButton {
+            get {
+                return ResourceManager.GetString("MasterDataNewSubButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Alles uitklappen.
+        /// </summary>
+        public static string MasterDataExpandButton {
+            get {
+                return ResourceManager.GetString("MasterDataExpandButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Alles inklappen.
+        /// </summary>
+        public static string MasterDataCollapseButton {
+            get {
+                return ResourceManager.GetString("MasterDataCollapseButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opslaan is mislukt. De wijzigingen staan nog op het scherm..
+        /// </summary>
+        public static string generalSaveFailedMessage {
+            get {
+                return ResourceManager.GetString("generalSaveFailedMessage", resourceCulture);
+            }
+        }
     }
 }
