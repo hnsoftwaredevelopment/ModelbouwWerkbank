@@ -55,9 +55,9 @@
                             <!-- List and detail -->
                             <Grid Grid.Row="2">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" MinWidth="320" />
+                                    <ColumnDefinition Width="3*" MinWidth="260" />
                                     <ColumnDefinition Width="20" />
-                                    <ColumnDefinition Width="380" />
+                                    <ColumnDefinition Width="2*" MinWidth="280" MaxWidth="380" />
                                 </Grid.ColumnDefinitions>
 
                                 <Border Background="{DynamicResource App.Surface}"
