@@ -90,8 +90,8 @@
     <SolidColorBrush x:Key="App.Chart.10" Color="#E4B363" />
     <Color x:Key="App.Chart.Material.Color">#9B1C31</Color>
     <SolidColorBrush x:Key="App.Chart.Material" Color="#9B1C31" />
-    <Color x:Key="App.Chart.Hours.Color">#2E7D6B</Color>
-    <SolidColorBrush x:Key="App.Chart.Hours" Color="#2E7D6B" />
+    <Color x:Key="App.Chart.Hours.Color">#4F7F3A</Color>
+    <SolidColorBrush x:Key="App.Chart.Hours" Color="#4F7F3A" />
     <Color x:Key="App.Chart.Other.Color">#8A7A7D</Color>
     <SolidColorBrush x:Key="App.Chart.Other" Color="#8A7A7D" />
     <!--#endregion-->

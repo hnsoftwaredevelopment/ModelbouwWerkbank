@@ -4,6 +4,7 @@
              xmlns:controls="clr-namespace:Modelbouwer.Controls"
              xmlns:converters="clr-namespace:Modelbouwer.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:helpers="clr-namespace:Modelbouwer.Helpers"
              xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
@@ -124,15 +125,15 @@
                     <TabItem Header="{x:Static language:Language.TimeRegistrationTimeTabTitle}">
                         <DockPanel>
                             <!-- The selected time entry -->
-                            <Grid Margin="0,0,0,12" DockPanel.Dock="Top">
+                            <Grid Margin="0,0,0,12" helpers:ResponsiveRow.LastChildMinWidth="200" DockPanel.Dock="Top">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="140" />
                                     <ColumnDefinition Width="12" />
                                     <ColumnDefinition Width="90" />
                                     <ColumnDefinition Width="12" />
                                     <ColumnDefinition Width="90" />
                                     <ColumnDefinition Width="12" />
-                                    <ColumnDefinition Width="260" />
+                                    <ColumnDefinition Width="240" />
                                     <ColumnDefinition Width="12" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
@@ -253,7 +254,7 @@
                     <TabItem Header="{x:Static language:Language.TimeRegistrationMaterialTabTitle}">
                         <DockPanel>
                             <!-- New material usage -->
-                            <Grid Margin="0,0,0,12" DockPanel.Dock="Top">
+                            <Grid Margin="0,0,0,12" helpers:ResponsiveRow.LastChildMinWidth="200" DockPanel.Dock="Top">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="2*" MinWidth="260" />
                                     <ColumnDefinition Width="12" />

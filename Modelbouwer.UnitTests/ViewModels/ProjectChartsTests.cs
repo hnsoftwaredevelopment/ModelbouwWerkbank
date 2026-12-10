@@ -260,6 +260,23 @@ public class ProjectChartsTests
 	}
 
 	[TestMethod]
+	public void EveryTheme_HoursAndOtherDifferFromTheProductColours()
+	{
+		// Found by CodeRabbit in PR #80: in DarkRed the hours had the colour of the fifth product.
+		var themes = Directory.GetFiles( Path.Combine( RepoRoot(), "Modelbouwer", "Resources", "Theme", "Themes" ), "*.xaml" );
+		foreach ( var theme in themes )
+		{
+			var colours = System.Text.RegularExpressions.Regex.Matches( File.ReadAllText( theme ), "x:Key=\"App\\.Chart\\.(\\w+)\\.Color\">([^<]+)<" )
+				.ToDictionary( m => m.Groups [ 1 ].Value, m => m.Groups [ 2 ].Value.Trim().ToUpperInvariant() );
+			var products = Enumerable.Range( 1, ProjectReportCharts.DeclarationTopProducts ).Select( i => colours [ i.ToString( System.Globalization.CultureInfo.InvariantCulture ) ] ).ToList();
+
+			foreach ( var key in new [ ] { "Hours", "Other" } )
+				CollectionAssert.DoesNotContain( products, colours [ key ], $"{Path.GetFileName( theme )}: App.Chart.{key} is also a product colour." );
+			Assert.AreNotEqual( colours [ "Hours" ], colours [ "Other" ], Path.GetFileName( theme ) );
+		}
+	}
+
+	[TestMethod]
 	public void ToChartSeries_WithoutApplication_UsesTheFallbackColour()
 	{
 		RunOnSta( () =>
