@@ -3,47 +3,61 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
         Title="{x:Static language:Language.StockOrderProductDialogTitle}"
-        Width="460"
-        Height="320"
-        WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize">
-    <Grid Margin="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="160" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+        Width="520"
+        ResizeMode="NoResize"
+        SizeToContent="Height"
+        Style="{DynamicResource App.Dialog}"
+        WindowStartupLocation="CenterOwner">
+    <!-- KAN-347: in the dialog style -->
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{DynamicResource App.DialogFooter}">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Content="{x:Static language:Language.StockOrderProductDialogCancel}"
+                        IsCancel="True"
+                        Style="{DynamicResource App.DialogButton}" />
+                <Button Click="ConfirmClick"
+                        Content="{x:Static language:Language.StockOrderProductDialogConfirm}"
+                        IsDefault="True"
+                        Style="{DynamicResource App.DialogPrimaryButton}" />
+            </StackPanel>
+        </Border>
 
-        <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderProductDialogSupplierProductNumber}" />
-        <TextBox Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" Text="{Binding Model.SupplierProductNumber, UpdateSourceTrigger=PropertyChanged}" />
+        <StackPanel Margin="24,20,24,20">
+            <TextBlock Margin="0,0,0,16" Style="{DynamicResource App.DialogTitle}" Text="{x:Static language:Language.StockOrderProductDialogTitle}" />
 
-        <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderProductDialogSupplierProductName}" />
-        <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,0,8" Text="{Binding Model.SupplierProductName, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{x:Static language:Language.StockOrderProductDialogSupplierProductNumber}" />
+            <TextBox Margin="0,0,0,12" Style="{DynamicResource App.TextBox}" Text="{Binding Model.SupplierProductNumber, UpdateSourceTrigger=PropertyChanged}" />
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderProductDialogPrice}" />
-        <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,0,8" Text="{Binding Model.UnitPrice, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, StringFormat={}{0:N4}}" />
+            <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{x:Static language:Language.StockOrderProductDialogSupplierProductName}" />
+            <TextBox Margin="0,0,0,12" Style="{DynamicResource App.TextBox}" Text="{Binding Model.SupplierProductName, UpdateSourceTrigger=PropertyChanged}" />
 
-        <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderProductDialogAmount}" />
-        <TextBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,8" Text="{Binding Model.Amount, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, StringFormat={}{0:N2}}" />
-
-        <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderProductDialogTotal}" />
-        <TextBox Grid.Row="4"
-                 Grid.Column="1"
-                 Margin="0,0,0,8"
-                 IsReadOnly="True"
-                 Text="{Binding Model.RowTotal, Mode=OneWay, StringFormat={}{0:N2}}" />
-
-        <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Width="100" Margin="0,12,8,0" Content="{x:Static language:Language.StockOrderProductDialogCancel}" IsCancel="True" />
-            <Button Width="100" Margin="0,12,0,0" Content="{x:Static language:Language.StockOrderProductDialogConfirm}" IsDefault="True" Click="ConfirmClick" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{x:Static language:Language.StockOrderProductDialogPrice}" />
+                    <TextBox HorizontalContentAlignment="Right" Style="{DynamicResource App.TextBox}" Text="{Binding Model.UnitPrice, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, StringFormat={}{0:N4}}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{x:Static language:Language.StockOrderProductDialogAmount}" />
+                    <TextBox HorizontalContentAlignment="Right" Style="{DynamicResource App.TextBox}" Text="{Binding Model.Amount, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, StringFormat={}{0:N2}}" />
+                </StackPanel>
+                <!-- The line total: calculated, so shown as a figure, not as a field -->
+                <StackPanel Grid.Column="4">
+                    <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{x:Static language:Language.StockOrderProductDialogTotal}" />
+                    <TextBlock Margin="0,8,0,0"
+                               HorizontalAlignment="Right"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource App.Accent}"
+                               Text="{Binding Model.RowTotal, Mode=OneWay, StringFormat={}{0:N2}}" />
+                </StackPanel>
+            </Grid>
         </StackPanel>
-    </Grid>
+    </DockPanel>
 </Window>

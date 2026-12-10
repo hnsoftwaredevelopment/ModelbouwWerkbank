@@ -3,63 +3,85 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
         Title="{Binding Title}"
-        Width="480"
-        SizeToContent="Height"
-        WindowStartupLocation="CenterOwner"
+        Width="500"
+        FocusManager.FocusedElement="{Binding ElementName=ReceiveAmountBox}"
         ResizeMode="NoResize"
-        FocusManager.FocusedElement="{Binding ElementName=ReceiveAmountBox}">
-    <Grid Margin="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="160" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+        SizeToContent="Height"
+        Style="{DynamicResource App.Dialog}"
+        WindowStartupLocation="CenterOwner">
+    <!-- KAN-347: in the dialog style -->
+    <Window.Resources>
+        <Style x:Key="StatLabel" TargetType="TextBlock" BasedOn="{StaticResource App.MutedText}">
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+        </Style>
+    </Window.Resources>
 
-        <!-- Context (read only) -->
-        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,4" FontWeight="SemiBold" Text="{Binding Model.ProductDescription}" TextWrapping="Wrap" />
-        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,12" Foreground="Gray">
-            <Run Text="{Binding Model.ProductNumber, Mode=OneWay}" />
-            <Run Text="  ·  " />
-            <Run Text="{x:Static language:Language.StockReceiptOrderedAmountLabel}" /><Run Text=": " /><Run Text="{Binding Model.OrderedAmount, Mode=OneWay, StringFormat={}{0:0.##}}" />
-            <Run Text="  ·  " />
-            <Run Text="{x:Static language:Language.StockReceiptAlreadyReceivedLabel}" /><Run Text=": " /><Run Text="{Binding Model.AlreadyReceivedAmount, Mode=OneWay, StringFormat={}{0:0.##}}" />
-            <Run Text="  ·  " />
-            <Run Text="{x:Static language:Language.StockReceiptOpenAmountLabel}" /><Run Text=": " /><Run Text="{Binding Model.OpenAmount, Mode=OneWay, StringFormat={}{0:0.##}}" />
-        </TextBlock>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{DynamicResource App.DialogFooter}">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Content="{x:Static language:Language.DialogButtonCancel}"
+                        IsCancel="True"
+                        Style="{DynamicResource App.DialogButton}" />
+                <Button Click="SaveClick"
+                        Content="{x:Static language:Language.DialogButtonSave}"
+                        IsDefault="True"
+                        Style="{DynamicResource App.DialogPrimaryButton}" />
+            </StackPanel>
+        </Border>
 
-        <!-- The two questions -->
-        <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="{Binding AmountLabel}" />
-        <TextBox x:Name="ReceiveAmountBox" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8"
-                 Text="{Binding Model.ReceiveAmount, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, StringFormat={}{0:0.##}}"
-                 GotKeyboardFocus="ReceiveAmountBox_GotKeyboardFocus" />
+        <StackPanel Margin="24,20,24,20">
+            <!-- The product -->
+            <TextBlock Style="{DynamicResource App.DialogTitle}" Text="{Binding Model.ProductDescription}" />
+            <TextBlock Margin="0,4,0,14" Style="{DynamicResource App.MutedText}" Text="{Binding Model.ProductNumber, Mode=OneWay}" />
 
-        <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="{x:Static language:Language.StockReceiptDeliveryDateLabel}" />
-        <DatePicker Grid.Row="3" Grid.Column="1" Margin="0,0,0,8" SelectedDate="{Binding Model.DeliveryDate, Mode=TwoWay}" />
+            <!-- The order line in figures -->
+            <Border Margin="0,0,0,16" Padding="16,10" Style="{DynamicResource App.Card}">
+                <UniformGrid Columns="3">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource StatLabel}" Text="{x:Static language:Language.StockReceiptOrderedAmountLabel}" />
+                        <TextBlock Style="{StaticResource StatValue}" Text="{Binding Model.OrderedAmount, Mode=OneWay, StringFormat={}{0:0.##}}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource StatLabel}" Text="{x:Static language:Language.StockReceiptAlreadyReceivedLabel}" />
+                        <TextBlock Style="{StaticResource StatValue}" Text="{Binding Model.AlreadyReceivedAmount, Mode=OneWay, StringFormat={}{0:0.##}}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource StatLabel}" Text="{x:Static language:Language.StockReceiptOpenAmountLabel}" />
+                        <TextBlock Foreground="{DynamicResource App.Accent}" Style="{StaticResource StatValue}" Text="{Binding Model.OpenAmount, Mode=OneWay, StringFormat={}{0:0.##}}" />
+                    </StackPanel>
+                </UniformGrid>
+            </Border>
 
-        <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Foreground="Gray" Text="{x:Static language:Language.StockReceiptRemainingAfterLabel}" />
-        <TextBlock Grid.Row="4" Grid.Column="1" Margin="0,0,0,8" VerticalAlignment="Center" Foreground="Gray" Text="{Binding Model.RemainingAfterReceipt, Mode=OneWay, StringFormat={}{0:0.##}}" />
+            <!-- The two questions -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{Binding AmountLabel}" />
+                    <TextBox x:Name="ReceiveAmountBox"
+                             GotKeyboardFocus="ReceiveAmountBox_GotKeyboardFocus"
+                             HorizontalContentAlignment="Right"
+                             Style="{DynamicResource App.TextBox}"
+                             Text="{Binding Model.ReceiveAmount, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, StringFormat={}{0:0.##}}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{x:Static language:Language.StockReceiptDeliveryDateLabel}" />
+                    <DatePicker SelectedDate="{Binding Model.DeliveryDate, Mode=TwoWay}" Style="{DynamicResource App.DatePicker}" />
+                </StackPanel>
+            </Grid>
 
-        <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,8,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button
-                Style="{StaticResource ActionBarButtonStyle}"
-                Click="SaveClick"
-                IsDefault="True"
-                ToolTip="{x:Static language:Language.toolbarButtonActionSave}">
-                <Image Style="{DynamicResource ToolBarSaveIcon}" />
-            </Button>
-            <Button
-                Style="{StaticResource ActionBarButtonStyle}"
-                IsCancel="True"
-                ToolTip="{x:Static language:Language.toolbarButtonActionCancel}">
-                <Image Style="{DynamicResource ToolBarCancelIcon}" />
-            </Button>
+            <TextBlock Margin="0,12,0,0" Style="{DynamicResource App.MutedText}">
+                <Run Text="{x:Static language:Language.StockReceiptRemainingAfterLabel}" /><Run Text=": " /><Run FontWeight="SemiBold" Text="{Binding Model.RemainingAfterReceipt, Mode=OneWay, StringFormat={}{0:0.##}}" />
+            </TextBlock>
         </StackPanel>
-    </Grid>
+    </DockPanel>
 </Window>

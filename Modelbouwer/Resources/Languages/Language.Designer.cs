@@ -16490,5 +16490,69 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("TimeRegistrationStatTotal", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Annuleren.
+        /// </summary>
+        public static string DialogButtonCancel {
+            get {
+                return ResourceManager.GetString("DialogButtonCancel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Selecteren.
+        /// </summary>
+        public static string DialogButtonSelect {
+            get {
+                return ResourceManager.GetString("DialogButtonSelect", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Alles openklappen.
+        /// </summary>
+        public static string DialogExpandAllTooltip {
+            get {
+                return ResourceManager.GetString("DialogExpandAllTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Alles dichtklappen.
+        /// </summary>
+        public static string DialogCollapseAllTooltip {
+            get {
+                return ResourceManager.GetString("DialogCollapseAllTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opslaan.
+        /// </summary>
+        public static string DialogButtonSave {
+            get {
+                return ResourceManager.GetString("DialogButtonSave", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Herstellen.
+        /// </summary>
+        public static string SettingsButtonRevert {
+            get {
+                return ResourceManager.GetString("SettingsButtonRevert", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Laad de opgeslagen instellingen opnieuw en vergeet de wijzigingen.
+        /// </summary>
+        public static string SettingsButtonRevertTooltip {
+            get {
+                return ResourceManager.GetString("SettingsButtonRevertTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Sla de instellingen op.
+        /// </summary>
+        public static string SettingsButtonSaveTooltip {
+            get {
+                return ResourceManager.GetString("SettingsButtonSaveTooltip", resourceCulture);
+            }
+        }
     }
 }

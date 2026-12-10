@@ -3,33 +3,52 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
         Title="{x:Static language:Language.generalMessageboxWarningTitle}"
-        SizeToContent="WidthAndHeight"
-        MinWidth="360"
+        MinWidth="400"
         MaxWidth="560"
         ResizeMode="NoResize"
-        WindowStartupLocation="CenterOwner"
-        ShowInTaskbar="False">
-    <!-- KAN-299: a message box whose buttons follow the language of the settings (MessageBox uses the language of Windows) -->
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <DockPanel Margin="20,20,20,16">
-            <Image x:Name="WarningIcon" Width="32" Height="32" Margin="0,0,14,0" VerticalAlignment="Top" DockPanel.Dock="Left" />
-            <TextBlock x:Name="MessageText" VerticalAlignment="Center" TextWrapping="Wrap" />
-        </DockPanel>
-
-        <Border Grid.Row="1" Background="#F0F0F0" Padding="12,10">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button MinWidth="88" Margin="0,0,8,0" Padding="10,3"
-                        Content="{x:Static language:Language.UnsavedChoiceSave}" Click="SaveClick" />
-                <Button MinWidth="88" Margin="0,0,8,0" Padding="10,3"
-                        Content="{x:Static language:Language.UnsavedChoiceDiscard}" Click="DiscardClick" />
-                <Button MinWidth="88" Padding="10,3" IsDefault="True" IsCancel="True"
-                        Content="{x:Static language:Language.UnsavedChoiceCancel}" />
+        SizeToContent="WidthAndHeight"
+        Style="{DynamicResource App.Dialog}"
+        WindowStartupLocation="CenterOwner">
+    <!-- KAN-299: a message box whose buttons follow the language of the settings (MessageBox uses the language of Windows).
+         KAN-346: in the dialog style. DynamicResource, so the window also opens without the application resources (tests). -->
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{DynamicResource App.DialogFooter}">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Click="SaveClick"
+                        Content="{x:Static language:Language.UnsavedChoiceSave}"
+                        Style="{DynamicResource App.DialogPrimaryButton}" />
+                <Button Click="DiscardClick"
+                        Content="{x:Static language:Language.UnsavedChoiceDiscard}"
+                        Style="{DynamicResource App.DialogButton}" />
+                <Button Content="{x:Static language:Language.UnsavedChoiceCancel}"
+                        IsCancel="True"
+                        IsDefault="True"
+                        Style="{DynamicResource App.DialogButton}" />
             </StackPanel>
         </Border>
-    </Grid>
+
+        <DockPanel Margin="24,22,24,22">
+            <!-- Warning sign in the warning colours of the theme -->
+            <Border Width="40"
+                    Height="40"
+                    Margin="0,0,16,0"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource App.Warning.Background}"
+                    CornerRadius="20"
+                    DockPanel.Dock="Left">
+                <TextBlock HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontFamily="Segoe MDL2 Assets"
+                           FontSize="18"
+                           Foreground="{DynamicResource App.Warning.Text}"
+                           Text="&#xE7BA;" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Margin="0,0,0,6"
+                           Style="{DynamicResource App.SectionTitle}"
+                           Text="{x:Static language:Language.generalMessageboxWarningTitle}" />
+                <TextBlock x:Name="MessageText" Foreground="{DynamicResource App.Text}" TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+    </DockPanel>
 </Window>

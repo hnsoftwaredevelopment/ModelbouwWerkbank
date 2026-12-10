@@ -5544,4 +5544,28 @@ PowerShell:
   <data name="TimeRegistrationStatTotal" xml:space="preserve">
     <value>Totaal</value>
   </data>
+  <data name="DialogButtonCancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="DialogButtonSelect" xml:space="preserve">
+    <value>Selecteren</value>
+  </data>
+  <data name="DialogExpandAllTooltip" xml:space="preserve">
+    <value>Alles openklappen</value>
+  </data>
+  <data name="DialogCollapseAllTooltip" xml:space="preserve">
+    <value>Alles dichtklappen</value>
+  </data>
+  <data name="DialogButtonSave" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="SettingsButtonRevert" xml:space="preserve">
+    <value>Herstellen</value>
+  </data>
+  <data name="SettingsButtonRevertTooltip" xml:space="preserve">
+    <value>Laad de opgeslagen instellingen opnieuw en vergeet de wijzigingen</value>
+  </data>
+  <data name="SettingsButtonSaveTooltip" xml:space="preserve">
+    <value>Sla de instellingen op</value>
+  </data>
 </root>
