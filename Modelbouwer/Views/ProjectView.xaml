@@ -2,17 +2,15 @@
     x:Class="Modelbouwer.Views.ProjectView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:chart="clr-namespace:Syncfusion.UI.Xaml.Charts;assembly=Syncfusion.SfChart.WPF"
+    xmlns:controls="clr-namespace:Modelbouwer.Controls"
+    xmlns:converters="clr-namespace:Modelbouwer.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:hlp="clr-namespace:Modelbouwer.Helpers"
+    xmlns:helpers="clr-namespace:Modelbouwer.Helpers"
     xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
-    xmlns:local="clr-namespace:Modelbouwer.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
     xmlns:viewmodels="clr-namespace:Modelbouwer.ViewModels"
-    xmlns:helpers="clr-namespace:Modelbouwer.Helpers"
-    xmlns:converters="clr-namespace:Modelbouwer.Converters"
-    xmlns:controls="clr-namespace:Modelbouwer.Controls"
-    xmlns:chart="clr-namespace:Syncfusion.UI.Xaml.Charts;assembly=Syncfusion.SfChart.WPF"
     d:DataContext="{d:DesignInstance Type=viewmodels:ProjectPageViewModel}"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
@@ -23,760 +21,529 @@
         <converters:ByteToImageConverter x:Key="NullOrEmptyImageConverter" />
         <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
         <helpers:WorkTimeAggregate x:Key="WorkTimeAggregate" />
+
+        <!-- Read-only figures in the cost overview -->
+        <Style x:Key="CostText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+            <Setter Property="Margin" Value="0,6" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="CostAmount" TargetType="TextBlock" BasedOn="{StaticResource CostText}">
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="TextWrapping" Value="NoWrap" />
+            <Setter Property="Margin" Value="16,6,0,6" />
+        </Style>
+
+        <!-- Read-only grids inside the tabs -->
+        <Style x:Key="TabGrid" TargetType="syncfusion:SfDataGrid">
+            <Setter Property="AllowEditing" Value="False" />
+            <Setter Property="AllowSorting" Value="True" />
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ColumnSizer" Value="Star" />
+            <Setter Property="CurrentCellBorderThickness" Value="0" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HeaderRowHeight" Value="34" />
+            <Setter Property="RowHeight" Value="34" />
+            <Setter Property="RowSelectionBrush" Value="{DynamicResource App.AccentSoft}" />
+        </Style>
+        <Style x:Key="TabGridCard" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource App.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{DynamicResource App.Radius}" />
+        </Style>
     </UserControl.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <!-- 0. Header -->
-            <RowDefinition Height="85" />
-            <!-- 1. Detail tabs (KAN-147) -->
-            <RowDefinition Height="300" MinHeight="150" />
-            <!-- 2. Splitter: makes the detail tabs taller or shorter -->
-            <RowDefinition Height="Auto" />
-            <!-- 3. Toolbar and project list -->
-            <RowDefinition Height="*" MinHeight="150" />
-            <!-- 4. Footer -->
-            <RowDefinition Height="25" />
-        </Grid.RowDefinitions>
+    <!-- KAN-333: projects in the new style, list left and a wide detail card with tabs right -->
+    <controls:MasterDataPage
+        Breadcrumb="{x:Static language:Language.navigation_Projects_MainItem_Label}"
+        CountLabel="{x:Static language:Language.toolbarVisibleRowLabelProject}"
+        CsvExportClick="ButtonCSVExport"
+        DetailTitle="{Binding SelectedItem.ProjectName}"
+        ExcelExportClick="ButtonExcelExport"
+        ImportClick="ButtonImport"
+        PageTitle="{x:Static language:Language.metadataProjectHeaderTitel}"
+        Subtitle="{x:Static language:Language.metadataProjectHeaderSubtitle}"
+        WideDetail="True">
 
-        <!--#region Page header-->
-        <StackPanel
-            Grid.Row="0"
-            VerticalAlignment="Center"
-            Background="{DynamicResource HeaderBackground}">
-            <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
-                <Image
-                    Style="{DynamicResource HeaderIconStyle}"
-                    Source="{StaticResource Projects}" />
-                <TextBlock Style="{DynamicResource HeaderTitle}" Text="{x:Static language:Language.metadataProjectHeaderTitel}" />
-            </StackPanel>
-            <Canvas>
-                <Path Style="{DynamicResource HeadertTitleLine}" />
-            </Canvas>
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Style="{DynamicResource HeaderSubTitle}" Text="{x:Static language:Language.metadataProjectHeaderSubtitle}" />
+        <controls:MasterDataPage.Detail>
+            <TabControl Style="{StaticResource App.TabControl}">
 
-                <TextBlock Text="{x:Static language:Language.generalUnsavedChanges}"
-                           Visibility="{Binding HasUnsavedChanges, Converter={StaticResource BooleanToVisibilityConverter}}"
-                           Style="{DynamicResource TextBlockUnsavedChangesWarning}" />
-            </StackPanel>
-        </StackPanel>
-        <!--#endregion-->
+                <!--#region General: project data and cost overview-->
+                <TabItem Header="{x:Static language:Language.metadataProjectDetailTabGeneralTitle}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <!-- Narrower than 560 px: the image moves under the fields, so the fields get the full width -->
+                            <Grid helpers:NarrowLayout.Threshold="560">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="170" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
 
-        <!--#region Details (KAN-147: tabs at the bottom, as on the supplier and product screens)-->
-        <syncfusion:TabControlExt
-            Name="tabControl"
-            Grid.Row="1"
-            TabStripPlacement="Bottom" CloseButtonType="Hide"
-            TabItemHeaderStyle="Curve"
-            Height="Auto"
-            Width="Auto">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="16" />
+                                            <ColumnDefinition Width="2*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource App.Field}">
+                                            <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldCode}" />
+                                            <TextBox
+                                                AutomationProperties.Name="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldCode}"
+                                                Style="{StaticResource App.TextBox}"
+                                                Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldCodeTag}"
+                                                Text="{Binding SelectedItem.ProjectCode, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldCodeTooltip}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Style="{StaticResource App.Field}">
+                                            <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldName}" />
+                                            <TextBox
+                                                AutomationProperties.Name="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldName}"
+                                                Style="{StaticResource App.TextBox}"
+                                                Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldNameTag}"
+                                                Text="{Binding SelectedItem.ProjectName, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldNameTooltip}" />
+                                        </StackPanel>
+                                    </Grid>
 
-            <!--#region General-->
-            <syncfusion:TabItemExt
-                Header="{x:Static language:Language.metadataProjectDetailTabGeneralTitle}"
-                Image="{StaticResource project}"
-                ImageWidth="17"
-                ImageHeight="17">
-        <!-- Scrolls when the window is too narrow for the fields and the cost overview side by side -->
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-        <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Grid
-            Grid.Column="0"
-            Margin="5,8,5,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="16" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <StackPanel Style="{StaticResource App.Field}">
+                                            <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldStartDate}" />
+                                            <DatePicker
+                                                x:Name="ProjectStartDate"
+                                                AutomationProperties.Name="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldStartDate}"
+                                                SelectedDate="{Binding SelectedItem.ProjectStartDate, Mode=TwoWay, Converter={StaticResource DateOnlyConverter}}"
+                                                Style="{StaticResource App.DatePicker}"
+                                                Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldStartDateTag}"
+                                                ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldStartDateTooltip}" />
+                                        </StackPanel>
 
-            <Grid.RowDefinitions>
-                <RowDefinition Height="20" />
-                <RowDefinition Height="32" />
-                <RowDefinition Height="20" />
-                <RowDefinition Height="32" />
-                <RowDefinition Height="81" />
-            </Grid.RowDefinitions>
+                                        <!-- End date of a closed project, or the expected end date while it is still open -->
+                                        <StackPanel Grid.Column="2" Style="{StaticResource App.Field}">
+                                            <TextBlock
+                                                Style="{StaticResource App.FieldLabel}"
+                                                Text="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldEndDate}"
+                                                Visibility="{Binding EndDatePickerVisibility}" />
+                                            <TextBlock
+                                                Style="{StaticResource App.FieldLabel}"
+                                                Text="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedEndDate}"
+                                                Visibility="{Binding ExpectedEndDateVisibility}" />
+                                            <DatePicker
+                                                x:Name="ProjectEndDate"
+                                                AutomationProperties.Name="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldEndDate}"
+                                                SelectedDate="{Binding SelectedItem.ProjectEndDate, Mode=TwoWay, Converter={StaticResource DateOnlyConverter}}"
+                                                Style="{StaticResource App.DatePicker}"
+                                                Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldEndDateTag}"
+                                                ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldEndDateTooltip}"
+                                                Visibility="{Binding EndDatePickerVisibility}" />
+                                            <TextBox
+                                                AutomationProperties.Name="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedEndDate}"
+                                                IsReadOnly="True"
+                                                Style="{StaticResource App.TextBox}"
+                                                Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedEndDateTag}"
+                                                Text="{Binding ProjectExpectedEndDate, Mode=OneWay, StringFormat={}{0:dd-MM-yyyy}}"
+                                                ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedEndDateTooltip}"
+                                                Visibility="{Binding ExpectedEndDateVisibility}" />
+                                        </StackPanel>
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="160" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="160" />
-            </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Row="1" Style="{StaticResource App.Field}">
+                                            <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedWorkTime}" />
+                                            <TextBox
+                                                AutomationProperties.Name="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedWorkTime}"
+                                                Style="{StaticResource App.TextBox}"
+                                                Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedWorkTimeTag}"
+                                                Text="{Binding SelectedItem.ProjectExpectedTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedWorkTimeTooltip}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="2" Style="{StaticResource App.Field}">
+                                            <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldStatus}" />
+                                            <!-- Bezig (green, knob at the start) or Gereed (red, knob at the end); same height as the fields next to it -->
+                                            <Grid Height="38">
+                                                <ToggleButton
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center"
+                                                    AutomationProperties.Name="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldStatus}"
+                                                    Content="{x:Static language:Language.ProjectStatusOpen}"
+                                                    IsChecked="{Binding SelectedItem.ProjectClosed, Mode=TwoWay}"
+                                                    Style="{StaticResource App.StatusSwitch}"
+                                                    Tag="{x:Static language:Language.ProjectStatusClosed}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
 
-            <!--#region  Project code  -->
-            <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0">
-                <Label Content="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldCode}"
-                       Style="{DynamicResource EntryLabel}" />
+                                <!-- Image with its own add, rotate and delete buttons -->
+                                <controls:ImageEditor
+                                    Grid.Column="2"
+                                    helpers:NarrowLayout.MoveBelow="True"
+                                    VerticalAlignment="Top"
+                                    AddImageCommand="{Binding AddImageCommand}"
+                                    DeleteImageCommand="{Binding DeleteImageCommand}"
+                                    ImageSource="{Binding SelectedItem.ProjectImage, Mode=TwoWay}"
+                                    RotateCommand="{Binding RotateCommand}"
+                                    RotationAngle="{Binding SelectedItem.ProjectImageRotationAngle, Mode=TwoWay}" />
+                            </Grid>
 
-                <Label Style="{DynamicResource EntrySemicolon}" />
-            </StackPanel>
+                            <!-- Cost overview: material, hours at the hour rate, total (KAN-147) -->
+                            <TextBlock Style="{StaticResource App.FormSectionTitle}" Text="{x:Static language:Language.ProjectCostsTitle}" />
+                            <Border
+                                MaxWidth="520"
+                                Padding="16,8"
+                                HorizontalAlignment="Left"
+                                Background="{DynamicResource App.SurfaceAlt}"
+                                BorderBrush="{DynamicResource App.Border}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource App.Radius}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <!-- The description column gives way in a narrow card (its text wraps), so the amounts always fit -->
+                                        <ColumnDefinition Width="*" MinWidth="90" />
+                                        <ColumnDefinition Width="Auto" MinWidth="60" />
+                                        <ColumnDefinition Width="Auto" MinWidth="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
 
-            <TextBox
-                Grid.Row="1"
-                Grid.Column="0"
-                Margin="5 0 0 0"
-                Width="150"
-                Style="{DynamicResource DefaultTextBox}"
-                Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldCodeTag}"
-                Text="{Binding SelectedItem.ProjectCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldCodeTooltip}" />
-            <!--#endregion-->
+                                    <Border Grid.ColumnSpan="3" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,0,0,1" />
+                                    <TextBlock Style="{StaticResource App.MutedText}" Margin="0,4,0,8" FontWeight="SemiBold" Text="{x:Static language:Language.ProjectCostsHeaderType}" />
+                                    <TextBlock Grid.Column="1" Style="{StaticResource App.MutedText}" Margin="16,4,0,8" FontWeight="SemiBold" TextAlignment="Right" Text="{x:Static language:Language.ProjectCostsHeaderAmount}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource App.MutedText}" Margin="16,4,0,8" FontWeight="SemiBold" TextAlignment="Right" Text="{x:Static language:Language.ProjectCostsHeaderTotal}" />
 
-            <!--#region  Project name  -->
-            <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="1">
-                <Label
-                    Content="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldName}"
-                    Style="{DynamicResource EntryLabel}" />
+                                    <TextBlock Grid.Row="1" Style="{StaticResource CostText}" Text="{x:Static language:Language.ProjectCostsMaterial}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource CostAmount}" Text="{Binding ProjectMaterialUsageCount, Mode=OneWay}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource CostAmount}" Text="{Binding ProjectMaterialCostsText, Mode=OneWay}" />
 
-                <Label
-                    Style="{DynamicResource EntrySemicolon}" />
-            </StackPanel>
+                                    <TextBlock Grid.Row="2" Style="{StaticResource CostText}" Text="{Binding ProjectHoursCostsLabel, Mode=OneWay}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource CostAmount}" Text="{Binding ProjectTotalTime, Mode=OneWay}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource CostAmount}" Text="{Binding ProjectHoursCostsText, Mode=OneWay}" />
 
-            <TextBox
-                Grid.Row="1"
-                Margin="5 0 0 0"
-                Grid.Column="1"
-                Width="500"
-                Style="{DynamicResource DefaultTextBox}"
-                Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldNameTag}"
-                Text="{Binding SelectedItem.ProjectName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldNameTooltip}" />
-            <!--#endregion-->
-
-            <!--#region Start date  -->
-            <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="0">
-                <Label
-                    Content="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldStartDate}"
-                    Style="{DynamicResource EntryLabel}" />
-
-                <Label
-                    Style="{DynamicResource EntrySemicolon}" />
-            </StackPanel>
-
-            <DatePicker
-                x:Name="ProjectStartDate"
-                Grid.Row="3"
-                Grid.Column="0"
-                Margin="5 0 0 0"
-                Width="150"
-                HorizontalAlignment="Left"
-                Style="{DynamicResource DefaultDatePicker}"
-                Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldStartDateTag}"
-                SelectedDate="{Binding SelectedItem.ProjectStartDate,Mode=TwoWay, Converter={StaticResource DateOnlyConverter}}"
-                ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldStartDateTooltip}"
-                />
-            <!--#endregion-->
-
-            <!--#region End date, Close toggle and Expected Build Time-->
-            <Grid Grid.Row="2" Grid.Column="1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="160" />
-                    <ColumnDefinition Width="120" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <!-- End date -->
-                <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0">
-                    <Label
-                        Content="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldEndDate}"
-                        Style="{DynamicResource EntryLabel}"
-                        Visibility="{Binding EndDatePickerVisibility}"/>
-
-                    <Label
-                        Content="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedEndDate}"
-                        Style="{DynamicResource EntryLabel}"
-                        Visibility="{Binding ExpectedEndDateVisibility}"/>
-
-                    <Label
-                        Style="{DynamicResource EntrySemicolon}" />
-                </StackPanel>
-
-                <!-- Close toggle -->
-                <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="1">
-                    <Label
-                        Content="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldStatus}"
-                        Style="{DynamicResource EntryLabel}" />
-
-                    <Label
-                        Style="{DynamicResource EntrySemicolon}" />
-                </StackPanel>
-
-                <!-- Expected Build hours -->
-                <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="2">
-                    <Label
-                        Content="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedWorkTime}"
-                        Style="{DynamicResource EntryLabel}" />
-
-                    <Label
-                        Style="{DynamicResource EntrySemicolon}" />
-                </StackPanel>
-            </Grid>
-
-            <Grid Grid.Row="3" Grid.Column="1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="160" />
-                    <ColumnDefinition Width="120"/>
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <!-- End date -->
-                <DatePicker
-                    x:Name="ProjectEndDate"
-                    Grid.Column="0"
-                    Width="150" Margin="5,0,0,0"
-                    HorizontalAlignment="Left"
-                    Style="{DynamicResource DefaultDatePicker}"
-                    Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldEndDateTag}"
-                    SelectedDate="{Binding SelectedItem.ProjectEndDate,Mode=TwoWay, Converter={StaticResource DateOnlyConverter}}"
-                    ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldEndDateTooltip}" Grid.ColumnSpan="2"
-                    Visibility="{Binding EndDatePickerVisibility}" />
-
-                <TextBox
-                    Visibility="{Binding ExpectedEndDateVisibility}"
-                    Style="{DynamicResource DefaultTextBox}"
-                    ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedEndDateTooltip}"
-                    Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedEndDateTag}"
-                    Grid.Column="0" Width="150"
-                    Margin="5,0,0,0"
-                    VerticalContentAlignment="Center"
-                    Text="{Binding ProjectExpectedEndDate, Mode=OneWay, StringFormat={}{0:dd-MM-yyyy}}" Padding="2,0,2,0" />
-
-                <!-- Status toggle -->
-                <ToggleButton
-                    Grid.Column="1"
-                    Margin="5,0,0,0"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    BorderBrush="White"
-                    IsChecked="{Binding SelectedItem.ProjectClosed, Mode=TwoWay}"
-                    Style="{StaticResource SwitchButton}"/>
-
-                <TextBox
-                    Margin="5,4,0,4"
-                    Grid.Column="2"
-                    Width="120"
-                    Style="{DynamicResource DefaultTextBox}"
-                    Tag="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedWorkTimeTag}"
-                    Text="{Binding SelectedItem.ProjectExpectedTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    ToolTip="{x:Static language:Language.metadataProjectTabGeneralTabItemGeneralFieldExpectedWorkTimeTooltip}" />
-            </Grid>
-            <!--#endregion-->
-
-            <!--#region Image and Image toolbar -->
-            <Grid Grid.Row="0" Grid.Column="3" Grid.RowSpan="5" Height="192" VerticalAlignment="Top">
-                <controls:ImageEditor
-                    ImageSource="{Binding SelectedItem.ProjectImage, Mode=TwoWay}"
-                    RotationAngle="{Binding SelectedItem.ProjectImageRotationAngle, Mode=TwoWay}"
-                    AddImageCommand="{Binding AddImageCommand}"
-                    DeleteImageCommand="{Binding DeleteImageCommand}"
-                    RotateCommand="{Binding RotateCommand}" />
-            </Grid>
-            <!--#endregion-->
-        </Grid>
-
-        <!--#region Cost overview: material, hours at the hour rate, total (KAN-147)-->
-        <Grid Grid.Column="1" Margin="25,8,15,0" HorizontalAlignment="Left" VerticalAlignment="Top">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" MinWidth="200" />
-                <ColumnDefinition Width="Auto" MinWidth="80" />
-                <ColumnDefinition Width="Auto" MinWidth="110" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
-            <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,6" FontSize="14" FontWeight="Bold" Text="{x:Static language:Language.ProjectCostsTitle}" />
-
-            <Border Grid.Row="1" Grid.ColumnSpan="3" BorderBrush="Gray" BorderThickness="0,0,0,1" />
-            <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,10,3" FontWeight="Bold" Text="{x:Static language:Language.ProjectCostsHeaderType}" />
-            <TextBlock Grid.Row="1" Grid.Column="1" Margin="10,0,0,3" FontWeight="Bold" TextAlignment="Right" Text="{x:Static language:Language.ProjectCostsHeaderAmount}" />
-            <TextBlock Grid.Row="1" Grid.Column="2" Margin="10,0,0,3" FontWeight="Bold" TextAlignment="Right" Text="{x:Static language:Language.ProjectCostsHeaderTotal}" />
-
-            <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,4,10,0" Text="{x:Static language:Language.ProjectCostsMaterial}" />
-            <TextBlock Grid.Row="2" Grid.Column="1" Margin="10,4,0,0" TextAlignment="Right" Text="{Binding ProjectMaterialUsageCount, Mode=OneWay}" />
-            <TextBlock Grid.Row="2" Grid.Column="2" Margin="10,4,0,0" TextAlignment="Right" Text="{Binding ProjectMaterialCostsText, Mode=OneWay}" />
-
-            <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,4,10,4" Text="{Binding ProjectHoursCostsLabel, Mode=OneWay}" />
-            <TextBlock Grid.Row="3" Grid.Column="1" Margin="10,4,0,4" TextAlignment="Right" Text="{Binding ProjectTotalTime, Mode=OneWay}" />
-            <TextBlock Grid.Row="3" Grid.Column="2" Margin="10,4,0,4" TextAlignment="Right" Text="{Binding ProjectHoursCostsText, Mode=OneWay}" />
-
-            <!-- A single (sum) line above the grand total, a double line below it -->
-            <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,3,10,0" FontWeight="Bold" Text="{x:Static language:Language.ProjectCostsGrandTotal}" />
-            <Border Grid.Row="4" Grid.Column="2" Margin="10,0,0,0" BorderBrush="Black" BorderThickness="0,1,0,0">
-                <TextBlock Margin="0,3,0,2" FontWeight="Bold" TextAlignment="Right" Text="{Binding ProjectGrandTotalText, Mode=OneWay}" />
-            </Border>
-            <StackPanel Grid.Row="5" Grid.Column="2" Margin="10,0,0,0">
-                <Rectangle Height="1" Fill="Black" />
-                <Rectangle Height="1" Margin="0,2,0,0" Fill="Black" />
-            </StackPanel>
-        </Grid>
-        <!--#endregion-->
-        </Grid>
-        </ScrollViewer>
-
-            </syncfusion:TabItemExt>
-            <!--#endregion-->
-
-            <!--#region Memo -->
-            <syncfusion:TabItemExt
-                Header="{x:Static language:Language.metadataProjectDetailTabMemoTitle}"
-                Image="{StaticResource memo}"
-                ImageWidth="17"
-                ImageHeight="17">
-                <controls:RtfEditor
-                    x:Name="ProjectMemoEditor"
-                    Margin="5"
-                    RtfText="{Binding SelectedItem.ProjectMemo, Mode=TwoWay, UpdateSourceTrigger=Explicit}" />
-            </syncfusion:TabItemExt>
-            <!--#endregion-->
-
-            <!--#region Hours worked (read only: hours are booked in time registration)-->
-            <syncfusion:TabItemExt
-                Header="{x:Static language:Language.metadataProjectDetailTabHoursTitle}"
-                Image="{StaticResource Time}"
-                ImageWidth="17"
-                ImageHeight="17">
-                <Grid Margin="15,8,15,5">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Margin="0,0,0,6" FontSize="14" FontWeight="Bold">
-                        <Run Text="{x:Static language:Language.ProjectHoursEntryCount}" />
-                        <Run Text=": " />
-                        <Run Text="{Binding ProjectTimeEntryCount, Mode=OneWay}" />
-                        <Run Text="   " />
-                        <Run Text="{x:Static language:Language.ProjectHoursTotal}" />
-                        <Run Text=": " />
-                        <Run Text="{Binding ProjectTotalTime, Mode=OneWay}" />
-                    </TextBlock>
-
-                    <TextBlock Grid.Row="1"
-                               Margin="5"
-                               Foreground="Gray"
-                               FontStyle="Italic"
-                               Text="{x:Static language:Language.ProjectHoursEmpty}"
-                               Visibility="{Binding HasProjectTimeEntries, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=invert}" />
-
-                    <!-- Grouped per work type, collapsed: each group header shows the work type, its worked time and its number of entries -->
-                    <syncfusion:SfDataGrid
-                        x:Name="ProjectHoursGrid"
-                        Grid.Row="1"
-                        AllowEditing="False"
-                        AllowSorting="True"
-                        AllowGrouping="False"
-                        AutoExpandGroups="False"
-                        ShowColumnWhenGrouped="False"
-                        AutoGenerateColumns="False"
-                        ColumnSizer="Star"
-                        ItemsSource="{Binding ProjectTimeEntries}"
-                        Visibility="{Binding HasProjectTimeEntries, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <syncfusion:SfDataGrid.GroupColumnDescriptions>
-                            <syncfusion:GroupColumnDescription ColumnName="WorktypeName" />
-                        </syncfusion:SfDataGrid.GroupColumnDescriptions>
-                        <syncfusion:SfDataGrid.SortColumnDescriptions>
-                            <syncfusion:SortColumnDescription ColumnName="WorkDate" SortDirection="Descending" />
-                        </syncfusion:SfDataGrid.SortColumnDescriptions>
-                        <syncfusion:SfDataGrid.CaptionSummaryRow>
-                            <syncfusion:GridSummaryRow ShowSummaryInRow="True" Title="{x:Static language:Language.ProjectHoursGroupCaption}">
-                                <syncfusion:GridSummaryRow.SummaryColumns>
-                                    <syncfusion:GridSummaryColumn Name="Time" MappingName="WorkedMinutes" SummaryType="Custom" CustomAggregate="{StaticResource WorkTimeAggregate}" Format="'{Time}'" />
-                                    <syncfusion:GridSummaryColumn Name="Count" MappingName="WorkedMinutes" SummaryType="CountAggregate" Format="'{Count}'" />
-                                </syncfusion:GridSummaryRow.SummaryColumns>
-                            </syncfusion:GridSummaryRow>
-                        </syncfusion:SfDataGrid.CaptionSummaryRow>
-                        <syncfusion:SfDataGrid.Columns>
-                            <syncfusion:GridDateTimeColumn MappingName="WorkDate" HeaderText="{x:Static language:Language.ProjectHoursHeaderDate}" Pattern="ShortDate" Width="100" ColumnSizer="Auto" />
-                            <syncfusion:GridTextColumn MappingName="WorktypeName" HeaderText="{x:Static language:Language.ProjectHoursHeaderWorkType}" />
-                            <syncfusion:GridTextColumn MappingName="StartTime" HeaderText="{x:Static language:Language.ProjectHoursHeaderStart}" Width="70" ColumnSizer="Auto" TextAlignment="Center" />
-                            <syncfusion:GridTextColumn MappingName="EndTime" HeaderText="{x:Static language:Language.ProjectHoursHeaderEnd}" Width="70" ColumnSizer="Auto" TextAlignment="Center" />
-                            <syncfusion:GridNumericColumn MappingName="WorkedHours" HeaderText="{x:Static language:Language.ProjectHoursHeaderDuration}" NumberDecimalDigits="2" Width="70" ColumnSizer="Auto" />
-                            <syncfusion:GridTextColumn MappingName="Comment" HeaderText="{x:Static language:Language.ProjectHoursHeaderComment}" />
-                        </syncfusion:SfDataGrid.Columns>
-                    </syncfusion:SfDataGrid>
-                </Grid>
-            </syncfusion:TabItemExt>
-            <!--#endregion-->
-
-            <!--#region Materials used (read only: usage is booked in time registration)-->
-            <syncfusion:TabItemExt
-                Header="{x:Static language:Language.metadataProjectDetailTabMaterialsTitle}"
-                Image="{StaticResource product}"
-                ImageWidth="17"
-                ImageHeight="17">
-                <Grid Margin="15,8,15,5">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
-                        <TextBlock FontSize="14" FontWeight="Bold">
-                            <Run Text="{x:Static language:Language.ProjectMaterialsLineCount}" />
-                            <Run Text=": " />
-                            <Run Text="{Binding ProjectMaterialUsageCount, Mode=OneWay}" />
-                            <Run Text="   " />
-                            <Run Text="{x:Static language:Language.ProjectMaterialsTotal}" />
-                            <Run Text=": " />
-                            <Run Text="{Binding ProjectMaterialCosts, Mode=OneWay, StringFormat={}{0:N2}}" />
-                        </TextBlock>
-                        <TextBlock Margin="15,0,0,0" VerticalAlignment="Bottom" Foreground="Gray" FontStyle="Italic"
-                                   Text="{x:Static language:Language.ProjectMaterialsPriceNote}" />
-                    </StackPanel>
-
-                    <TextBlock Grid.Row="1"
-                               Margin="5"
-                               Foreground="Gray"
-                               FontStyle="Italic"
-                               Text="{x:Static language:Language.ProjectMaterialsEmpty}"
-                               Visibility="{Binding HasProjectMaterialUsages, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=invert}" />
-
-                    <syncfusion:SfDataGrid
-                        x:Name="ProjectMaterialsGrid"
-                        Grid.Row="1"
-                        AllowEditing="False"
-                        AllowSorting="True"
-                        AutoGenerateColumns="False"
-                        ColumnSizer="Star"
-                        ItemsSource="{Binding ProjectMaterialUsages}"
-                        Visibility="{Binding HasProjectMaterialUsages, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <syncfusion:SfDataGrid.Columns>
-                            <syncfusion:GridDateTimeColumn MappingName="UsageDate" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderDate}" Pattern="ShortDate" Width="100" ColumnSizer="Auto" />
-                            <syncfusion:GridTextColumn MappingName="ProductCode" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderArticle}" Width="120" ColumnSizer="Auto" />
-                            <syncfusion:GridTextColumn MappingName="ProductName" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderDescription}" />
-                            <syncfusion:GridNumericColumn MappingName="Amount" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderAmount}" NumberDecimalDigits="2" Width="80" ColumnSizer="Auto" />
-                            <syncfusion:GridTextColumn MappingName="UnitName" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderUnit}" Width="90" ColumnSizer="Auto" />
-                            <syncfusion:GridNumericColumn MappingName="Price" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderPrice}" NumberDecimalDigits="2" Width="90" ColumnSizer="Auto" />
-                            <syncfusion:GridNumericColumn MappingName="Costs" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderCosts}" NumberDecimalDigits="2" Width="90" ColumnSizer="Auto" />
-                        </syncfusion:SfDataGrid.Columns>
-                    </syncfusion:SfDataGrid>
-                </Grid>
-            </syncfusion:TabItemExt>
-            <!--#endregion-->
-
-            <!--#region Charts (KAN-151: the charts of Overzichten for this project)-->
-            <syncfusion:TabItemExt
-                Header="{x:Static language:Language.ProjectChartsTabTitle}"
-                Image="{StaticResource Report}"
-                ImageWidth="17"
-                ImageHeight="17"
-                IsSelected="{Binding IsChartsTabSelected, Mode=OneWayToSource}">
-                <Grid Margin="15,8,15,5" DataContext="{Binding Charts}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
-                        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold"
-                                   Text="{x:Static language:Language.ProjectChartsSelectLabel}" />
-                        <ComboBox Margin="8,0,0,0" MinWidth="220" VerticalAlignment="Center"
-                                  ItemsSource="{Binding ChartOptions}"
-                                  DisplayMemberPath="Name"
-                                  SelectedItem="{Binding SelectedChart, Mode=TwoWay}" />
-                        <StackPanel Margin="20,0,0,0" Orientation="Horizontal" VerticalAlignment="Center"
-                                    Visibility="{Binding IsCostChart, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TextBlock VerticalAlignment="Center" FontWeight="SemiBold"
-                                       Text="{x:Static language:Language.TimeRegistrationIncludeHoursLabel}" />
-                            <ToggleButton Margin="8,0,0,0"
-                                          Style="{StaticResource ToggleSwitchStyle}"
-                                          IsChecked="{Binding IncludeHoursInCosts, Mode=TwoWay}" />
+                                    <!-- Sum line above the grand total -->
+                                    <Border Grid.Row="3" Grid.ColumnSpan="3" BorderBrush="{DynamicResource App.Text}" BorderThickness="0,1,0,0" />
+                                    <TextBlock Grid.Row="3" Style="{StaticResource CostText}" Margin="0,8,0,4" FontWeight="SemiBold" Text="{x:Static language:Language.ProjectCostsGrandTotal}" />
+                                    <TextBlock Grid.Row="3" Grid.Column="2" Style="{StaticResource CostAmount}" Margin="16,8,0,4" FontWeight="SemiBold" Text="{Binding ProjectGrandTotalText, Mode=OneWay}" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
-                    </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <!--#endregion-->
 
-                    <TextBlock Grid.Row="1" Margin="5" Foreground="Gray" FontStyle="Italic"
-                               Text="{x:Static language:Language.ProjectChartsNoData}"
-                               Visibility="{Binding ShowsNoData, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <!--#region Memo-->
+                <TabItem Header="{x:Static language:Language.metadataProjectDetailTabMemoTitle}">
+                    <controls:RtfEditor
+                        x:Name="ProjectMemoEditor"
+                        RtfText="{Binding SelectedItem.ProjectMemo, Mode=TwoWay, UpdateSourceTrigger=Explicit}" />
+                </TabItem>
+                <!--#endregion-->
 
-                    <Grid Grid.Row="1" Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <chart:SfChart3D Margin="0,4"
-                                         Background="Transparent"
-                                         Rotation="35"
-                                         Tilt="-25"
-                                         Depth="70"
-                                         PerspectiveAngle="55"
-                                         EnableRotation="True"
-                                         chart:DoughnutSeries3D.DoughnutHoleSize="0.2"
-                                         Visibility="{Binding IsDoughnutChart, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <chart:SfChart3D.Legend>
-                                <chart:ChartLegend DockPosition="Right" CheckBoxVisibility="Collapsed" />
-                            </chart:SfChart3D.Legend>
-                            <chart:DoughnutSeries3D ItemsSource="{Binding DoughnutItems}"
-                                                    XBindingPath="Name"
-                                                    YBindingPath="Hours"
-                                                    DoughnutCoefficient="0.95"
-                                                    CircleCoefficient="0.78"
-                                                    EnableAnimation="True"
-                                                    AnimationDuration="0:0:0.7"
-                                                    ShowTooltip="True"
-                                                    TooltipTemplate="{StaticResource TimePieTooltipTemplate}"
-                                                    chart:ChartTooltip.EnableAnimation="True" />
-                        </chart:SfChart3D>
+                <!--#region Hours worked (read only: hours are booked in time registration)-->
+                <TabItem Header="{x:Static language:Language.metadataProjectDetailTabHoursTitle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Margin="0,0,0,12" Style="{StaticResource App.FormSectionTitle}">
+                            <Run Text="{x:Static language:Language.ProjectHoursEntryCount}" /><Run Text=": " /><Run Text="{Binding ProjectTimeEntryCount, Mode=OneWay}" /><Run Text="     " /><Run Text="{x:Static language:Language.ProjectHoursTotal}" /><Run Text=": " /><Run Text="{Binding ProjectTotalTime, Mode=OneWay}" />
+                        </TextBlock>
 
-                        <chart:SfChart Margin="0,4"
-                                       AreaBorderThickness="0"
-                                       Background="Transparent"
-                                       Series="{Binding Series}"
-                                       Visibility="{Binding IsColumnChart, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <chart:SfChart.Legend>
-                                <chart:ChartLegend DockPosition="Right" CheckBoxVisibility="Collapsed" />
-                            </chart:SfChart.Legend>
-                            <chart:SfChart.Behaviors>
-                                <chart:ChartTooltipBehavior Position="Pointer"
-                                                            EnableAnimation="True"
-                                                            Style="{StaticResource TimePieTooltipPathStyle}"
-                                                            ShowDuration="4000" />
-                            </chart:SfChart.Behaviors>
-                            <chart:SfChart.PrimaryAxis>
-                                <chart:CategoryAxis LabelsIntersectAction="MultipleRows" LabelRotationAngle="35" />
-                            </chart:SfChart.PrimaryAxis>
-                            <chart:SfChart.SecondaryAxis>
-                                <chart:NumericalAxis Header="{Binding AxisHeader}" />
-                            </chart:SfChart.SecondaryAxis>
-                        </chart:SfChart>
+                        <TextBlock
+                            Grid.Row="1"
+                            FontStyle="Italic"
+                            Style="{StaticResource App.MutedText}"
+                            Text="{x:Static language:Language.ProjectHoursEmpty}"
+                            Visibility="{Binding HasProjectTimeEntries, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=invert}" />
+
+                        <!-- Grouped per work type, collapsed: each group header shows the work type, its worked time and its number of entries -->
+                        <Border
+                            Grid.Row="1"
+                            Style="{StaticResource TabGridCard}"
+                            Visibility="{Binding HasProjectTimeEntries, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <syncfusion:SfDataGrid
+                                x:Name="ProjectHoursGrid"
+                                AllowGrouping="False"
+                                AutoExpandGroups="False"
+                                ItemsSource="{Binding ProjectTimeEntries}"
+                                ShowColumnWhenGrouped="False"
+                                Style="{StaticResource TabGrid}">
+                                <syncfusion:SfDataGrid.GroupColumnDescriptions>
+                                    <syncfusion:GroupColumnDescription ColumnName="WorktypeName" />
+                                </syncfusion:SfDataGrid.GroupColumnDescriptions>
+                                <syncfusion:SfDataGrid.SortColumnDescriptions>
+                                    <syncfusion:SortColumnDescription ColumnName="WorkDate" SortDirection="Descending" />
+                                </syncfusion:SfDataGrid.SortColumnDescriptions>
+                                <syncfusion:SfDataGrid.CaptionSummaryRow>
+                                    <syncfusion:GridSummaryRow ShowSummaryInRow="True" Title="{x:Static language:Language.ProjectHoursGroupCaption}">
+                                        <syncfusion:GridSummaryRow.SummaryColumns>
+                                            <syncfusion:GridSummaryColumn Name="Time" CustomAggregate="{StaticResource WorkTimeAggregate}" Format="'{Time}'" MappingName="WorkedMinutes" SummaryType="Custom" />
+                                            <syncfusion:GridSummaryColumn Name="Count" Format="'{Count}'" MappingName="WorkedMinutes" SummaryType="CountAggregate" />
+                                        </syncfusion:GridSummaryRow.SummaryColumns>
+                                    </syncfusion:GridSummaryRow>
+                                </syncfusion:SfDataGrid.CaptionSummaryRow>
+                                <syncfusion:SfDataGrid.Columns>
+                                    <syncfusion:GridDateTimeColumn Width="100" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectHoursHeaderDate}" MappingName="WorkDate" Pattern="ShortDate" />
+                                    <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ProjectHoursHeaderWorkType}" MappingName="WorktypeName" />
+                                    <syncfusion:GridTextColumn Width="70" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectHoursHeaderStart}" MappingName="StartTime" TextAlignment="Center" />
+                                    <syncfusion:GridTextColumn Width="70" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectHoursHeaderEnd}" MappingName="EndTime" TextAlignment="Center" />
+                                    <syncfusion:GridNumericColumn Width="70" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectHoursHeaderDuration}" MappingName="WorkedHours" NumberDecimalDigits="2" />
+                                    <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ProjectHoursHeaderComment}" MappingName="Comment" />
+                                </syncfusion:SfDataGrid.Columns>
+                            </syncfusion:SfDataGrid>
+                        </Border>
                     </Grid>
-                </Grid>
-            </syncfusion:TabItemExt>
-            <!--#endregion-->
-        </syncfusion:TabControlExt>
-        <!--#endregion-->
+                </TabItem>
+                <!--#endregion-->
 
-        <GridSplitter
-            Grid.Row="2"
-            Height="6"
-            Margin="0,1"
-            HorizontalAlignment="Stretch"
-            ResizeDirection="Rows"
-            ResizeBehavior="PreviousAndNext"
-            Background="LightGray"
-            ToolTip="{x:Static language:Language.ProjectDetailSplitterTooltip}" />
+                <!--#region Materials used (read only: usage is booked in time registration)-->
+                <TabItem Header="{x:Static language:Language.metadataProjectDetailTabMaterialsTitle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-        <Grid Grid.Row="3">
-        <Grid.RowDefinitions>
-            <!-- 0. Toolbar -->
-            <RowDefinition Height="40" />
-            <!-- 1. Project list -->
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+                        <StackPanel Margin="0,0,0,12">
+                            <TextBlock Margin="0" Style="{StaticResource App.FormSectionTitle}">
+                                <Run Text="{x:Static language:Language.ProjectMaterialsLineCount}" /><Run Text=": " /><Run Text="{Binding ProjectMaterialUsageCount, Mode=OneWay}" /><Run Text="     " /><Run Text="{x:Static language:Language.ProjectMaterialsTotal}" /><Run Text=": " /><Run Text="{Binding ProjectMaterialCosts, Mode=OneWay, StringFormat={}{0:N2}}" />
+                            </TextBlock>
+                            <TextBlock Margin="0,4,0,0" FontStyle="Italic" Style="{StaticResource App.MutedText}" Text="{x:Static language:Language.ProjectMaterialsPriceNote}" />
+                        </StackPanel>
 
-        <!--#region Toolbar section-->
-        <Grid Grid.Row="0"
-              Margin="15,2,15,2"
-              VerticalAlignment="Center">
+                        <TextBlock
+                            Grid.Row="1"
+                            FontStyle="Italic"
+                            Style="{StaticResource App.MutedText}"
+                            Text="{x:Static language:Language.ProjectMaterialsEmpty}"
+                            Visibility="{Binding HasProjectMaterialUsages, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=invert}" />
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="250" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+                        <Border
+                            Grid.Row="1"
+                            Style="{StaticResource TabGridCard}"
+                            Visibility="{Binding HasProjectMaterialUsages, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <syncfusion:SfDataGrid
+                                x:Name="ProjectMaterialsGrid"
+                                ItemsSource="{Binding ProjectMaterialUsages}"
+                                Style="{StaticResource TabGrid}">
+                                <syncfusion:SfDataGrid.Columns>
+                                    <syncfusion:GridDateTimeColumn Width="100" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderDate}" MappingName="UsageDate" Pattern="ShortDate" />
+                                    <syncfusion:GridTextColumn Width="120" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderArticle}" MappingName="ProductCode" />
+                                    <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ProjectMaterialsHeaderDescription}" MappingName="ProductName" />
+                                    <syncfusion:GridNumericColumn Width="80" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderAmount}" MappingName="Amount" NumberDecimalDigits="2" />
+                                    <syncfusion:GridTextColumn Width="90" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderUnit}" MappingName="UnitName" />
+                                    <syncfusion:GridNumericColumn Width="90" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderPrice}" MappingName="Price" NumberDecimalDigits="2" />
+                                    <syncfusion:GridNumericColumn Width="90" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderCosts}" MappingName="Costs" NumberDecimalDigits="2" />
+                                </syncfusion:SfDataGrid.Columns>
+                            </syncfusion:SfDataGrid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+                <!--#endregion-->
 
-            <TextBlock
-                Text="{Binding ImportStatus}"
-                Foreground="Gray"
-                FontStyle="Italic"
-                Margin="5"
-                Visibility="{Binding IsImporting, Converter={StaticResource BooleanToVisibilityConverter}}"
-                TextWrapping="Wrap"/>
+                <!--#region Charts (KAN-151: the charts of Overzichten for this project; chart colours per theme follow in KAN-343)-->
+                <TabItem Header="{x:Static language:Language.ProjectChartsTabTitle}" IsSelected="{Binding IsChartsTabSelected, Mode=OneWayToSource}">
+                    <Grid DataContext="{Binding Charts}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-            <!--#region Toolbar-->
-            <StackPanel Orientation="Horizontal" Grid.Column="0" Margin="10,2,0,2">
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Command="{Binding AddProjectCommand}"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionNew}">
-                    <Image Style="{DynamicResource ToolBarAddIcon}" />
-                </Button>
+                        <WrapPanel Margin="0,0,0,12" Orientation="Horizontal">
+                            <StackPanel Margin="0,0,24,0" Orientation="Horizontal">
+                                <TextBlock VerticalAlignment="Center" Style="{StaticResource App.FieldLabel}" Margin="0" Text="{x:Static language:Language.ProjectChartsSelectLabel}" />
+                                <ComboBox
+                                    MinWidth="220"
+                                    MinHeight="34"
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    DisplayMemberPath="Name"
+                                    ItemsSource="{Binding ChartOptions}"
+                                    SelectedItem="{Binding SelectedChart, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding IsCostChart, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock VerticalAlignment="Center" Style="{StaticResource App.FieldLabel}" Margin="0" Text="{x:Static language:Language.TimeRegistrationIncludeHoursLabel}" />
+                                <ToggleButton
+                                    Margin="10,0,0,0"
+                                    IsChecked="{Binding IncludeHoursInCosts, Mode=TwoWay}"
+                                    Style="{StaticResource ToggleSwitchStyle}" />
+                            </StackPanel>
+                        </WrapPanel>
 
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Command="{Binding DeleteProjectCommand}"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionDelete}">
-                    <Image Style="{DynamicResource ToolBarDeleteIcon}" />
-                </Button>
+                        <TextBlock
+                            Grid.Row="1"
+                            FontStyle="Italic"
+                            Style="{StaticResource App.MutedText}"
+                            Text="{x:Static language:Language.ProjectChartsNoData}"
+                            Visibility="{Binding ShowsNoData, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Command="{Binding SaveProjectCommand}"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionSave}">
-                    <Image Style="{DynamicResource ToolBarSaveIcon}" />
-                </Button>
+                        <Grid Grid.Row="1" Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <chart:SfChart3D
+                                Margin="0,4"
+                                chart:DoughnutSeries3D.DoughnutHoleSize="0.2"
+                                Background="Transparent"
+                                Depth="70"
+                                EnableRotation="True"
+                                PerspectiveAngle="55"
+                                Rotation="35"
+                                Tilt="-25"
+                                Visibility="{Binding IsDoughnutChart, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <chart:SfChart3D.Legend>
+                                    <chart:ChartLegend CheckBoxVisibility="Collapsed" DockPosition="Right" />
+                                </chart:SfChart3D.Legend>
+                                <chart:DoughnutSeries3D
+                                    chart:ChartTooltip.EnableAnimation="True"
+                                    AnimationDuration="0:0:0.7"
+                                    CircleCoefficient="0.78"
+                                    DoughnutCoefficient="0.95"
+                                    EnableAnimation="True"
+                                    ItemsSource="{Binding DoughnutItems}"
+                                    ShowTooltip="True"
+                                    TooltipTemplate="{StaticResource TimePieTooltipTemplate}"
+                                    XBindingPath="Name"
+                                    YBindingPath="Hours" />
+                            </chart:SfChart3D>
 
-                <Border Style="{StaticResource ActionBarSeparatorStyle}" />
+                            <chart:SfChart
+                                Margin="0,4"
+                                AreaBorderThickness="0"
+                                Background="Transparent"
+                                Series="{Binding Series}"
+                                Visibility="{Binding IsColumnChart, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <chart:SfChart.Legend>
+                                    <chart:ChartLegend CheckBoxVisibility="Collapsed" DockPosition="Right" />
+                                </chart:SfChart.Legend>
+                                <chart:SfChart.Behaviors>
+                                    <chart:ChartTooltipBehavior
+                                        EnableAnimation="True"
+                                        Position="Pointer"
+                                        ShowDuration="4000"
+                                        Style="{StaticResource TimePieTooltipPathStyle}" />
+                                </chart:SfChart.Behaviors>
+                                <chart:SfChart.PrimaryAxis>
+                                    <chart:CategoryAxis LabelRotationAngle="35" LabelsIntersectAction="MultipleRows" />
+                                </chart:SfChart.PrimaryAxis>
+                                <chart:SfChart.SecondaryAxis>
+                                    <chart:NumericalAxis Header="{Binding AxisHeader}" />
+                                </chart:SfChart.SecondaryAxis>
+                            </chart:SfChart>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+                <!--#endregion-->
+            </TabControl>
+        </controls:MasterDataPage.Detail>
 
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Click="ButtonImport"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionImport}">
-                    <Image Style="{DynamicResource ToolBarImportIcon}" />
-                </Button>
-
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Click="ButtonCSVExport"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionExportCSV}">
-                    <Image Style="{DynamicResource ToolBarCSVExportIcon}" />
-                </Button>
-
-                <Button
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    Click="ButtonExcelExport"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionExportExcel}">
-                    <Image Style="{DynamicResource ToolBarExcelExportIcon}" />
-                </Button>
-            </StackPanel>
-            <!--#endregion-->
-
-            <!--#region Record Count Section -->
-            <TextBlock
-                Grid.Column="1"
-                Width="Auto"
-                Height="23" FontSize="14" FontWeight="Bold"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center">
-
-                <Run Text="{x:Static language:Language.toolbarVisibleRowLabelProject}" />
-                <Run Text=": " />
-                <Run
-                    FontSize="16"
-                    Text="{Binding VisibleItemCount, StringFormat={}{0:N0}}"
-                    FontStyle="Italic" />
-                <Run Text=" " />
-                <Run Text="{x:Static language:Language.toolbarVisibleRowLabelNumberSeperator}" FontWeight="Normal"/>
-                <Run Text=" " />
-                <Run Text="{Binding TotalProjectCount, StringFormat={}{0:N0}, Mode=OneWay}" FontSize="16" FontWeight="Bold" FontStyle="Italic"/>
-            </TextBlock>
-            <!--#endregion-->
-
-            <!--#region Search field-->
-            <!-- Search field, the same on every screen (KAN-321) -->
-            <controls:SearchBox
-                Grid.Column="2"
-                Grid.ColumnSpan="3"
-                HorizontalAlignment="Right"
-                Width="280"
-                VerticalAlignment="Center"
-                Tag="{x:Static language:Language.SearchGridTag}"
-                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                ToolTip="{x:Static language:Language.SearchGridTooltip}" />
-            <!--#endregion-->
-        </Grid>
-        <!--#endregion-->
-
-        <!--#region Datagrid-->
         <syncfusion:SfDataGrid
             x:Name="SfDataGrid"
-            Grid.Row="1"
-            Margin="15,3,15,5"
-            HorizontalAlignment="Stretch"
-            VerticalAlignment="Top"
             AllowDraggingColumns="True"
             AllowGrouping="True"
             AllowSorting="True"
             AllowTriStateSorting="True"
             AutoGenerateColumns="False"
+            BorderThickness="0"
             ColumnSizer="Star"
+            CurrentCellBorderThickness="0"
+            GridLinesVisibility="Horizontal"
+            HeaderRowHeight="38"
             ItemsSource="{Binding Projects}"
             Loaded="ProjectDataGrid_Loaded"
+            RowHeight="40"
+            RowSelectionBrush="{DynamicResource App.AccentSoft}"
             SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
             <syncfusion:SfDataGrid.Columns>
-                <!--#region hidden columns-->
-                <syncfusion:GridTextColumn
-                    Width="0"
-                    IsHidden="True"
-                    MappingName="ProjectId" />
-                <!--#endregion-->
+                <syncfusion:GridTextColumn Width="0" IsHidden="True" MappingName="ProjectId" />
 
-                <!--#region Project Code-->
                 <syncfusion:GridTemplateColumn
-                    Width="150"
+                    Width="110"
                     HeaderText="{x:Static language:Language.metadataProjectDatagridHeaderCodeLabel}"
                     MappingName="ProjectCode">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock
-                                Margin="5 0"
-                                hlp:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                Margin="8,0"
+                                VerticalAlignment="Center"
+                                helpers:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 Text="{Binding ProjectCode}" />
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
-                <!--#endregion-->
 
-                <!--#region Project Name-->
                 <syncfusion:GridTemplateColumn
                     HeaderText="{x:Static language:Language.metadataProjectDatagridHeaderNameLabel}"
                     MappingName="ProjectName">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock
-                                Margin="5 0"
-                                hlp:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                Text="{Binding ProjectName}" />
+                                Margin="8,0"
+                                VerticalAlignment="Center"
+                                helpers:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                Text="{Binding ProjectName}"
+                                TextTrimming="CharacterEllipsis" />
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
-                <!--#endregion-->
 
-                <!--#region StartDate -->
                 <syncfusion:GridTemplateColumn
-                    Width="100"
-                    HorizontalAlignment="Center"
-                    HorizontalHeaderContentAlignment="Center"
+                    Width="95"
                     HeaderText="{x:Static language:Language.metadataProjectDatagridHeaderStartDateLabel}"
+                    HorizontalHeaderContentAlignment="Center"
                     MappingName="ProjectStartDateDisplay">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock
                                 HorizontalAlignment="Center"
-                                hlp:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                VerticalAlignment="Center"
+                                helpers:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 Text="{Binding ProjectStartDateDisplay}" />
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
-                <!--#endregion-->
 
-                <!--#region EndDate -->
                 <syncfusion:GridTemplateColumn
-                    Width="100"
-                    HorizontalAlignment="Center"
-                    HorizontalHeaderContentAlignment="Center"
+                    Width="95"
                     HeaderText="{x:Static language:Language.metadataProjectDatagridHeaderEndDateLabel}"
+                    HorizontalHeaderContentAlignment="Center"
                     MappingName="ProjectEndDateDisplay">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock
                                 HorizontalAlignment="Center"
-                                hlp:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                VerticalAlignment="Center"
+                                helpers:TextBlockHelper.HighlightText="{Binding DataContext.SearchText, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 Text="{Binding ProjectEndDateDisplay}" />
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
-                <!--#endregion-->
 
-                <!--#region Project closed-->
                 <syncfusion:GridCheckBoxColumn
                     Width="80"
-                    MappingName="ProjectClosed"
-                    HorizontalHeaderContentAlignment="Center"
+                    AllowEditing="False"
                     HeaderText="{x:Static language:Language.metadataProjectDatagridHeaderClosedLabel}"
-                    AllowEditing="False" HorizontalAlignment="Center"
-                    IsThreeState="False" />
-                <!--#endregion-->
-
+                    HorizontalAlignment="Center"
+                    HorizontalHeaderContentAlignment="Center"
+                    IsThreeState="False"
+                    MappingName="ProjectClosed" />
             </syncfusion:SfDataGrid.Columns>
         </syncfusion:SfDataGrid>
-        <!--#endregion-->
-        </Grid>
-
-    </Grid>
+    </controls:MasterDataPage>
 </UserControl>

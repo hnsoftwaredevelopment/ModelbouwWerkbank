@@ -16442,5 +16442,21 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("TreeMoveSaveFirst", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Bezig.
+        /// </summary>
+        public static string ProjectStatusOpen {
+            get {
+                return ResourceManager.GetString("ProjectStatusOpen", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Gereed.
+        /// </summary>
+        public static string ProjectStatusClosed {
+            get {
+                return ResourceManager.GetString("ProjectStatusClosed", resourceCulture);
+            }
+        }
     }
 }
