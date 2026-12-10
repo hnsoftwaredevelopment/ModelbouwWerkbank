@@ -11931,14 +11931,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Start de applicatie opnieuw om taal- en regio-instellingen overal toe te passen..
-        /// </summary>
-        public static string SettingsRestartNotice {
-            get {
-                return ResourceManager.GetString("SettingsRestartNotice", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Instellingen opgeslagen.
@@ -16315,14 +16307,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Het thema wordt direct toegepast en bewaard..
-        /// </summary>
-        public static string SettingsThemeNotice {
-            get {
-                return ResourceManager.GetString("SettingsThemeNotice", resourceCulture);
-            }
-        }
-        /// <summary>
         ///   Looks up a localized string similar to Er zijn wijzigingen die nog niet zijn opgeslagen. Wat wil je doen?.
         /// </summary>
         public static string generalUnsavedLeaveQuestion {
@@ -16531,27 +16515,19 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Herstellen.
+        ///   Looks up a localized string similar to Vul een bedrag van 0 of meer in, bijvoorbeeld 15,00. Het uurtarief is niet opgeslagen..
         /// </summary>
-        public static string SettingsButtonRevert {
+        public static string SettingsHourRateInvalid {
             get {
-                return ResourceManager.GetString("SettingsButtonRevert", resourceCulture);
+                return ResourceManager.GetString("SettingsHourRateInvalid", resourceCulture);
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Laad de opgeslagen instellingen opnieuw en vergeet de wijzigingen.
+        ///   Looks up a localized string similar to Wijzigingen worden direct bewaard..
         /// </summary>
-        public static string SettingsButtonRevertTooltip {
+        public static string SettingsAutoSaveNotice {
             get {
-                return ResourceManager.GetString("SettingsButtonRevertTooltip", resourceCulture);
-            }
-        }
-        /// <summary>
-        ///   Looks up a localized string similar to Sla de instellingen op.
-        /// </summary>
-        public static string SettingsButtonSaveTooltip {
-            get {
-                return ResourceManager.GetString("SettingsButtonSaveTooltip", resourceCulture);
+                return ResourceManager.GetString("SettingsAutoSaveNotice", resourceCulture);
             }
         }
     }

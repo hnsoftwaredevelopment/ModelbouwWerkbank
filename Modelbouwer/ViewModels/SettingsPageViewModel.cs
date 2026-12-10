@@ -1,7 +1,9 @@
-using CommunityToolkit.Mvvm.Input;
-
 namespace Modelbouwer.ViewModels;
 
+/// <summary>
+/// The settings screen. Every setting is saved as soon as it is chosen (KAN-349): theme, region and language when they
+/// change, the hour rate when the field is left and holds a valid amount. There is no save or reload button.
+/// </summary>
 public partial class SettingsPageViewModel : AsyncObservableObject
 {
 	private readonly ISettingsService _settingsService;
@@ -14,16 +16,24 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 	/// <summary>Applies a theme; replaced in tests, where there is no running application (KAN-309).</summary>
 	internal Action<AppTheme> ApplyTheme { get; set; } = ThemeService.Apply;
 
-	// Theme saves run one after another and always write the latest choice (KAN-309 review)
-	private readonly SemaphoreSlim _themeSaveLock = new( 1, 1 );
-	private AppTheme _latestTheme = AppTheme.Light;
-	private AppTheme? _savedTheme;
+	/// <summary>Applies region and language to the running application; replaced in tests.</summary>
+	internal Action<string, string> ApplyCulture { get; set; } = ( region, language ) => App.ApplyCulture( region, language );
+
+	// Saves run one after another and always write the latest value of a setting, so quick changes
+	// (Dark, then Sepia) can never end with an older value in the database (KAN-309 review)
+	private readonly SemaphoreSlim _saveLock = new( 1, 1 );
+	private readonly Dictionary<string, string> _latest = [ ];
+	private readonly Dictionary<string, string> _saved = [ ];
+
+	internal const string CultureKey = "Culture";
+	internal const string LanguageKey = "Language";
+	internal const string HourRateKey = "HourRate";
 
 	[ObservableProperty]
 	[NotifyPropertyChangedFor( nameof( IsThemeChoiceEnabled ) )]
 	private bool isLoadingSettings = true;
 
-	/// <summary>The theme list is off while the settings load, so a choice cannot be overwritten by the load.</summary>
+	/// <summary>The lists are off while the settings load, so a choice cannot be overwritten by the load.</summary>
 	public bool IsThemeChoiceEnabled => !IsLoadingSettings;
 
 	[ObservableProperty] private string selectedTheme = nameof( AppTheme.Light );
@@ -31,12 +41,11 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 	[ObservableProperty] private string selectedLanguage = "NL";
 	[ObservableProperty] private double hourRate = 15.00;
 	[ObservableProperty] private string hourRateText = "15,00";
-	[ObservableProperty] private bool hasUnsavedChanges;
-	[ObservableProperty] private bool isSaving;
-	[ObservableProperty] private string statusMessage = string.Empty;
 
-	public IAsyncRelayCommand SaveSettingsCommand { get; }
-	public IAsyncRelayCommand ReloadSettingsCommand { get; }
+	/// <summary>Why the hour rate in the field was not saved; empty when it is valid.</summary>
+	[ObservableProperty] private string hourRateError = string.Empty;
+
+	[ObservableProperty] private string statusMessage = string.Empty;
 
 	public SettingsPageViewModel( ISettingsService settingsService )
 	{
@@ -57,14 +66,10 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 		ThemeOptions.Add( new SettingsOption { DisplayName = Lang.SettingsThemeDarkGreen, Value = nameof( AppTheme.DarkGreen ) } );
 		ThemeOptions.Add( new SettingsOption { DisplayName = Lang.SettingsThemeSepia, Value = nameof( AppTheme.Sepia ) } );
 
-		SaveSettingsCommand = new AsyncRelayCommand( SaveSettingsAsync, CanSaveSettings );
-		// A manual reload also shows the stored theme, so the list and the screen never differ
-		ReloadSettingsCommand = new AsyncRelayCommand( () => LoadSettingsAsync( applyTheme: true ) );
-
-		ObserveBackgroundTask( LoadSettingsAsync( applyTheme: false ) );
+		ObserveBackgroundTask( LoadSettingsAsync() );
 	}
 
-	private async Task LoadSettingsAsync( bool applyTheme )
+	private async Task LoadSettingsAsync()
 	{
 		_isLoading = true;
 		IsLoadingSettings = true;
@@ -76,14 +81,16 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 			SelectedLanguage = NormalizeLanguage( _settingsService.Settings.Language );
 			var theme = ThemeService.Parse( _settingsService.Settings.Theme );
 			SelectedTheme = theme.ToString();
-			_latestTheme = theme;
-			_savedTheme = theme;
-			if ( applyTheme )
-				ApplyTheme( theme );
 			HourRate = _settingsService.Settings.HourRate;
 			HourRateText = SettingsService.FormatSettingsDouble( HourRate );
+			HourRateError = string.Empty;
 			StatusMessage = string.Empty;
-			HasUnsavedChanges = false;
+
+			// What is in the database now: choosing the same value again saves nothing
+			_saved [ ThemeService.SettingKey ] = theme.ToString();
+			_saved [ CultureKey ] = SelectedRegion;
+			_saved [ LanguageKey ] = SelectedLanguage;
+			_saved [ HourRateKey ] = HourRateText;
 		}
 		finally
 		{
@@ -92,46 +99,7 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 		}
 	}
 
-	private async Task SaveSettingsAsync()
-	{
-		if ( IsSaving )
-			return;
-
-		IsSaving = true;
-		try
-		{
-			var normalizedRegion = NormalizeRegion( SelectedRegion );
-			var normalizedLanguage = NormalizeLanguage( SelectedLanguage );
-			if ( SettingsService.TryParseSettingsDouble( HourRateText, out var parsedHourRate ) )
-				HourRate = parsedHourRate;
-
-			var normalizedHourRate = SettingsService.FormatSettingsDouble( HourRate );
-			HourRateText = normalizedHourRate;
-
-			await _settingsService.SaveSettingAsync( "Culture", normalizedRegion );
-			await _settingsService.SaveSettingAsync( "Language", normalizedLanguage );
-			await _settingsService.SaveSettingAsync( "HourRate", normalizedHourRate );
-
-			_settingsService.Settings.Culture = normalizedRegion;
-			_settingsService.Settings.Language = normalizedLanguage;
-			_settingsService.Settings.HourRate = HourRate;
-
-			App.ApplyCulture( normalizedRegion, normalizedLanguage );
-			HasUnsavedChanges = false;
-			StatusMessage = Lang.SettingsSavedMessage;
-			_settingsService.NotifySettingsChanged();
-		}
-		catch ( Exception ex )
-		{
-			StatusMessage = $"{Lang.SettingsSaveFailedMessage}: {ex.Message}";
-		}
-		finally
-		{
-			IsSaving = false;
-		}
-	}
-
-	/// <summary>A theme is applied and saved as soon as it is chosen, without the save button (KAN-309).</summary>
+	/// <summary>A theme is applied and saved as soon as it is chosen (KAN-309).</summary>
 	partial void OnSelectedThemeChanged( string value )
 	{
 		if ( _isLoading )
@@ -140,53 +108,94 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 		var theme = ThemeService.Parse( value );
 		ApplyTheme( theme );
 		_settingsService.Settings.Theme = theme.ToString();
-		_latestTheme = theme;
-		ObserveBackgroundTask( SaveLatestThemeAsync() );
+		Persist( ThemeService.SettingKey, theme.ToString(), notify: false );
 	}
 
-	/// <summary>
-	/// Saves the most recent choice. Saves wait for each other, so quick switches (Dark, then Sepia) can never end
-	/// with an older choice in the database.
-	/// </summary>
-	private async Task SaveLatestThemeAsync()
-	{
-		await _themeSaveLock.WaitAsync();
-		try
-		{
-			var theme = _latestTheme;
-			if ( theme == _savedTheme )
-				return;
-
-			await _settingsService.SaveSettingAsync( ThemeService.SettingKey, theme.ToString() );
-			_savedTheme = theme;
-		}
-		catch ( Exception ex )
-		{
-			// The theme is already shown; tell the user it will not be there after a restart
-			StatusMessage = $"{Lang.SettingsSaveFailedMessage}: {ex.Message}";
-		}
-		finally
-		{
-			_themeSaveLock.Release();
-		}
-	}
-
-	partial void OnSelectedRegionChanged( string value ) => MarkDirty();
-	partial void OnSelectedLanguageChanged( string value ) => MarkDirty();
-	partial void OnHourRateChanged( double value ) => MarkDirty();
-	partial void OnHourRateTextChanged( string value ) => MarkDirty();
-	partial void OnIsSavingChanged( bool value ) => SaveSettingsCommand.NotifyCanExecuteChanged();
-	partial void OnHasUnsavedChangesChanged( bool value ) => SaveSettingsCommand.NotifyCanExecuteChanged();
-
-	private bool CanSaveSettings() => HasUnsavedChanges && !IsSaving;
-
-	private void MarkDirty()
+	/// <summary>Region: applied to number and date formats and saved at once (KAN-350).</summary>
+	partial void OnSelectedRegionChanged( string value )
 	{
 		if ( _isLoading )
 			return;
 
-		HasUnsavedChanges = true;
-		StatusMessage = string.Empty;
+		var region = NormalizeRegion( value );
+		_settingsService.Settings.Culture = region;
+		ApplyCulture( region, NormalizeLanguage( SelectedLanguage ) );
+		Persist( CultureKey, region );
+	}
+
+	/// <summary>Language: saved at once (KAN-350); texts already on screen change after a restart.</summary>
+	partial void OnSelectedLanguageChanged( string value )
+	{
+		if ( _isLoading )
+			return;
+
+		var language = NormalizeLanguage( value );
+		_settingsService.Settings.Language = language;
+		ApplyCulture( NormalizeRegion( SelectedRegion ), language );
+		Persist( LanguageKey, language );
+	}
+
+	/// <summary>
+	/// The hour rate field updates when it is left. A valid amount (zero or more) is shown in the standard notation and
+	/// saved; anything else stays in the field with a message and is not saved (KAN-351).
+	/// </summary>
+	partial void OnHourRateTextChanged( string value )
+	{
+		if ( _isLoading )
+			return;
+
+		if ( !TryParseHourRate( value, out var rate ) )
+		{
+			HourRateError = Lang.SettingsHourRateInvalid;
+			return;
+		}
+
+		HourRateError = string.Empty;
+		HourRate = rate;
+		_settingsService.Settings.HourRate = rate;
+
+		var normalized = SettingsService.FormatSettingsDouble( rate );
+		if ( normalized != value )
+			HourRateText = normalized; // runs this method once more with the same amount
+		else
+			Persist( HourRateKey, normalized );
+	}
+
+	/// <summary>An hour rate is a number of zero or more.</summary>
+	internal static bool TryParseHourRate( string? text, out double rate ) =>
+		SettingsService.TryParseSettingsDouble( text, out rate ) && rate >= 0 && !double.IsInfinity( rate );
+
+	private void Persist( string key, string value, bool notify = true )
+	{
+		_latest [ key ] = value;
+		ObserveBackgroundTask( SaveLatestAsync( key, notify ) );
+	}
+
+	/// <summary>Saves the latest value of <paramref name="key"/>, after any save that is still running.</summary>
+	private async Task SaveLatestAsync( string key, bool notify )
+	{
+		await _saveLock.WaitAsync();
+		try
+		{
+			var value = _latest [ key ];
+			if ( _saved.TryGetValue( key, out var saved ) && saved == value )
+				return;
+
+			await _settingsService.SaveSettingAsync( key, value );
+			_saved [ key ] = value;
+			StatusMessage = Lang.SettingsSavedMessage;
+			if ( notify )
+				_settingsService.NotifySettingsChanged();
+		}
+		catch ( Exception ex )
+		{
+			// The choice is already in use; tell the user it will not be there after a restart
+			StatusMessage = $"{Lang.SettingsSaveFailedMessage}: {ex.Message}";
+		}
+		finally
+		{
+			_saveLock.Release();
+		}
 	}
 
 	private static string NormalizeRegion( string? culture ) =>

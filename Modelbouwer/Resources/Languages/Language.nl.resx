@@ -4635,9 +4635,6 @@ PowerShell:
   <data name="SettingsSaveFailedMessage" xml:space="preserve">
     <value>Instellingen konden niet worden opgeslagen</value>
   </data>
-  <data name="SettingsRestartNotice" xml:space="preserve">
-    <value>Start de applicatie opnieuw om taal- en regio-instellingen overal toe te passen.</value>
-  </data>
   <data name="AboutNavigationLabel" xml:space="preserve">
     <value>Over Modelbouwer</value>
   </data>
@@ -5478,9 +5475,6 @@ PowerShell:
   <data name="SettingsThemeSepia" xml:space="preserve">
     <value>Sepia</value>
   </data>
-  <data name="SettingsThemeNotice" xml:space="preserve">
-    <value>Het thema wordt direct toegepast en bewaard.</value>
-  </data>
   <data name="generalUnsavedLeaveQuestion" xml:space="preserve">
     <value>Er zijn wijzigingen die nog niet zijn opgeslagen. Wat wil je doen?</value>
   </data>
@@ -5559,13 +5553,10 @@ PowerShell:
   <data name="DialogButtonSave" xml:space="preserve">
     <value>Opslaan</value>
   </data>
-  <data name="SettingsButtonRevert" xml:space="preserve">
-    <value>Herstellen</value>
+  <data name="SettingsHourRateInvalid" xml:space="preserve">
+    <value>Vul een bedrag van 0 of meer in, bijvoorbeeld 15,00. Het uurtarief is niet opgeslagen.</value>
   </data>
-  <data name="SettingsButtonRevertTooltip" xml:space="preserve">
-    <value>Laad de opgeslagen instellingen opnieuw en vergeet de wijzigingen</value>
-  </data>
-  <data name="SettingsButtonSaveTooltip" xml:space="preserve">
-    <value>Sla de instellingen op</value>
+  <data name="SettingsAutoSaveNotice" xml:space="preserve">
+    <value>Wijzigingen worden direct bewaard.</value>
   </data>
 </root>
