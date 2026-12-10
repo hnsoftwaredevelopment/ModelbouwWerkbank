@@ -3,34 +3,32 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
         Title="{x:Static language:Language.StockReceiptDialogTitle}"
-        Width="360"
-        Height="150"
-        WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize">
-    <Grid Margin="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <DockPanel Margin="0,0,0,16">
-            <TextBlock Width="130" VerticalAlignment="Center" Text="{x:Static language:Language.StockReceiptDeliveryDateLabel}" />
-            <DatePicker SelectedDate="{Binding DeliveryDate, Mode=TwoWay}" />
-        </DockPanel>
+        Width="380"
+        ResizeMode="NoResize"
+        SizeToContent="Height"
+        Style="{DynamicResource App.Dialog}"
+        WindowStartupLocation="CenterOwner">
+    <!-- KAN-347: in the dialog style -->
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{DynamicResource App.DialogFooter}">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Content="{x:Static language:Language.DialogButtonCancel}"
+                        IsCancel="True"
+                        Style="{DynamicResource App.DialogButton}" />
+                <Button Click="SaveClick"
+                        Content="{x:Static language:Language.DialogButtonSave}"
+                        IsDefault="True"
+                        Style="{DynamicResource App.DialogPrimaryButton}" />
+            </StackPanel>
+        </Border>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button
-                Style="{StaticResource ActionBarButtonStyle}"
-                Click="SaveClick"
-                IsDefault="True"
-                ToolTip="{x:Static language:Language.toolbarButtonActionSave}">
-                <Image Style="{DynamicResource ToolBarSaveIcon}" />
-            </Button>
-            <Button
-                Style="{StaticResource ActionBarButtonStyle}"
-                IsCancel="True"
-                ToolTip="{x:Static language:Language.toolbarButtonActionCancel}">
-                <Image Style="{DynamicResource ToolBarCancelIcon}" />
-            </Button>
+        <StackPanel Margin="24,20,24,20">
+            <TextBlock Margin="0,0,0,16" Style="{DynamicResource App.DialogTitle}" Text="{x:Static language:Language.StockReceiptDialogTitle}" />
+            <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{x:Static language:Language.StockReceiptDeliveryDateLabel}" />
+            <DatePicker Width="180"
+                        HorizontalAlignment="Left"
+                        SelectedDate="{Binding DeliveryDate, Mode=TwoWay}"
+                        Style="{DynamicResource App.DatePicker}" />
         </StackPanel>
-    </Grid>
+    </DockPanel>
 </Window>

@@ -577,4 +577,45 @@
         </Setter>
     </Style>
     <!--#endregion-->
+    <!--#region Dialogs (KAN-344): theme background, a title, the content and a footer with the buttons-->
+    <Style x:Key="App.Dialog" TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource App.Background}" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource App.FontSize.Body}" />
+        <Setter Property="ShowInTaskbar" Value="False" />
+        <!-- WindowStartupLocation is not a dependency property: set it on the window itself -->
+        <Setter Property="UseLayoutRounding" Value="True" />
+    </Style>
+
+    <!-- Title of a dialog, with an optional muted line below it -->
+    <Style x:Key="App.DialogTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource App.FontFamily.Display}" />
+        <Setter Property="FontSize" Value="{DynamicResource App.FontSize.Title}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Bottom bar of a dialog: the buttons on the right, primary button last -->
+    <Style x:Key="App.DialogFooter" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource App.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource App.Border}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="20,12" />
+    </Style>
+
+    <!-- A button in the dialog footer -->
+    <Style x:Key="App.DialogButton" TargetType="Button" BasedOn="{StaticResource App.SecondaryButton}">
+        <Setter Property="MinWidth" Value="110" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+    </Style>
+    <Style x:Key="App.DialogPrimaryButton" TargetType="Button" BasedOn="{StaticResource App.PrimaryButton}">
+        <Setter Property="MinWidth" Value="110" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="Padding" Value="14,0" />
+    </Style>
+    <!--#endregion-->
 </ResourceDictionary>

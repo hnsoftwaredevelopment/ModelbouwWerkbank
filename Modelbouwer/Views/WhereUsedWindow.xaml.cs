@@ -11,6 +11,7 @@ public partial class WhereUsedWindow : Window
 	{
 		InitializeComponent();
 		Title = string.Format( Lang.WhereUsedWindowTitle, itemName );
+		TitleText.Text = Title;
 		HintText.Text = usages.Count == 0 ? Lang.WhereUsedNone : Lang.WhereUsedHint;
 		UsageGrid.ItemsSource = usages;
 
