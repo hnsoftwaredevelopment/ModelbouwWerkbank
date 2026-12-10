@@ -40,16 +40,18 @@ public partial class StockOrderProductRowModel : ObservableObject
 	[NotifyPropertyChangedFor( nameof( SuggestedAmount ) )]
 	private double _standardOrderQuantity;
 
-	[ObservableProperty]
-	[NotifyPropertyChangedFor( nameof( GroupName ) )]
-	private bool _isFromSelectedSupplier;
+	/// <summary>The supplier selected on the order delivers this product (for "add shortages of this supplier").</summary>
+	[ObservableProperty] private bool _isFromSelectedSupplier;
 
 	[ObservableProperty] private string? _supplierProductNumber;
 
-	/// <summary>Set when a supplier is selected; decides the group name.</summary>
+	/// <summary>Set when a supplier is selected on the order.</summary>
+	[ObservableProperty] private bool _hasSelectedSupplier;
+
+	/// <summary>Category path of the product, as in the stock overview ("Materiaal \ Garen \ Wit"); the list groups on it.</summary>
 	[ObservableProperty]
 	[NotifyPropertyChangedFor( nameof( GroupName ) )]
-	private bool _hasSelectedSupplier;
+	private string? _categoryName;
 
 	public double TotalInOrder => InOrder + PendingInOrder;
 
@@ -72,7 +74,6 @@ public partial class StockOrderProductRowModel : ObservableObject
 		}
 	}
 
-	public string GroupName => !HasSelectedSupplier
-		? Lang.StockOrderGroupAllProducts
-		: IsFromSelectedSupplier ? Lang.StockOrderGroupSupplierProducts : Lang.StockOrderGroupOtherProducts;
+	/// <summary>Group in the product list of the order screen: the category (KAN-336), or "no category".</summary>
+	public string GroupName => string.IsNullOrWhiteSpace( CategoryName ) ? Lang.StockOrderGroupNoCategory : CategoryName;
 }

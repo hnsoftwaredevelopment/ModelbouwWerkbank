@@ -9,8 +9,8 @@
     xmlns:t="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero">
 
     <Style x:Key="SfDataGridGroupDropAreaStyle1" TargetType="{x:Type syncfusion:GroupDropArea}">
-        <Setter Property="Background" Value="#F7F7F7" />
-        <Setter Property="Foreground" Value="DarkSlateBlue" />
+        <Setter Property="Background" Value="{DynamicResource App.SurfaceAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource App.TextMuted}" />
         <Setter Property="GroupDropAreaText" Value="{x:Static language:Language.datagridGroupBox_Text}" />
         <Setter Property="ToolTip" Value="{x:Static language:Language.datagridGroupBox_Tooltip}" />
     </Style>
@@ -48,7 +48,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontStyle" Value="Italic" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="DarkBlue" />
+        <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
         <Setter Property="HorizontalAlignment" Value="Right" />
     </Style>
     <!--#endregion-->

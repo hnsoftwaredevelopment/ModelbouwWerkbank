@@ -37,6 +37,7 @@
                 <ResourceDictionary Source="Resources/Theme/BaseStyles.xaml" />
                 <ResourceDictionary Source="Resources/Styles/SearchBoxStyle.xaml" />
                 <ResourceDictionary Source="Resources/Styles/MasterDataPageStyle.xaml" />
+                <ResourceDictionary Source="Resources/Styles/AppPageStyle.xaml" />
                 <!-- The active theme; ThemeService replaces this dictionary when another theme is chosen (KAN-309) -->
                 <ResourceDictionary Source="Resources/Theme/Themes/Light.xaml" />
             </ResourceDictionary.MergedDictionaries>

@@ -382,6 +382,52 @@
     </Style>
     <!--#endregion-->
 
+    <!--#region On/off switch (KAN-336): accent track with the knob right when on, a muted track with the knob left when off-->
+    <Style x:Key="App.Switch" TargetType="ToggleButton">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent">
+                        <Border x:Name="Track"
+                                Background="{DynamicResource App.SurfaceAlt}"
+                                BorderBrush="{DynamicResource App.InputBorder}"
+                                BorderThickness="1"
+                                CornerRadius="11" />
+                        <Ellipse x:Name="Knob"
+                                 Width="16"
+                                 Height="16"
+                                 Margin="3,0"
+                                 HorizontalAlignment="Left"
+                                 Fill="{DynamicResource App.TextMuted}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource App.Accent}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource App.Accent}" />
+                            <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource App.OnAccent}" />
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource App.AccentHover}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource App.Accent}" />
+                            <Setter TargetName="Track" Property="BorderThickness" Value="2" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--#endregion-->
+
     <!--#region Tabs and sections (KAN-330)-->
     <!-- Heading of a group of fields inside a card, replaces the old GroupBox -->
     <Style x:Key="App.FormSectionTitle" TargetType="TextBlock">

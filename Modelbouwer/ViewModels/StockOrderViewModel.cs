@@ -462,6 +462,7 @@ public partial class StockOrderViewModel : AsyncObservableObject
 			{
 				row.Inventory = stock.ProductInventory;
 				row.InOrder = stock.ProductInOrder;
+				row.CategoryName = stock.ProductCategory;
 				if ( stock.ProductMinimalStock > 0 )
 					row.MinimalStock = stock.ProductMinimalStock;
 			}
@@ -495,7 +496,7 @@ public partial class StockOrderViewModel : AsyncObservableObject
 		return _productSuppliers.TryGetValue( (EditableOrder.SupplierId, productId), out var saved ) ? saved : null;
 	}
 
-	/// <summary>Marks which products the selected supplier delivers, for grouping and the article number column.</summary>
+	/// <summary>Marks which products the selected supplier delivers, for "add shortages" and the article number column.</summary>
 	private void RefreshSupplierOnRows()
 	{
 		bool hasSupplier = EditableOrder.SupplierId > 0;

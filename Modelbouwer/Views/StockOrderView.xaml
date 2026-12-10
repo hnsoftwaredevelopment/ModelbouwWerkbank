@@ -1,296 +1,365 @@
 ﻿<UserControl x:Class="Modelbouwer.Views.StockOrderView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
-             xmlns:viewmodels="clr-namespace:Modelbouwer.ViewModels"
-             xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
              xmlns:controls="clr-namespace:Modelbouwer.Controls"
              xmlns:converters="clr-namespace:Modelbouwer.Converters"
-             mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance Type=viewmodels:StockOrderViewModel}">
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
+             xmlns:viewmodels="clr-namespace:Modelbouwer.ViewModels"
+             d:DataContext="{d:DesignInstance Type=viewmodels:StockOrderViewModel}"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch"
+             mc:Ignorable="d">
     <UserControl.Resources>
         <converters:GreaterThanZeroConverter x:Key="GreaterThanZeroConverter" />
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!-- Grids in the new style -->
+        <Style x:Key="OrderGrid" TargetType="syncfusion:SfDataGrid">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CurrentCellBorderThickness" Value="1" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HeaderRowHeight" Value="36" />
+            <Setter Property="RowHeight" Value="34" />
+            <Setter Property="RowSelectionBrush" Value="{DynamicResource App.AccentSoft}" />
+        </Style>
+
+        <!-- Labels left of the fields in the compact order header -->
+        <Style x:Key="OrderLabel" TargetType="TextBlock" BasedOn="{StaticResource App.FieldLabel}">
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
     </UserControl.Resources>
 
-    <!-- KAN-103: order selection on top, order header, then product list (left) and order lines (right). -->
-    <Grid Margin="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+    <!-- KAN-103/KAN-336: order selection and header on top, then the product list (left) and the order lines (right) -->
+    <controls:AppPage
+        Breadcrumb="{x:Static language:Language.navigation_Inventory_MainItem_Label}"
+        PageTitle="{x:Static language:Language.navigation_Inventory_SubItem_Order_Label}"
+        ShowUnsaved="{Binding HasUnsavedChanges}"
+        Subtitle="{x:Static language:Language.navigation_Inventory_SubItem_Order_Tooltip}">
 
-        <!-- Row 0: order selection and toolbar -->
-        <DockPanel Grid.Row="0" Margin="0,0,0,10">
-            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                <Button Style="{StaticResource ActionBarButtonStyle}"
-                        Command="{Binding NewOrderCommand}"
-                        ToolTip="{x:Static language:Language.toolbarButtonActionNew}">
-                    <Image Style="{DynamicResource ToolBarAddIcon}" />
-                </Button>
-                <Button Style="{StaticResource ActionBarButtonStyle}"
-                        Command="{Binding SaveOrderCommand}"
-                        ToolTip="{x:Static language:Language.toolbarButtonActionSave}">
-                    <Image Style="{DynamicResource ToolBarSaveIcon}" />
-                </Button>
-                <Button Style="{StaticResource ActionBarButtonStyle}"
-                        Command="{Binding DeleteOrderCommand}"
-                        ToolTip="{x:Static language:Language.toolbarButtonActionDelete}">
-                    <Image Style="{DynamicResource ToolBarDeleteIcon}" />
-                </Button>
-                <controls:OrderSelector Margin="16,0,0,0" IsEnabled="{Binding CanSwitchOrder}">
-                    <controls:OrderSelector.SelectedOrderActions>
-                        <StackPanel Orientation="Horizontal">
-                            <Button Style="{StaticResource ActionBarButtonStyle}"
-                                    Command="{Binding ReopenOrderCommand}"
-                                    ToolTip="{x:Static language:Language.StockOrderReopenOrderTooltip}"
-                                    ToolTipService.ShowOnDisabled="True">
-                                <Image Style="{DynamicResource ToolBarReopenIcon}" />
-                            </Button>
-                            <Button Style="{StaticResource ActionBarButtonStyle}"
-                                    Command="{Binding CloseOrderCommand}"
-                                    ToolTip="{x:Static language:Language.StockOrderCloseOrderTooltip}"
-                                    ToolTipService.ShowOnDisabled="True">
-                                <Image Style="{DynamicResource ToolBarCloseOrderIcon}" />
-                            </Button>
-                        </StackPanel>
-                    </controls:OrderSelector.SelectedOrderActions>
-                </controls:OrderSelector>
-            </StackPanel>
-            <TextBlock DockPanel.Dock="Right"
-                       HorizontalAlignment="Right"
-                       VerticalAlignment="Center"
-                       FontStyle="Italic"
-                       Foreground="DarkOrange"
-                       Text="{x:Static language:Language.StockOrderUnsavedChanges}"
-                       Visibility="{Binding HasUnsavedChanges, Converter={StaticResource BoolToVisibility}}" />
-        </DockPanel>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="20" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <!-- Row 1: order header -->
-        <TabControl Grid.Row="1" Margin="0,0,0,10">
-            <TabItem Header="{x:Static language:Language.OrderOrderGroupOrderinformation}">
-                <Grid Margin="10">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="130" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="130" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="130" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
+            <!--#region Order: selection, actions and header-->
+            <Border Style="{StaticResource App.GridCard}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource App.CardToolbar}">
+                        <WrapPanel Orientation="Horizontal">
+                            <StackPanel Margin="0,0,16,0" Orientation="Horizontal">
+                                <Button Command="{Binding NewOrderCommand}"
+                                        Style="{DynamicResource ActionBarButtonStyle}"
+                                        ToolTip="{x:Static language:Language.toolbarButtonActionNew}">
+                                    <Image Style="{DynamicResource ToolBarAddIcon}" />
+                                </Button>
+                                <Button Command="{Binding DeleteOrderCommand}"
+                                        Style="{DynamicResource ActionBarButtonStyle}"
+                                        ToolTip="{x:Static language:Language.toolbarButtonActionDelete}">
+                                    <Image Style="{DynamicResource ToolBarDeleteIcon}" />
+                                </Button>
+                                <Button Command="{Binding SaveOrderCommand}"
+                                        Style="{DynamicResource ActionBarButtonStyle}"
+                                        ToolTip="{x:Static language:Language.toolbarButtonActionSave}">
+                                    <Image Style="{DynamicResource ToolBarSaveIcon}" />
+                                </Button>
+                                <Border Style="{DynamicResource ActionBarSeparatorStyle}" />
+                            </StackPanel>
+                            <controls:OrderSelector IsEnabled="{Binding CanSwitchOrder}">
+                                <controls:OrderSelector.SelectedOrderActions>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Command="{Binding ReopenOrderCommand}"
+                                                Style="{DynamicResource ActionBarButtonStyle}"
+                                                ToolTip="{x:Static language:Language.StockOrderReopenOrderTooltip}"
+                                                ToolTipService.ShowOnDisabled="True">
+                                            <Image Style="{DynamicResource ToolBarReopenIcon}" />
+                                        </Button>
+                                        <Button Command="{Binding CloseOrderCommand}"
+                                                Style="{DynamicResource ActionBarButtonStyle}"
+                                                ToolTip="{x:Static language:Language.StockOrderCloseOrderTooltip}"
+                                                ToolTipService.ShowOnDisabled="True">
+                                            <Image Style="{DynamicResource ToolBarCloseOrderIcon}" />
+                                        </Button>
+                                    </StackPanel>
+                                </controls:OrderSelector.SelectedOrderActions>
+                            </controls:OrderSelector>
+                        </WrapPanel>
+                    </Border>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,8,6" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderOrderSelectionSupplierLabel}" />
-                    <ComboBox Grid.Row="0" Grid.Column="1" Margin="0,0,12,6"
-                              ItemsSource="{Binding Suppliers}"
-                              DisplayMemberPath="Name"
-                              SelectedValuePath="Id"
-                              SelectedValue="{Binding EditableOrder.SupplierId, Mode=TwoWay}"
-                              IsEnabled="{Binding CanChangeSupplier}"
-                              ToolTip="{x:Static language:Language.StockOrderSupplierLockedTooltip}"
-                              ToolTipService.ShowOnDisabled="True" />
+                    <TabControl Margin="20,8,20,16" Style="{StaticResource App.TabControl}">
+                        <TabItem Header="{x:Static language:Language.OrderOrderGroupOrderinformation}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Grid.Column="2" Margin="0,0,8,6" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderOrderSelectionOrdernumberLabel}" />
-                    <TextBox Grid.Row="0" Grid.Column="3" Margin="0,0,12,6"
-                             Text="{Binding EditableOrder.OrderNumber, UpdateSourceTrigger=PropertyChanged}"
-                             IsEnabled="{Binding CanEditOrder}" />
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Style="{StaticResource OrderLabel}" Text="{x:Static language:Language.StockOrderOrderSelectionSupplierLabel}" />
+                                    <ComboBox MinHeight="38"
+                                              VerticalContentAlignment="Center"
+                                              DisplayMemberPath="Name"
+                                              IsEnabled="{Binding CanChangeSupplier}"
+                                              ItemsSource="{Binding Suppliers}"
+                                              SelectedValue="{Binding EditableOrder.SupplierId, Mode=TwoWay}"
+                                              SelectedValuePath="Id"
+                                              ToolTip="{x:Static language:Language.StockOrderSupplierLockedTooltip}"
+                                              ToolTipService.ShowOnDisabled="True" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="0,0,0,12">
+                                    <TextBlock Style="{StaticResource OrderLabel}" Text="{x:Static language:Language.StockOrderOrderSelectionOrdernumberLabel}" />
+                                    <TextBox IsEnabled="{Binding CanEditOrder}"
+                                             Style="{StaticResource App.TextBox}"
+                                             Text="{Binding EditableOrder.OrderNumber, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="4" Margin="0,0,0,12">
+                                    <TextBlock Style="{StaticResource OrderLabel}" Text="{x:Static language:Language.StockOrderOrderSelectionOrderdateLabel}" />
+                                    <DatePicker IsEnabled="{Binding CanEditOrder}"
+                                                SelectedDate="{Binding EditableOrder.OrderDate, Mode=TwoWay}"
+                                                Style="{StaticResource App.DatePicker}" />
+                                </StackPanel>
 
-                    <TextBlock Grid.Row="0" Grid.Column="4" Margin="0,0,8,6" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderOrderSelectionOrderdateLabel}" />
-                    <DatePicker Grid.Row="0" Grid.Column="5" Margin="0,0,0,6"
-                                SelectedDate="{Binding EditableOrder.OrderDate, Mode=TwoWay}"
-                                IsEnabled="{Binding CanEditOrder}" />
+                                <StackPanel Grid.Row="1">
+                                    <TextBlock Style="{StaticResource OrderLabel}" Text="{x:Static language:Language.StockOrderOrderSelectionCurrencyLabel}" />
+                                    <ComboBox MinHeight="38"
+                                              VerticalContentAlignment="Center"
+                                              DisplayMemberPath="CurrencyName"
+                                              IsEnabled="{Binding CanEditOrder}"
+                                              ItemsSource="{Binding Currencies}"
+                                              SelectedValue="{Binding EditableOrder.CurrencyId, Mode=TwoWay}"
+                                              SelectedValuePath="CurrencyId" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="2">
+                                    <TextBlock Style="{StaticResource OrderLabel}" Text="{x:Static language:Language.StockOrderOrderSelectionDeliverycostsLabel}" />
+                                    <TextBox HorizontalContentAlignment="Right"
+                                             IsEnabled="{Binding CanEditOrder}"
+                                             Style="{StaticResource App.TextBox}"
+                                             Text="{Binding EditableOrder.ShippingCosts, UpdateSourceTrigger=LostFocus, StringFormat={}{0:N2}}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="4">
+                                    <TextBlock Style="{StaticResource OrderLabel}" Text="{x:Static language:Language.StockOrderOrderSelectionOrdercostsLabel}" />
+                                    <TextBox HorizontalContentAlignment="Right"
+                                             IsEnabled="{Binding CanEditOrder}"
+                                             Style="{StaticResource App.TextBox}"
+                                             Text="{Binding EditableOrder.OrderCosts, UpdateSourceTrigger=LostFocus, StringFormat={}{0:N2}}" />
+                                </StackPanel>
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,8,6" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderOrderSelectionCurrencyLabel}" />
-                    <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,0,12,6"
-                              ItemsSource="{Binding Currencies}"
-                              DisplayMemberPath="CurrencyName"
-                              SelectedValuePath="CurrencyId"
-                              SelectedValue="{Binding EditableOrder.CurrencyId, Mode=TwoWay}"
-                              IsEnabled="{Binding CanEditOrder}" />
+                                <!-- Total of the order -->
+                                <Border Grid.Row="1"
+                                        Grid.Column="6"
+                                        Padding="14,0"
+                                        VerticalAlignment="Bottom"
+                                        Background="{DynamicResource App.SurfaceAlt}"
+                                        BorderBrush="{DynamicResource App.Border}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource App.Radius}"
+                                        MinHeight="38">
+                                    <DockPanel VerticalAlignment="Center">
+                                        <TextBlock DockPanel.Dock="Right"
+                                                   FontSize="16"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource App.Text}"
+                                                   Text="{Binding EditableOrder.GrandTotal, StringFormat={}{0:N2}}" />
+                                        <TextBlock Style="{StaticResource App.MutedText}"
+                                                   FontSize="13"
+                                                   VerticalAlignment="Center"
+                                                   Text="{x:Static language:Language.StockOrderTotalLabel}" />
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+                        </TabItem>
+                        <TabItem Header="{x:Static language:Language.OrderTabItemHeaderMemo}">
+                            <controls:RtfEditor Height="120"
+                                                IsEnabled="{Binding CanEditOrder}"
+                                                RtfText="{Binding EditableOrder.Memo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </TabItem>
+                    </TabControl>
+                </DockPanel>
+            </Border>
+            <!--#endregion-->
 
-                    <TextBlock Grid.Row="1" Grid.Column="2" Margin="0,0,8,6" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderOrderSelectionDeliverycostsLabel}" />
-                    <TextBox Grid.Row="1" Grid.Column="3" Margin="0,0,12,6"
-                             Text="{Binding EditableOrder.ShippingCosts, UpdateSourceTrigger=LostFocus, StringFormat={}{0:N2}}"
-                             IsEnabled="{Binding CanEditOrder}" />
+            <!--#region Product list (left) and order lines (right)-->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.3*" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Row="1" Grid.Column="4" Margin="0,0,8,6" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderOrderSelectionOrdercostsLabel}" />
-                    <TextBox Grid.Row="1" Grid.Column="5" Margin="0,0,0,6"
-                             Text="{Binding EditableOrder.OrderCosts, UpdateSourceTrigger=LostFocus, StringFormat={}{0:N2}}"
-                             IsEnabled="{Binding CanEditOrder}" />
+                <Border Style="{StaticResource App.GridCard}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Style="{StaticResource App.CardToolbar}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" MinWidth="132" MaxWidth="260" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Margin="4,0,14,0" VerticalAlignment="Center" Style="{StaticResource App.SectionTitle}" FontSize="16" Text="{x:Static language:Language.StockOrderProductsGroupTitle}" />
+                                    <Button Command="{Binding AddProductToOrderCommand}"
+                                            Style="{DynamicResource ActionBarButtonStyle}"
+                                            ToolTip="{x:Static language:Language.StockOrderMenuAddToOrder}">
+                                        <Image Style="{DynamicResource ToolBarAddProductToOrderIcon}" />
+                                    </Button>
+                                    <Border Style="{DynamicResource ActionBarSeparatorStyle}" />
+                                    <TextBlock Margin="4,0,8,0" VerticalAlignment="Center" Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.StockOrderOnlyShortages}" />
+                                    <ToggleButton VerticalAlignment="Center"
+                                                  IsChecked="{Binding ShowOnlyShortages, Mode=TwoWay}"
+                                                  Style="{StaticResource App.Switch}" />
+                                    <Button Margin="12,0,0,0"
+                                            MinHeight="32"
+                                            VerticalAlignment="Center"
+                                            Command="{Binding AddShortagesCommand}"
+                                            Content="{x:Static language:Language.StockOrderAddShortages}"
+                                            Style="{StaticResource App.SecondaryButton}" />
+                                </StackPanel>
+                                <!-- Search field, the same on every screen (KAN-321) -->
+                                <controls:SearchBox Grid.Column="2"
+                                                    Margin="12,0,0,0"
+                                                    Tag="{x:Static language:Language.SearchGridTag}"
+                                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                                    ToolTip="{x:Static language:Language.SearchGridTooltip}" />
+                            </Grid>
+                        </Border>
 
-                    <TextBlock Grid.Row="2" Grid.Column="4" Margin="0,0,8,0" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderTotalLabel}" />
-                    <TextBlock Grid.Row="2" Grid.Column="5" VerticalAlignment="Center" FontWeight="Bold" FontSize="14"
-                               Text="{Binding EditableOrder.GrandTotal, StringFormat={}{0:N2}}" />
-                </Grid>
-            </TabItem>
-            <TabItem Header="{x:Static language:Language.OrderTabItemHeaderMemo}">
-                <controls:RtfEditor Height="110"
-                                    Margin="5"
-                                    IsEnabled="{Binding CanEditOrder}"
-                                    RtfText="{Binding EditableOrder.Memo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-            </TabItem>
-        </TabControl>
-
-        <!-- Row 2: product list (left) and order lines (right) -->
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.3*" />
-                <ColumnDefinition Width="12" />
-                <ColumnDefinition Width="1*" />
-            </Grid.ColumnDefinitions>
-
-            <GroupBox Grid.Column="0" Header="{x:Static language:Language.StockOrderProductsGroupTitle}">
-                <Grid Margin="8">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <DockPanel Margin="0,0,0,8">
-                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                            <Button Style="{StaticResource ActionBarButtonStyle}"
-                                    Command="{Binding AddProductToOrderCommand}"
-                                    ToolTip="{x:Static language:Language.StockOrderMenuAddToOrder}">
-                                <Image Style="{DynamicResource ToolBarAddProductToOrderIcon}" />
-                            </Button>
-                            <TextBlock Margin="12,0,8,0" VerticalAlignment="Center" Text="{x:Static language:Language.StockOrderOnlyShortages}" />
-                            <ToggleButton VerticalAlignment="Center"
-                                          IsChecked="{Binding ShowOnlyShortages, Mode=TwoWay}"
-                                          Style="{StaticResource ToggleSwitchStyle}" />
-                            <Button Margin="12,0,0,0" Padding="8,3" VerticalAlignment="Center"
-                                    Command="{Binding AddShortagesCommand}"
-                                    Content="{x:Static language:Language.StockOrderAddShortages}" />
-                        </StackPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                            <!-- Search field, the same on every screen (KAN-321) -->
-                            <controls:SearchBox
-                                Width="280"
-                                VerticalAlignment="Center"
-                                Tag="{x:Static language:Language.SearchGridTag}"
-                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                ToolTip="{x:Static language:Language.SearchGridTooltip}" />
-                        </StackPanel>
+                        <syncfusion:SfDataGrid x:Name="ProductsGrid"
+                                               Margin="1,0,1,1"
+                                               AllowEditing="False"
+                                               AllowResizingColumns="True"
+                                               AllowSorting="True"
+                                               AllowTriStateSorting="True"
+                                               AutoExpandGroups="True"
+                                               AutoGenerateColumns="False"
+                                               ColumnSizer="Star"
+                                               GridContextMenuOpening="ProductsGrid_GridContextMenuOpening"
+                                               GroupCaptionTextFormat="{}{ColumnName}: {Key} ({ItemsCount})"
+                                               ItemsSource="{Binding ProductRows}"
+                                               NavigationMode="Row"
+                                               SelectedItem="{Binding SelectedProductRow, Mode=TwoWay}"
+                                               SelectionMode="Single"
+                                               Style="{StaticResource OrderGrid}">
+                            <syncfusion:SfDataGrid.GroupColumnDescriptions>
+                                <syncfusion:GroupColumnDescription ColumnName="GroupName" />
+                            </syncfusion:SfDataGrid.GroupColumnDescriptions>
+                            <syncfusion:SfDataGrid.InputBindings>
+                                <MouseBinding Command="{Binding AddProductToOrderCommand}" Gesture="LeftDoubleClick" />
+                                <KeyBinding Key="Enter" Command="{Binding AddProductToOrderCommand}" />
+                            </syncfusion:SfDataGrid.InputBindings>
+                            <syncfusion:SfDataGrid.RecordContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Command="{Binding DataGrid.DataContext.AddProductToOrderCommand}"
+                                              FontWeight="SemiBold"
+                                              Header="{x:Static language:Language.StockOrderMenuAddToOrder}" />
+                                </ContextMenu>
+                            </syncfusion:SfDataGrid.RecordContextMenu>
+                            <syncfusion:SfDataGrid.Columns>
+                                <!-- Grouped on category (KAN-336); hidden, its header text names the group: "Categorie: Lijm (5)" -->
+                                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.StockManagementDataGridHeaderCategory}" IsHidden="True" MappingName="GroupName" />
+                                <!-- Shortage icons, same rules and icons as the stock overview -->
+                                <syncfusion:GridTemplateColumn Width="26" AllowSorting="False" HeaderText="" MappingName="ShortInventory">
+                                    <syncfusion:GridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Image Margin="3">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Setter Property="Source" Value="{x:Null}" />
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding TempShortInventory, Converter={StaticResource GreaterThanZeroConverter}}" Value="True">
+                                                                <Setter Property="Source" Value="{DynamicResource tempshort}" />
+                                                                <Setter Property="ToolTip" Value="{x:Static language:Language.StockManagementDataGridValueTempShortWarning}" />
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding ShortInventory, Converter={StaticResource GreaterThanZeroConverter}}" Value="True">
+                                                                <Setter Property="Source" Value="{DynamicResource short}" />
+                                                                <Setter Property="ToolTip" Value="{x:Static language:Language.StockManagementDataGridValueShortWarning}" />
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                        </DataTemplate>
+                                    </syncfusion:GridTemplateColumn.CellTemplate>
+                                </syncfusion:GridTemplateColumn>
+                                <syncfusion:GridTextColumn Width="110" HeaderText="{x:Static language:Language.StockOrderProductGridHeaderProductCode}" MappingName="ProductCode" />
+                                <syncfusion:GridTextColumn Width="120" HeaderText="{x:Static language:Language.StockOrderProductDialogSupplierProductNumber}" MappingName="SupplierProductNumber" />
+                                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.StockOrderProductGridHeaderProductName}" MappingName="ProductName" />
+                                <syncfusion:GridNumericColumn Width="80" HeaderText="{x:Static language:Language.StockManagementDataGridHeaderMinimalStock}" MappingName="MinimalStock" NumberDecimalDigits="2" />
+                                <syncfusion:GridNumericColumn Width="80" HeaderText="{x:Static language:Language.StockOrderProductGridHeaderCurrentInventory}" MappingName="Inventory" NumberDecimalDigits="2" />
+                                <syncfusion:GridNumericColumn Width="80" HeaderText="{x:Static language:Language.StockManagementDataGridHeaderOrdered}" MappingName="TotalInOrder" NumberDecimalDigits="2" />
+                                <syncfusion:GridNumericColumn Width="80" HeaderText="{x:Static language:Language.StockOrderProductGridHeaderOrderQuantity}" MappingName="StandardOrderQuantity" NumberDecimalDigits="2" />
+                                <syncfusion:GridNumericColumn Width="80" HeaderText="{x:Static language:Language.StockOrderProductGridHeaderSuggested}" MappingName="SuggestedAmount" NumberDecimalDigits="2" />
+                            </syncfusion:SfDataGrid.Columns>
+                        </syncfusion:SfDataGrid>
                     </DockPanel>
+                </Border>
 
-                    <syncfusion:SfDataGrid x:Name="ProductsGrid"
-                                           Grid.Row="1"
-                                           ItemsSource="{Binding ProductRows}"
-                                           SelectedItem="{Binding SelectedProductRow, Mode=TwoWay}"
-                                           AutoGenerateColumns="False"
-                                           AllowEditing="False"
-                                           AllowResizingColumns="True"
-                                           AllowSorting="True"
-                                           AllowTriStateSorting="True"
-                                           AutoExpandGroups="True"
-                                           ColumnSizer="Star"
-                                           SelectionMode="Single"
-                                           NavigationMode="Row"
-                                           GridContextMenuOpening="ProductsGrid_GridContextMenuOpening">
-                        <syncfusion:SfDataGrid.GroupColumnDescriptions>
-                            <syncfusion:GroupColumnDescription ColumnName="GroupName" />
-                        </syncfusion:SfDataGrid.GroupColumnDescriptions>
-                        <syncfusion:SfDataGrid.InputBindings>
-                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding AddProductToOrderCommand}" />
-                            <KeyBinding Key="Enter" Command="{Binding AddProductToOrderCommand}" />
-                        </syncfusion:SfDataGrid.InputBindings>
-                        <syncfusion:SfDataGrid.RecordContextMenu>
-                            <ContextMenu>
-                                <MenuItem Header="{x:Static language:Language.StockOrderMenuAddToOrder}"
-                                          FontWeight="SemiBold"
-                                          Command="{Binding DataGrid.DataContext.AddProductToOrderCommand}" />
-                            </ContextMenu>
-                        </syncfusion:SfDataGrid.RecordContextMenu>
-                        <syncfusion:SfDataGrid.Columns>
-                            <!-- Shortage icons, same rules and icons as the stock overview -->
-                            <syncfusion:GridTemplateColumn MappingName="ShortInventory" HeaderText="" Width="26" AllowSorting="False">
-                                <syncfusion:GridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Image Margin="3">
-                                            <Image.Style>
-                                                <Style TargetType="Image">
-                                                    <Setter Property="Source" Value="{x:Null}" />
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding TempShortInventory, Converter={StaticResource GreaterThanZeroConverter}}" Value="True">
-                                                            <Setter Property="Source" Value="{DynamicResource tempshort}" />
-                                                            <Setter Property="ToolTip" Value="{x:Static language:Language.StockManagementDataGridValueTempShortWarning}" />
-                                                            <Setter Property="Visibility" Value="Visible" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding ShortInventory, Converter={StaticResource GreaterThanZeroConverter}}" Value="True">
-                                                            <Setter Property="Source" Value="{DynamicResource short}" />
-                                                            <Setter Property="ToolTip" Value="{x:Static language:Language.StockManagementDataGridValueShortWarning}" />
-                                                            <Setter Property="Visibility" Value="Visible" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Image.Style>
-                                        </Image>
-                                    </DataTemplate>
-                                </syncfusion:GridTemplateColumn.CellTemplate>
-                            </syncfusion:GridTemplateColumn>
-                            <syncfusion:GridTextColumn MappingName="ProductCode" HeaderText="{x:Static language:Language.StockOrderProductGridHeaderProductCode}" Width="110" />
-                            <syncfusion:GridTextColumn MappingName="SupplierProductNumber" HeaderText="{x:Static language:Language.StockOrderProductDialogSupplierProductNumber}" Width="120" />
-                            <syncfusion:GridTextColumn MappingName="ProductName" HeaderText="{x:Static language:Language.StockOrderProductGridHeaderProductName}" />
-                            <syncfusion:GridNumericColumn MappingName="MinimalStock" HeaderText="{x:Static language:Language.StockManagementDataGridHeaderMinimalStock}" NumberDecimalDigits="2" Width="80" />
-                            <syncfusion:GridNumericColumn MappingName="Inventory" HeaderText="{x:Static language:Language.StockOrderProductGridHeaderCurrentInventory}" NumberDecimalDigits="2" Width="80" />
-                            <syncfusion:GridNumericColumn MappingName="TotalInOrder" HeaderText="{x:Static language:Language.StockManagementDataGridHeaderOrdered}" NumberDecimalDigits="2" Width="80" />
-                            <syncfusion:GridNumericColumn MappingName="StandardOrderQuantity" HeaderText="{x:Static language:Language.StockOrderProductGridHeaderOrderQuantity}" NumberDecimalDigits="2" Width="80" />
-                            <syncfusion:GridNumericColumn MappingName="SuggestedAmount" HeaderText="{x:Static language:Language.StockOrderProductGridHeaderSuggested}" NumberDecimalDigits="2" Width="80" />
-                        </syncfusion:SfDataGrid.Columns>
-                    </syncfusion:SfDataGrid>
-                </Grid>
-            </GroupBox>
-
-            <GroupBox Grid.Column="2" Header="{x:Static language:Language.StockOrderLinesGroupTitle}">
-                <syncfusion:SfDataGrid x:Name="OrderLinesGrid"
-                                       Margin="8"
-                                       ItemsSource="{Binding OrderLines}"
-                                       SelectedItem="{Binding SelectedOrderLine, Mode=TwoWay}"
-                                       AutoGenerateColumns="False"
-                                       AllowEditing="{Binding CanEditOrder}"
-                                       EditTrigger="OnTap"
-                                       AllowResizingColumns="True"
-                                       AllowSorting="True"
-                                       ColumnSizer="Star"
-                                       SelectionMode="Single"
-                                       NavigationMode="Cell"
-                                       CurrentCellBeginEdit="OrderLinesGrid_CurrentCellBeginEdit"
-                                       GridContextMenuOpening="OrderLinesGrid_GridContextMenuOpening">
-                    <syncfusion:SfDataGrid.RowStyle>
-                        <Style TargetType="syncfusion:VirtualizingCellsControl">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Closed}" Value="True">
-                                    <Setter Property="Foreground" Value="Gray" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </syncfusion:SfDataGrid.RowStyle>
-                    <syncfusion:SfDataGrid.RecordContextMenu>
-                        <ContextMenu>
-                            <MenuItem Header="{x:Static language:Language.StockReceiptMenuEditSupplierData}"
-                                      Command="{Binding DataGrid.DataContext.EditLineSupplierDataCommand}" />
-                            <Separator />
-                            <MenuItem Header="{x:Static language:Language.StockOrderMenuDeleteLine}"
-                                      Command="{Binding DataGrid.DataContext.DeleteOrderLineCommand}" />
-                        </ContextMenu>
-                    </syncfusion:SfDataGrid.RecordContextMenu>
-                    <syncfusion:SfDataGrid.Columns>
-                        <syncfusion:GridTextColumn MappingName="DisplayProductNumber" HeaderText="{x:Static language:Language.StockOrderProductDialogSupplierProductNumber}" AllowEditing="False" Width="110" />
-                        <syncfusion:GridTextColumn MappingName="DisplayProductDescription" HeaderText="{x:Static language:Language.StockOrderProductDialogSupplierProductName}" AllowEditing="False" />
-                        <syncfusion:GridNumericColumn MappingName="Amount" HeaderText="{x:Static language:Language.StockOrderLineGridHeaderOrderedAmount}" NumberDecimalDigits="2" Width="80" />
-                        <syncfusion:GridNumericColumn MappingName="Price" HeaderText="{x:Static language:Language.StockOrderLineGridHeaderProductPrice}" NumberDecimalDigits="2" Width="85" />
-                        <syncfusion:GridNumericColumn MappingName="RealRowTotal" HeaderText="{x:Static language:Language.StockOrderLineGridHeaderRowTotal}" AllowEditing="False" NumberDecimalDigits="2" Width="90" />
-                        <syncfusion:GridNumericColumn MappingName="Received" HeaderText="{x:Static language:Language.StockReceiptAlreadyReceivedLabel}" AllowEditing="False" NumberDecimalDigits="2" Width="80" />
-                    </syncfusion:SfDataGrid.Columns>
-                </syncfusion:SfDataGrid>
-            </GroupBox>
+                <Border Grid.Column="2" Style="{StaticResource App.GridCard}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Style="{StaticResource App.CardToolbar}">
+                            <TextBlock MinHeight="32" Margin="4,0,0,0" Padding="0,5,0,0" Style="{StaticResource App.SectionTitle}" FontSize="16" Text="{x:Static language:Language.StockOrderLinesGroupTitle}" />
+                        </Border>
+                        <syncfusion:SfDataGrid x:Name="OrderLinesGrid"
+                                               Margin="1,0,1,1"
+                                               AllowEditing="{Binding CanEditOrder}"
+                                               AllowResizingColumns="True"
+                                               AllowSorting="True"
+                                               AutoGenerateColumns="False"
+                                               ColumnSizer="Star"
+                                               CurrentCellBeginEdit="OrderLinesGrid_CurrentCellBeginEdit"
+                                               EditTrigger="OnTap"
+                                               GridContextMenuOpening="OrderLinesGrid_GridContextMenuOpening"
+                                               ItemsSource="{Binding OrderLines}"
+                                               NavigationMode="Cell"
+                                               SelectedItem="{Binding SelectedOrderLine, Mode=TwoWay}"
+                                               SelectionMode="Single"
+                                               Style="{StaticResource OrderGrid}">
+                            <syncfusion:SfDataGrid.RowStyle>
+                                <Style TargetType="syncfusion:VirtualizingCellsControl">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Closed}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource App.TextMuted}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </syncfusion:SfDataGrid.RowStyle>
+                            <syncfusion:SfDataGrid.RecordContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Command="{Binding DataGrid.DataContext.EditLineSupplierDataCommand}"
+                                              Header="{x:Static language:Language.StockReceiptMenuEditSupplierData}" />
+                                    <Separator />
+                                    <MenuItem Command="{Binding DataGrid.DataContext.DeleteOrderLineCommand}"
+                                              Header="{x:Static language:Language.StockOrderMenuDeleteLine}" />
+                                </ContextMenu>
+                            </syncfusion:SfDataGrid.RecordContextMenu>
+                            <syncfusion:SfDataGrid.Columns>
+                                <syncfusion:GridTextColumn Width="110" AllowEditing="False" HeaderText="{x:Static language:Language.StockOrderProductDialogSupplierProductNumber}" MappingName="DisplayProductNumber" />
+                                <syncfusion:GridTextColumn AllowEditing="False" HeaderText="{x:Static language:Language.StockOrderProductDialogSupplierProductName}" MappingName="DisplayProductDescription" />
+                                <syncfusion:GridNumericColumn Width="80" HeaderText="{x:Static language:Language.StockOrderLineGridHeaderOrderedAmount}" MappingName="Amount" NumberDecimalDigits="2" />
+                                <syncfusion:GridNumericColumn Width="85" HeaderText="{x:Static language:Language.StockOrderLineGridHeaderProductPrice}" MappingName="Price" NumberDecimalDigits="2" />
+                                <syncfusion:GridNumericColumn Width="90" AllowEditing="False" HeaderText="{x:Static language:Language.StockOrderLineGridHeaderRowTotal}" MappingName="RealRowTotal" NumberDecimalDigits="2" />
+                                <syncfusion:GridNumericColumn Width="80" AllowEditing="False" HeaderText="{x:Static language:Language.StockReceiptAlreadyReceivedLabel}" MappingName="Received" NumberDecimalDigits="2" />
+                            </syncfusion:SfDataGrid.Columns>
+                        </syncfusion:SfDataGrid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+            <!--#endregion-->
         </Grid>
-    </Grid>
+    </controls:AppPage>
 </UserControl>

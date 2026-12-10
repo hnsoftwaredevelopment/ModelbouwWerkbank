@@ -38,7 +38,7 @@ public class StockOrderViewModelTests
 		_products.Setup( s => s.GetAllProductsAsync() ).ReturnsAsync( () => new List<ProductModel> { Product5(), Product8() } );
 		_stock.Setup( s => s.GetCompleteInventoryAsync() ).ReturnsAsync( () => new List<StockManagementModel>
 		{
-			new() { ProductId = 5, ProductInventory = 6, ProductInOrder = 0, ProductMinimalStock = 10 },
+			new() { ProductId = 5, ProductInventory = 6, ProductInOrder = 0, ProductMinimalStock = 10, ProductCategory = @"Materiaal \ Hout" },
 			new() { ProductId = 8, ProductInventory = 5, ProductInOrder = 0, ProductMinimalStock = 2 }
 		} );
 		_suppliers.Setup( s => s.GetAllSuppliersAsync() ).ReturnsAsync( new List<SupplierModel> { Cornwall, Other } );
@@ -132,7 +132,7 @@ public class StockOrderViewModelTests
 	}
 
 	[TestMethod]
-	public async Task SelectingSupplier_GroupsProductsAndShowsSupplierArticleNumber()
+	public async Task SelectingSupplier_MarksItsProductsAndShowsSupplierArticleNumber()
 	{
 		await CreateAsync();
 
@@ -140,9 +140,20 @@ public class StockOrderViewModelTests
 
 		Assert.IsTrue( Row( 5 ).IsFromSelectedSupplier );
 		Assert.AreEqual( "CW-DOW3", Row( 5 ).SupplierProductNumber );
-		Assert.AreEqual( Lang.StockOrderGroupSupplierProducts, Row( 5 ).GroupName );
 		Assert.IsFalse( Row( 8 ).IsFromSelectedSupplier );
-		Assert.AreEqual( Lang.StockOrderGroupOtherProducts, Row( 8 ).GroupName );
+	}
+
+	[TestMethod]
+	public async Task ProductsAreGroupedOnCategory_AlsoAfterChoosingASupplier()
+	{
+		await CreateAsync();
+
+		Assert.AreEqual( @"Materiaal \ Hout", Row( 5 ).GroupName );
+		Assert.AreEqual( Lang.StockOrderGroupNoCategory, Row( 8 ).GroupName, "A product without a category gets its own group." );
+
+		_vm.EditableOrder.SupplierId = 1;
+
+		Assert.AreEqual( @"Materiaal \ Hout", Row( 5 ).GroupName, "The supplier no longer decides the group (KAN-336)." );
 	}
 
 	[TestMethod]

@@ -1,110 +1,136 @@
-<UserControl x:Class="Modelbouwer.Views.StockReceiptView"
+﻿<UserControl x:Class="Modelbouwer.Views.StockReceiptView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Modelbouwer.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
              xmlns:viewmodels="clr-namespace:Modelbouwer.ViewModels"
-             xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
-             xmlns:controls="clr-namespace:Modelbouwer.Controls"
-             mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance Type=viewmodels:StockReceiptViewModel}">
-    <Grid Margin="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+             d:DataContext="{d:DesignInstance Type=viewmodels:StockReceiptViewModel}"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch"
+             mc:Ignorable="d">
 
-        <!-- Order selection (shared with the order screen, KAN-104) -->
-        <controls:OrderSelector Grid.Row="0" Margin="0,0,0,10" />
+    <!-- KAN-104/KAN-336: choose an order, then receive its open lines -->
+    <controls:AppPage
+        Breadcrumb="{x:Static language:Language.navigation_Inventory_MainItem_Label}"
+        PageTitle="{x:Static language:Language.navigation_Inventory_SubItem_Receipt_Label}"
+        Subtitle="{x:Static language:Language.navigation_Inventory_SubItem_Receipt_Tooltip}">
 
-        <!-- Toolbar: same actions as the context menu, for users who look for a button -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-            <Button
-                Style="{StaticResource ActionBarButtonStyle}"
-                Command="{Binding ActivateLineCommand}"
-                ToolTip="{x:Static language:Language.StockReceiptMenuReceive}">
-                <Image Style="{DynamicResource ToolBarReceiveIcon}" />
-            </Button>
-            <Button Margin="8,0,0,0"
-                    Padding="10,4"
-                    VerticalAlignment="Center"
-                    Command="{Binding ReceiveAllCommand}"
-                    Content="{x:Static language:Language.StockReceiptMenuReceiveAll}" />
-        </StackPanel>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="20" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <GroupBox Grid.Row="2" Header="{x:Static language:Language.StockReceiptOpenLinesGroupTitle}">
-            <syncfusion:SfDataGrid x:Name="OrderLinesGrid"
-                                   ItemsSource="{Binding OpenOrderLines}"
-                                   SelectedItem="{Binding SelectedOrderLine, Mode=TwoWay}"
-                                   AutoGenerateColumns="False"
-                                   AllowDraggingColumns="True"
-                                   AllowGrouping="False"
-                                   AllowResizingColumns="True"
-                                   AllowSorting="True"
-                                   AllowTriStateSorting="True"
-                                   AllowEditing="False"
-                                   ColumnSizer="Star"
-                                   SelectionMode="Single"
-                                   NavigationMode="Row"
-                                   GridContextMenuOpening="OrderLinesGrid_GridContextMenuOpening">
-                <syncfusion:SfDataGrid.RowStyle>
-                    <Style TargetType="syncfusion:VirtualizingCellsControl">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Closed}" Value="True">
-                                <Setter Property="Foreground" Value="Gray" />
-                                <Setter Property="ToolTip" Value="{x:Static language:Language.StockReceiptClosedOrderLineTooltip}" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </syncfusion:SfDataGrid.RowStyle>
-                <syncfusion:SfDataGrid.InputBindings>
-                    <!-- Open line: receive. Closed line: adjust the registered receipt. -->
-                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ActivateLineCommand}" />
-                    <KeyBinding Key="Enter" Command="{Binding ActivateLineCommand}" />
-                </syncfusion:SfDataGrid.InputBindings>
-                <syncfusion:SfDataGrid.RecordContextMenu>
-                    <ContextMenu>
-                        <!-- Actions on the selected line -->
-                        <MenuItem Header="{x:Static language:Language.StockReceiptMenuReceive}"
-                                  FontWeight="SemiBold"
-                                  Command="{Binding DataGrid.DataContext.ReceiveLineCommand}" />
-                        <MenuItem Header="{x:Static language:Language.StockReceiptMenuCorrect}"
-                                  Command="{Binding DataGrid.DataContext.CorrectReceiptCommand}" />
-                        <MenuItem Header="{x:Static language:Language.StockReceiptMenuCancelRemainder}"
-                                  Command="{Binding DataGrid.DataContext.CancelRemainderCommand}" />
-                        <MenuItem Header="{x:Static language:Language.StockReceiptMenuEditSupplierData}"
-                                  Command="{Binding DataGrid.DataContext.EditSupplierDataCommand}" />
-                        <Separator />
-                        <!-- Action on the whole order -->
-                        <MenuItem Header="{x:Static language:Language.StockReceiptMenuReceiveAll}"
-                                  Command="{Binding DataGrid.DataContext.ReceiveAllCommand}" />
-                    </ContextMenu>
-                </syncfusion:SfDataGrid.RecordContextMenu>
-                <syncfusion:SfDataGrid.Columns>
-                    <syncfusion:GridTextColumn MappingName="DisplayProductNumber"
-                                               HeaderText="{x:Static language:Language.StockReceiptProductNumberLabel}"
-                                               Width="160" />
-                    <syncfusion:GridTextColumn MappingName="DisplayProductDescription"
-                                               HeaderText="{x:Static language:Language.StockReceiptDescriptionLabel}" />
-                    <syncfusion:GridNumericColumn MappingName="Amount"
-                                                  HeaderText="{x:Static language:Language.StockReceiptOrderedAmountLabel}"
-                                                  HorizontalHeaderContentAlignment="Right"
-                                                  NumberDecimalDigits="0"
-                                                  Width="110" />
-                    <syncfusion:GridNumericColumn MappingName="Received"
-                                                  HeaderText="{x:Static language:Language.StockReceiptAlreadyReceivedLabel}"
-                                                  HorizontalHeaderContentAlignment="Right"
-                                                  NumberDecimalDigits="0"
-                                                  Width="120" />
-                    <syncfusion:GridNumericColumn MappingName="OpenAmount"
-                                                  HeaderText="{x:Static language:Language.StockReceiptOpenAmountLabel}"
-                                                  HorizontalHeaderContentAlignment="Right"
-                                                  NumberDecimalDigits="0"
-                                                  Width="110" />
-                </syncfusion:SfDataGrid.Columns>
-            </syncfusion:SfDataGrid>
-        </GroupBox>
-    </Grid>
+            <!-- Order selection (shared with the order screen, KAN-104) -->
+            <Border Style="{StaticResource App.GridCard}">
+                <Border Style="{StaticResource App.CardToolbar}" BorderThickness="0">
+                    <controls:OrderSelector Margin="4,0,0,0" />
+                </Border>
+            </Border>
+
+            <Border Grid.Row="2" Style="{StaticResource App.GridCard}">
+                <DockPanel>
+                    <!-- Toolbar: same actions as the context menu, for users who look for a button -->
+                    <Border DockPanel.Dock="Top" Style="{StaticResource App.CardToolbar}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Margin="4,0,14,0" VerticalAlignment="Center" Style="{StaticResource App.SectionTitle}" FontSize="16" Text="{x:Static language:Language.StockReceiptOpenLinesGroupTitle}" />
+                            <Button Command="{Binding ActivateLineCommand}"
+                                    Style="{DynamicResource ActionBarButtonStyle}"
+                                    ToolTip="{x:Static language:Language.StockReceiptMenuReceive}">
+                                <Image Style="{DynamicResource ToolBarReceiveIcon}" />
+                            </Button>
+                            <Button Margin="10,0,0,0"
+                                    MinHeight="32"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding ReceiveAllCommand}"
+                                    Content="{x:Static language:Language.StockReceiptMenuReceiveAll}"
+                                    Style="{StaticResource App.SecondaryButton}" />
+                        </StackPanel>
+                    </Border>
+
+                    <syncfusion:SfDataGrid x:Name="OrderLinesGrid"
+                                           Margin="1,0,1,1"
+                                           AllowDraggingColumns="True"
+                                           AllowEditing="False"
+                                           AllowGrouping="False"
+                                           AllowResizingColumns="True"
+                                           AllowSorting="True"
+                                           AllowTriStateSorting="True"
+                                           AutoGenerateColumns="False"
+                                           BorderThickness="0"
+                                           ColumnSizer="Star"
+                                           CurrentCellBorderThickness="0"
+                                           GridContextMenuOpening="OrderLinesGrid_GridContextMenuOpening"
+                                           GridLinesVisibility="Horizontal"
+                                           HeaderRowHeight="38"
+                                           ItemsSource="{Binding OpenOrderLines}"
+                                           NavigationMode="Row"
+                                           RowHeight="38"
+                                           RowSelectionBrush="{DynamicResource App.AccentSoft}"
+                                           SelectedItem="{Binding SelectedOrderLine, Mode=TwoWay}"
+                                           SelectionMode="Single">
+                        <syncfusion:SfDataGrid.RowStyle>
+                            <Style TargetType="syncfusion:VirtualizingCellsControl">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Closed}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource App.TextMuted}" />
+                                        <Setter Property="ToolTip" Value="{x:Static language:Language.StockReceiptClosedOrderLineTooltip}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </syncfusion:SfDataGrid.RowStyle>
+                        <syncfusion:SfDataGrid.InputBindings>
+                            <!-- Open line: receive. Closed line: adjust the registered receipt. -->
+                            <MouseBinding Command="{Binding ActivateLineCommand}" Gesture="LeftDoubleClick" />
+                            <KeyBinding Key="Enter" Command="{Binding ActivateLineCommand}" />
+                        </syncfusion:SfDataGrid.InputBindings>
+                        <syncfusion:SfDataGrid.RecordContextMenu>
+                            <ContextMenu>
+                                <!-- Actions on the selected line -->
+                                <MenuItem Command="{Binding DataGrid.DataContext.ReceiveLineCommand}"
+                                          FontWeight="SemiBold"
+                                          Header="{x:Static language:Language.StockReceiptMenuReceive}" />
+                                <MenuItem Command="{Binding DataGrid.DataContext.CorrectReceiptCommand}"
+                                          Header="{x:Static language:Language.StockReceiptMenuCorrect}" />
+                                <MenuItem Command="{Binding DataGrid.DataContext.CancelRemainderCommand}"
+                                          Header="{x:Static language:Language.StockReceiptMenuCancelRemainder}" />
+                                <MenuItem Command="{Binding DataGrid.DataContext.EditSupplierDataCommand}"
+                                          Header="{x:Static language:Language.StockReceiptMenuEditSupplierData}" />
+                                <Separator />
+                                <!-- Action on the whole order -->
+                                <MenuItem Command="{Binding DataGrid.DataContext.ReceiveAllCommand}"
+                                          Header="{x:Static language:Language.StockReceiptMenuReceiveAll}" />
+                            </ContextMenu>
+                        </syncfusion:SfDataGrid.RecordContextMenu>
+                        <syncfusion:SfDataGrid.Columns>
+                            <syncfusion:GridTextColumn Width="160"
+                                                       HeaderText="{x:Static language:Language.StockReceiptProductNumberLabel}"
+                                                       MappingName="DisplayProductNumber" />
+                            <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.StockReceiptDescriptionLabel}"
+                                                       MappingName="DisplayProductDescription" />
+                            <syncfusion:GridNumericColumn Width="110"
+                                                          HeaderText="{x:Static language:Language.StockReceiptOrderedAmountLabel}"
+                                                          HorizontalHeaderContentAlignment="Right"
+                                                          MappingName="Amount"
+                                                          NumberDecimalDigits="0" />
+                            <syncfusion:GridNumericColumn Width="120"
+                                                          HeaderText="{x:Static language:Language.StockReceiptAlreadyReceivedLabel}"
+                                                          HorizontalHeaderContentAlignment="Right"
+                                                          MappingName="Received"
+                                                          NumberDecimalDigits="0" />
+                            <syncfusion:GridNumericColumn Width="110"
+                                                          HeaderText="{x:Static language:Language.StockReceiptOpenAmountLabel}"
+                                                          HorizontalHeaderContentAlignment="Right"
+                                                          MappingName="OpenAmount"
+                                                          NumberDecimalDigits="0" />
+                        </syncfusion:SfDataGrid.Columns>
+                    </syncfusion:SfDataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </controls:AppPage>
 </UserControl>
