@@ -73,12 +73,17 @@
                 <TabItem Header="{x:Static language:Language.metadataProjectDetailTabGeneralTitle}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="0,0,8,0">
-                            <Grid>
+                            <!-- Narrower than 560 px: the image moves under the fields, so the fields get the full width -->
+                            <Grid helpers:NarrowLayout.Threshold="560">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="20" />
                                     <ColumnDefinition Width="170" />
                                 </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
 
                                 <StackPanel>
                                     <Grid>
@@ -185,6 +190,7 @@
                                 <!-- Image with its own add, rotate and delete buttons -->
                                 <controls:ImageEditor
                                     Grid.Column="2"
+                                    helpers:NarrowLayout.MoveBelow="True"
                                     VerticalAlignment="Top"
                                     AddImageCommand="{Binding AddImageCommand}"
                                     DeleteImageCommand="{Binding DeleteImageCommand}"
