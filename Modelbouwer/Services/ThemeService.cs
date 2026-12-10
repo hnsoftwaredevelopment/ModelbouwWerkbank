@@ -68,7 +68,14 @@ public static class ThemeService
 		ReplaceThemeDictionary( app.Resources, dictionary );
 		ApplySyncfusionTheme( GetSyncfusionTheme( theme ), dictionary );
 		Current = theme;
+		ThemeChanged?.Invoke( null, EventArgs.Empty );
 	}
+
+	/// <summary>
+	/// Raised after a theme is applied. For colours that are not a DynamicResource, such as the palette of the
+	/// doughnut charts (KAN-343).
+	/// </summary>
+	public static event EventHandler? ThemeChanged;
 
 	private static void ApplySyncfusionTheme( string name, ResourceDictionary colours )
 	{

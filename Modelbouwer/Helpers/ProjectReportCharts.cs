@@ -11,7 +11,8 @@ namespace Modelbouwer.Helpers;
 public sealed record ReportChartPoint( string Category, double Value, string DisplayValue );
 
 /// <summary>One series of a column chart. Stacked series of one chart are drawn on top of each other.</summary>
-public sealed record ReportChartSeries( string Label, Color Color, IReadOnlyList<ReportChartPoint> Points, bool Stacked = false );
+/// <remarks>KAN-343: ColorKey is the theme resource for the colour; Color is the fallback without a running application.</remarks>
+public sealed record ReportChartSeries( string Label, Color Color, IReadOnlyList<ReportChartPoint> Points, bool Stacked = false, string? ColorKey = null );
 
 /// <summary>
 /// The column charts of the project reports, shared by Overzichten and the Grafieken tab of the project screen (KAN-151).
@@ -23,6 +24,11 @@ public static class ProjectReportCharts
 	/// <summary>Reserved for hours: not in <see cref="Palette"/>, so the hours series never shares a colour with a product series.</summary>
 	internal static readonly Color HoursColor = Color.FromRgb( 30, 110, 60 );
 	private static readonly Color OtherColor = Color.FromRgb( 111, 125, 142 );
+
+	// Theme resources for the fixed colours (KAN-343)
+	internal const string MaterialKey = "App.Chart.Material";
+	internal const string HoursKey = "App.Chart.Hours";
+	internal const string OtherKey = "App.Chart.Other";
 
 	/// <summary>Number of products the declarations chart shows by name; the rest is grouped as "other".</summary>
 	internal const int DeclarationTopProducts = 8;
@@ -55,7 +61,7 @@ public static class ProjectReportCharts
 			var points = years
 				.Select( year => HoursPoint( year.ToString( CultureInfo.CurrentCulture ), rows.Where( item => item.Year == year && item.Month == month ).Sum( item => item.Hours ) ) )
 				.ToList();
-			series.Add( new ReportChartSeries( label, colors [ index % colors.Length ], points ) );
+			series.Add( new ReportChartSeries( label, colors [ index % colors.Length ], points, ColorKey: ThemeChartPalette.Key( index ) ) );
 		}
 
 		return series;
@@ -73,7 +79,8 @@ public static class ProjectReportCharts
 			.Select( ( worktype, index ) => new ReportChartSeries(
 				worktype,
 				colors [ index % colors.Length ],
-				groups.Select( group => HoursPoint( group, rows.Where( item => item.Name == worktype && GroupOf( item ) == group ).Sum( item => item.Hours ) ) ).ToList() ) )
+				groups.Select( group => HoursPoint( group, rows.Where( item => item.Name == worktype && GroupOf( item ) == group ).Sum( item => item.Hours ) ) ).ToList(),
+				ColorKey: ThemeChartPalette.Key( index ) ) )
 			.ToList();
 	}
 
@@ -90,14 +97,14 @@ public static class ProjectReportCharts
 		{
 			new( Lang.ProjectReportsMaterialCostsHeader, MaterialColor,
 				groups.Select( group => CurrencyPoint( group, rows.Where( item => GroupOf( item ) == group ).Sum( item => item.MaterialCosts ) ) ).ToList(),
-				Stacked: true )
+				Stacked: true, ColorKey: MaterialKey )
 		};
 
 		if ( includeHoursInCosts )
 		{
 			series.Add( new ReportChartSeries( Lang.ProjectReportsTimeCostsHeader, HoursColor,
 				groups.Select( group => CurrencyPoint( group, rows.Where( item => GroupOf( item ) == group ).Sum( item => item.TimeCosts ) ) ).ToList(),
-				Stacked: true ) );
+				Stacked: true, ColorKey: HoursKey ) );
 		}
 
 		return series;
@@ -129,7 +136,8 @@ public static class ProjectReportCharts
 			.Select( ( product, index ) => new ReportChartSeries(
 				product,
 				colors [ index % colors.Length ],
-				allCategories.Select( category => CurrencyPoint( category, rows.Where( item => item.CategoryName == category && item.ProductName == product ).Sum( item => item.TotalCosts ) ) ).ToList() ) )
+				allCategories.Select( category => CurrencyPoint( category, rows.Where( item => item.CategoryName == category && item.ProductName == product ).Sum( item => item.TotalCosts ) ) ).ToList(),
+				ColorKey: ThemeChartPalette.Key( index ) ) )
 			.ToList();
 
 		var otherValues = allCategories
@@ -137,10 +145,10 @@ public static class ProjectReportCharts
 			.ToArray();
 
 		if ( otherValues.Any( value => value > 0 ) )
-			series.Add( new ReportChartSeries( Lang.ProjectReportsOtherProducts, OtherColor, allCategories.Select( ( category, index ) => CurrencyPoint( category, otherValues [ index ] ) ).ToList() ) );
+			series.Add( new ReportChartSeries( Lang.ProjectReportsOtherProducts, OtherColor, allCategories.Select( ( category, index ) => CurrencyPoint( category, otherValues [ index ] ) ).ToList(), ColorKey: OtherKey ) );
 
 		if ( showHours )
-			series.Add( new ReportChartSeries( Lang.ProjectReportsTimeCostsHeader, HoursColor, allCategories.Select( category => CurrencyPoint( category, category == hoursCategory ? hoursCosts : 0 ) ).ToList() ) );
+			series.Add( new ReportChartSeries( Lang.ProjectReportsTimeCostsHeader, HoursColor, allCategories.Select( category => CurrencyPoint( category, category == hoursCategory ? hoursCosts : 0 ) ).ToList(), ColorKey: HoursKey ) );
 
 		return series;
 	}
@@ -159,7 +167,11 @@ public static class ProjectReportCharts
 			column.ItemsSource = item.Points;
 			column.XBindingPath = nameof( ReportChartPoint.Category );
 			column.YBindingPath = nameof( ReportChartPoint.Value );
-			column.Interior = new SolidColorBrush( item.Color );
+			// The theme colour as DynamicResource, so the chart follows a theme switch (KAN-343)
+			if ( item.ColorKey != null && Application.Current?.TryFindResource( item.ColorKey ) is Brush )
+				column.SetResourceReference( ChartSeriesBase.InteriorProperty, item.ColorKey );
+			else
+				column.Interior = new SolidColorBrush( item.Color );
 			column.EnableAnimation = true;
 			column.AnimationDuration = TimeSpan.FromMilliseconds( 700 );
 			column.ShowTooltip = true;
@@ -202,8 +214,8 @@ public static class ProjectReportCharts
 	{
 		var border = new FrameworkElementFactory( typeof( Border ) );
 		border.SetValue( Border.PaddingProperty, new Thickness( 8, 6, 8, 6 ) );
-		border.SetValue( Border.BackgroundProperty, new SolidColorBrush( Color.FromRgb( 245, 245, 245 ) ) );
-		border.SetValue( Border.BorderBrushProperty, new SolidColorBrush( Color.FromRgb( 24, 58, 90 ) ) );
+		border.SetResourceReference( Border.BackgroundProperty, "App.Surface" );
+		border.SetResourceReference( Border.BorderBrushProperty, "App.Border" );
 		border.SetValue( Border.BorderThicknessProperty, new Thickness( 1 ) );
 		border.SetValue( Border.CornerRadiusProperty, new CornerRadius( 3 ) );
 
@@ -212,19 +224,19 @@ public static class ProjectReportCharts
 
 		var seriesLabel = new FrameworkElementFactory( typeof( TextBlock ) );
 		seriesLabel.SetValue( TextBlock.FontWeightProperty, FontWeights.SemiBold );
-		seriesLabel.SetValue( TextBlock.ForegroundProperty, new SolidColorBrush( Color.FromRgb( 31, 53, 80 ) ) );
+		seriesLabel.SetResourceReference( TextBlock.ForegroundProperty, "App.Text" );
 		seriesLabel.SetBinding( TextBlock.TextProperty, new Binding( "Series.Label" ) );
 		stack.AppendChild( seriesLabel );
 
 		var category = new FrameworkElementFactory( typeof( TextBlock ) );
 		category.SetValue( FrameworkElement.MarginProperty, new Thickness( 0, 5, 0, 0 ) );
-		category.SetValue( TextBlock.ForegroundProperty, new SolidColorBrush( Color.FromRgb( 67, 86, 106 ) ) );
+		category.SetResourceReference( TextBlock.ForegroundProperty, "App.TextMuted" );
 		category.SetBinding( TextBlock.TextProperty, new Binding( "Item.Category" ) );
 		stack.AppendChild( category );
 
 		var value = new FrameworkElementFactory( typeof( TextBlock ) );
 		value.SetValue( TextBlock.FontWeightProperty, FontWeights.SemiBold );
-		value.SetValue( TextBlock.ForegroundProperty, new SolidColorBrush( Color.FromRgb( 31, 53, 80 ) ) );
+		value.SetResourceReference( TextBlock.ForegroundProperty, "App.Text" );
 		value.SetBinding( TextBlock.TextProperty, new Binding( "Item.DisplayValue" ) );
 		stack.AppendChild( value );
 

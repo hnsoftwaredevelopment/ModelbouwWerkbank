@@ -67,4 +67,32 @@
     <Color x:Key="Default.Box.Border">#46505F</Color>
     <Color x:Key="Default.Box.Background">Transparent</Color>
     <!--#endregion-->
+    <!--#region Chart colours (KAN-343): series 1-10 in turn, material, hours and other are fixed per chart-->
+    <Color x:Key="App.Chart.1.Color">#7AA7FF</Color>
+    <SolidColorBrush x:Key="App.Chart.1" Color="#7AA7FF" />
+    <Color x:Key="App.Chart.2.Color">#4ADE80</Color>
+    <SolidColorBrush x:Key="App.Chart.2" Color="#4ADE80" />
+    <Color x:Key="App.Chart.3.Color">#FBBF24</Color>
+    <SolidColorBrush x:Key="App.Chart.3" Color="#FBBF24" />
+    <Color x:Key="App.Chart.4.Color">#C084FC</Color>
+    <SolidColorBrush x:Key="App.Chart.4" Color="#C084FC" />
+    <Color x:Key="App.Chart.5.Color">#F87171</Color>
+    <SolidColorBrush x:Key="App.Chart.5" Color="#F87171" />
+    <Color x:Key="App.Chart.6.Color">#67E8F9</Color>
+    <SolidColorBrush x:Key="App.Chart.6" Color="#67E8F9" />
+    <Color x:Key="App.Chart.7.Color">#86EFAC</Color>
+    <SolidColorBrush x:Key="App.Chart.7" Color="#86EFAC" />
+    <Color x:Key="App.Chart.8.Color">#F0ABFC</Color>
+    <SolidColorBrush x:Key="App.Chart.8" Color="#F0ABFC" />
+    <Color x:Key="App.Chart.9.Color">#60A5FA</Color>
+    <SolidColorBrush x:Key="App.Chart.9" Color="#60A5FA" />
+    <Color x:Key="App.Chart.10.Color">#FDE047</Color>
+    <SolidColorBrush x:Key="App.Chart.10" Color="#FDE047" />
+    <Color x:Key="App.Chart.Material.Color">#7AA7FF</Color>
+    <SolidColorBrush x:Key="App.Chart.Material" Color="#7AA7FF" />
+    <Color x:Key="App.Chart.Hours.Color">#34D399</Color>
+    <SolidColorBrush x:Key="App.Chart.Hours" Color="#34D399" />
+    <Color x:Key="App.Chart.Other.Color">#94A3B8</Color>
+    <SolidColorBrush x:Key="App.Chart.Other" Color="#94A3B8" />
+    <!--#endregion-->
 </ResourceDictionary>
