@@ -10,6 +10,7 @@ public class StockOrderViewModelTests
 	private Mock<IProductService> _products = null!;
 	private Mock<IStockService> _stock = null!;
 	private Mock<ISupplierService> _suppliers = null!;
+	private Mock<ICategoryService> _categories = null!;
 	private StockOrderViewModel _vm = null!;
 	private List<string> _messages = null!;
 	private bool _confirmAnswer;
@@ -19,7 +20,7 @@ public class StockOrderViewModelTests
 
 	// Product 5: minimum 10, stock 6, nothing on order, order multiple 3 -> shortage 4, suggestion 6.
 	// Product 8: minimum 2, stock 5 -> no shortage.
-	private static ProductModel Product5() => new() { ProductId = 5, ProductCode = "P-005", ProductName = "Walnut dowel 3 mm", ProductPrice = 1.5, ProductMinimalStock = 10, ProductStandardQuantity = 3 };
+	private static ProductModel Product5() => new() { ProductId = 5, ProductCode = "P-005", ProductName = "Walnut dowel 3 mm", ProductPrice = 1.5, ProductMinimalStock = 10, ProductStandardQuantity = 3, ProductCategoryId = 2 };
 	private static ProductModel Product8() => new() { ProductId = 8, ProductCode = "P-008", ProductName = "Brass rod", ProductPrice = 2, ProductMinimalStock = 2 };
 
 	[TestInitialize]
@@ -29,6 +30,12 @@ public class StockOrderViewModelTests
 		_products = new Mock<IProductService>();
 		_stock = new Mock<IStockService>();
 		_suppliers = new Mock<ISupplierService>();
+		_categories = new Mock<ICategoryService>();
+		_categories.Setup( s => s.GetAllCategorysAsync() ).ReturnsAsync( () => new List<CategoryModel>
+		{
+			new() { CategoryId = 1, CategoryName = "Materiaal" },
+			new() { CategoryId = 2, ParentId = 1, CategoryName = "Hout" }
+		} );
 		_messages = [];
 		_confirmAnswer = true;
 
@@ -38,7 +45,7 @@ public class StockOrderViewModelTests
 		_products.Setup( s => s.GetAllProductsAsync() ).ReturnsAsync( () => new List<ProductModel> { Product5(), Product8() } );
 		_stock.Setup( s => s.GetCompleteInventoryAsync() ).ReturnsAsync( () => new List<StockManagementModel>
 		{
-			new() { ProductId = 5, ProductInventory = 6, ProductInOrder = 0, ProductMinimalStock = 10, ProductCategory = @"Materiaal \ Hout" },
+			new() { ProductId = 5, ProductInventory = 6, ProductInOrder = 0, ProductMinimalStock = 10 },
 			new() { ProductId = 8, ProductInventory = 5, ProductInOrder = 0, ProductMinimalStock = 2 }
 		} );
 		_suppliers.Setup( s => s.GetAllSuppliersAsync() ).ReturnsAsync( new List<SupplierModel> { Cornwall, Other } );
@@ -51,7 +58,7 @@ public class StockOrderViewModelTests
 
 	private async Task CreateAsync()
 	{
-		_vm = new StockOrderViewModel( _orders.Object, _products.Object, _stock.Object, _suppliers.Object )
+		_vm = new StockOrderViewModel( _orders.Object, _products.Object, _stock.Object, _suppliers.Object, _categories.Object )
 		{
 			ShowMessage = message => _messages.Add( message ),
 			ConfirmAction = _ => _confirmAnswer
@@ -154,6 +161,38 @@ public class StockOrderViewModelTests
 		_vm.EditableOrder.SupplierId = 1;
 
 		Assert.AreEqual( @"Materiaal \ Hout", Row( 5 ).GroupName, "The supplier no longer decides the group (KAN-336)." );
+	}
+
+[TestMethod]
+	public async Task HiddenProduct_WithoutInventoryRow_StillGetsItsCategory()
+	{
+		// Hidden products are left out of the inventory, but are in the product list (KAN-336 review)
+		_products.Setup( s => s.GetAllProductsAsync() ).ReturnsAsync( () => new List<ProductModel>
+		{
+			Product5(), Product8(),
+			new() { ProductId = 9, ProductCode = "P-009", ProductName = "Old dowel", ProductCategoryId = 2 }
+		} );
+		await CreateAsync();
+
+		Assert.AreEqual( @"Materiaal \ Hout", Row( 9 ).GroupName );
+	}
+
+	[TestMethod]
+	public void CategoryPath_TopFirst_AndSafeForUnknownIdsAndLoops()
+	{
+		var categories = new Dictionary<int, CategoryModel>
+		{
+			[ 1 ] = new() { CategoryId = 1, CategoryName = "Materiaal" },
+			[ 2 ] = new() { CategoryId = 2, ParentId = 1, CategoryName = "Garen" },
+			[ 3 ] = new() { CategoryId = 3, ParentId = 2, CategoryName = "Wit" },
+			[ 7 ] = new() { CategoryId = 7, ParentId = 8, CategoryName = "A" },
+			[ 8 ] = new() { CategoryId = 8, ParentId = 7, CategoryName = "B" }
+		};
+
+		Assert.AreEqual( @"Materiaal \ Garen \ Wit", StockOrderViewModel.CategoryPath( 3, categories ) );
+		Assert.AreEqual( string.Empty, StockOrderViewModel.CategoryPath( 0, categories ) );
+		Assert.AreEqual( string.Empty, StockOrderViewModel.CategoryPath( 42, categories ) );
+		Assert.AreEqual( @"A \ B", StockOrderViewModel.CategoryPath( 8, categories ), "A loop in the parents stops instead of hanging." );
 	}
 
 	[TestMethod]

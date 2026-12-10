@@ -255,6 +255,20 @@
                             <syncfusion:SfDataGrid.GroupColumnDescriptions>
                                 <syncfusion:GroupColumnDescription ColumnName="GroupName" />
                             </syncfusion:SfDataGrid.GroupColumnDescriptions>
+                            <!-- With a supplier chosen, products that supplier does not deliver are shown muted (KAN-336) -->
+                            <syncfusion:SfDataGrid.RowStyle>
+                                <Style TargetType="syncfusion:VirtualizingCellsControl">
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding HasSelectedSupplier}" Value="True" />
+                                                <Condition Binding="{Binding IsFromSelectedSupplier}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Foreground" Value="{DynamicResource App.TextMuted}" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </syncfusion:SfDataGrid.RowStyle>
                             <syncfusion:SfDataGrid.InputBindings>
                                 <MouseBinding Command="{Binding AddProductToOrderCommand}" Gesture="LeftDoubleClick" />
                                 <KeyBinding Key="Enter" Command="{Binding AddProductToOrderCommand}" />

@@ -17,6 +17,7 @@ public partial class StockOrderViewModel : AsyncObservableObject
 	private readonly IProductService _productService;
 	private readonly IStockService _stockService;
 	private readonly ISupplierService _supplierService;
+	private readonly ICategoryService _categoryService;
 
 	private bool _suppressSelectedOrderChange;
 	private bool _suppressEditableOrderTracking;
@@ -88,12 +89,14 @@ public partial class StockOrderViewModel : AsyncObservableObject
 		IStockOrderService stockOrderService,
 		IProductService productService,
 		IStockService stockService,
-		ISupplierService supplierService )
+		ISupplierService supplierService,
+		ICategoryService categoryService )
 	{
 		_stockOrderService = stockOrderService;
 		_productService = productService;
 		_stockService = stockService;
 		_supplierService = supplierService;
+		_categoryService = categoryService;
 
 		NewOrderCommand = new RelayCommand( RequestNewOrder, () => !IsWorking );
 		SaveOrderCommand = new AsyncRelayCommand( cancellationToken => SaveOrderAsync( cancellationToken ), CanSaveOrder );
@@ -445,24 +448,29 @@ public partial class StockOrderViewModel : AsyncObservableObject
 		var suppliersTask = _supplierService.GetAllSuppliersAsync();
 		var currenciesTask = _supplierService.GetAllCurrenciesAsync();
 		var productSuppliersTask = _supplierService.GetAllProductSuppliersAsync();
+		var categoriesTask = _categoryService.GetAllCategorysAsync();
 
 		await PerformanceTrace.MeasureAsync(
 			$"{nameof( StockOrderViewModel )}.{nameof( LoadReferenceDataAsync )}",
-			() => Task.WhenAll( inventoryTask, productsTask, suppliersTask, currenciesTask, productSuppliersTask ) );
+			() => Task.WhenAll( inventoryTask, productsTask, suppliersTask, currenciesTask, productSuppliersTask, categoriesTask ) );
 
 		var inventory = ( await inventoryTask ).ToDictionary( item => item.ProductId );
+		var categories = ( await categoriesTask ).GroupBy( c => c.CategoryId ).ToDictionary( g => g.Key, g => g.First() );
 		_allRows = ( await productsTask ).Select( product =>
 		{
 			var row = new StockOrderProductRowModel( product )
 			{
 				MinimalStock = product.ProductMinimalStock,
-				StandardOrderQuantity = product.ProductStandardQuantity
+				StandardOrderQuantity = product.ProductStandardQuantity,
+				// From the categories, so hidden products (not in the inventory) get their category too (KAN-336)
+				CategoryName = CategoryPath( product.ProductCategoryId, categories )
 			};
 			if ( inventory.TryGetValue( product.ProductId, out var stock ) )
 			{
 				row.Inventory = stock.ProductInventory;
 				row.InOrder = stock.ProductInOrder;
-				row.CategoryName = stock.ProductCategory;
+				if ( string.IsNullOrWhiteSpace( row.CategoryName ) )
+					row.CategoryName = stock.ProductCategory;
 				if ( stock.ProductMinimalStock > 0 )
 					row.MinimalStock = stock.ProductMinimalStock;
 			}
@@ -479,6 +487,20 @@ public partial class StockOrderViewModel : AsyncObservableObject
 		RefreshSupplierOnRows();
 		RefreshPendingInOrder();
 		ApplyProductFilter();
+	}
+
+	/// <summary>
+	/// The category with its parents, top first, as the stock overview shows it ("Materiaal \ Garen \ Wit"); empty for
+	/// no or an unknown category. Stops at a loop in the parent chain.
+	/// </summary>
+	internal static string CategoryPath( int categoryId, IReadOnlyDictionary<int, CategoryModel> categories )
+	{
+		var names = new List<string>();
+		var seen = new HashSet<int>();
+		for ( int? id = categoryId; id is > 0 && seen.Add( id.Value ) && categories.TryGetValue( id.Value, out var category ); id = category.ParentId )
+			names.Insert( 0, category.CategoryName );
+
+		return string.Join( @" \ ", names );
 	}
 
 	private static void ReplaceCollection<T>( ObservableCollection<T> target, IEnumerable<T> items )
