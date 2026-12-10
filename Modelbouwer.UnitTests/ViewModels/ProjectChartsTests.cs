@@ -215,6 +215,79 @@ public class ProjectChartsTests
 		Assert.AreEqual( 1, series.Count( s => s.Color == hours.Color ) );
 	}
 
+	// ---- KAN-343: chart colours per theme ----
+
+	[TestMethod]
+	public void Series_CarryTheThemeColourKey()
+	{
+		var allocation = ProjectReportCharts.CostAllocation( Reports().CostAllocationLines, includeHoursInCosts: true );
+		Assert.AreEqual( ProjectReportCharts.MaterialKey, allocation [ 0 ].ColorKey );
+		Assert.AreEqual( ProjectReportCharts.HoursKey, allocation [ 1 ].ColorKey );
+
+		var lines = Enumerable.Range( 1, ProjectReportCharts.DeclarationTopProducts + 2 ).Select( i => Declaration( "Hout", $"Product {i}", i ) ).ToList();
+		var declarations = ProjectReportCharts.CostDeclarations( lines, 25 );
+		Assert.AreEqual( ProjectReportCharts.OtherKey, declarations.Single( s => s.Label == Lang.ProjectReportsOtherProducts ).ColorKey );
+		Assert.AreEqual( ProjectReportCharts.HoursKey, declarations.Single( s => s.Label == Lang.ProjectReportsTimeCostsHeader ).ColorKey );
+
+		var products = declarations.Take( ProjectReportCharts.DeclarationTopProducts ).Select( s => s.ColorKey ).ToList();
+		CollectionAssert.AllItemsAreUnique( products, "Each product has its own theme colour." );
+		Assert.IsTrue( products.All( key => key!.StartsWith( "App.Chart." ) && key != ProjectReportCharts.HoursKey ) );
+	}
+
+	[TestMethod]
+	public void ThemeChartPalette_Key_CyclesThroughTheColours()
+	{
+		Assert.AreEqual( "App.Chart.1", ThemeChartPalette.Key( 0 ) );
+		Assert.AreEqual( "App.Chart.10", ThemeChartPalette.Key( ThemeChartPalette.Count - 1 ) );
+		Assert.AreEqual( "App.Chart.1", ThemeChartPalette.Key( ThemeChartPalette.Count ) );
+	}
+
+	[TestMethod]
+	public void EveryTheme_DefinesAllChartColours()
+	{
+		var keys = Enumerable.Range( 0, ThemeChartPalette.Count ).Select( ThemeChartPalette.Key )
+			.Concat( [ ProjectReportCharts.MaterialKey, ProjectReportCharts.HoursKey, ProjectReportCharts.OtherKey ] )
+			.ToList();
+		var themes = Directory.GetFiles( Path.Combine( RepoRoot(), "Modelbouwer", "Resources", "Theme", "Themes" ), "*.xaml" );
+		Assert.IsTrue( themes.Length >= 6 );
+
+		foreach ( var theme in themes )
+		{
+			var source = File.ReadAllText( theme );
+			foreach ( var key in keys )
+				StringAssert.Contains( source, $"x:Key=\"{key}\"", $"{Path.GetFileName( theme )} misses {key}." );
+		}
+	}
+
+	[TestMethod]
+	public void EveryTheme_HoursAndOtherDifferFromTheProductColours()
+	{
+		// Found by CodeRabbit in PR #80: in DarkRed the hours had the colour of the fifth product.
+		var themes = Directory.GetFiles( Path.Combine( RepoRoot(), "Modelbouwer", "Resources", "Theme", "Themes" ), "*.xaml" );
+		foreach ( var theme in themes )
+		{
+			var colours = System.Text.RegularExpressions.Regex.Matches( File.ReadAllText( theme ), "x:Key=\"App\\.Chart\\.(\\w+)\\.Color\">([^<]+)<" )
+				.ToDictionary( m => m.Groups [ 1 ].Value, m => m.Groups [ 2 ].Value.Trim().ToUpperInvariant() );
+			var products = Enumerable.Range( 1, ProjectReportCharts.DeclarationTopProducts ).Select( i => colours [ i.ToString( System.Globalization.CultureInfo.InvariantCulture ) ] ).ToList();
+
+			foreach ( var key in new [ ] { "Hours", "Other" } )
+				CollectionAssert.DoesNotContain( products, colours [ key ], $"{Path.GetFileName( theme )}: App.Chart.{key} is also a product colour." );
+			Assert.AreNotEqual( colours [ "Hours" ], colours [ "Other" ], Path.GetFileName( theme ) );
+		}
+	}
+
+	[TestMethod]
+	public void ToChartSeries_WithoutApplication_UsesTheFallbackColour()
+	{
+		RunOnSta( () =>
+		{
+			var data = ProjectReportCharts.CostAllocation( Reports().CostAllocationLines, true );
+			var series = ProjectReportCharts.ToChartSeries( data );
+
+			Assert.AreEqual( data [ 0 ].Color, ( ( System.Windows.Media.SolidColorBrush ) series [ 0 ].Interior ).Color );
+		} );
+	}
+
 	[TestMethod]
 	public async Task Clear_DropsARunningLoadAndItsError()
 	{

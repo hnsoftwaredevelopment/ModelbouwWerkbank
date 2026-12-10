@@ -16466,5 +16466,29 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("StockOrderGroupNoCategory", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Uren.
+        /// </summary>
+        public static string TimeRegistrationStatHours {
+            get {
+                return ResourceManager.GetString("TimeRegistrationStatHours", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Materialen.
+        /// </summary>
+        public static string TimeRegistrationStatMaterials {
+            get {
+                return ResourceManager.GetString("TimeRegistrationStatMaterials", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Totaal.
+        /// </summary>
+        public static string TimeRegistrationStatTotal {
+            get {
+                return ResourceManager.GetString("TimeRegistrationStatTotal", resourceCulture);
+            }
+        }
     }
 }

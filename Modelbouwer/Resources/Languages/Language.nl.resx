@@ -5535,4 +5535,13 @@ PowerShell:
   <data name="StockOrderGroupNoCategory" xml:space="preserve">
     <value>Zonder categorie</value>
   </data>
+  <data name="TimeRegistrationStatHours" xml:space="preserve">
+    <value>Uren</value>
+  </data>
+  <data name="TimeRegistrationStatMaterials" xml:space="preserve">
+    <value>Materialen</value>
+  </data>
+  <data name="TimeRegistrationStatTotal" xml:space="preserve">
+    <value>Totaal</value>
+  </data>
 </root>

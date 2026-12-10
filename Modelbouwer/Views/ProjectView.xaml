@@ -383,8 +383,9 @@
                                 <TextBlock VerticalAlignment="Center" Style="{StaticResource App.FieldLabel}" Margin="0" Text="{x:Static language:Language.TimeRegistrationIncludeHoursLabel}" />
                                 <ToggleButton
                                     Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
                                     IsChecked="{Binding IncludeHoursInCosts, Mode=TwoWay}"
-                                    Style="{StaticResource ToggleSwitchStyle}" />
+                                    Style="{StaticResource App.Switch}" />
                             </StackPanel>
                         </WrapPanel>
 
@@ -410,6 +411,7 @@
                                     <chart:ChartLegend CheckBoxVisibility="Collapsed" DockPosition="Right" />
                                 </chart:SfChart3D.Legend>
                                 <chart:DoughnutSeries3D
+                                    helpers:ThemeChartPalette.IsEnabled="True"
                                     chart:ChartTooltip.EnableAnimation="True"
                                     AnimationDuration="0:0:0.7"
                                     CircleCoefficient="0.78"

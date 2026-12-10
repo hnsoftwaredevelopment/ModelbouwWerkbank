@@ -3,20 +3,20 @@
                     xmlns:language="clr-namespace:Modelbouwer.Resources.Languages">
     <!-- Tooltip of the doughnut charts, shared by Overzichten and the Grafieken tab of the project screen (KAN-151) -->
     <Style x:Key="TimePieTooltipPathStyle" TargetType="Path">
-        <Setter Property="Fill" Value="#F5F5F5" />
-        <Setter Property="Stroke" Value="#183A5A" />
+        <Setter Property="Fill" Value="{DynamicResource App.Surface}" />
+        <Setter Property="Stroke" Value="{DynamicResource App.Border}" />
         <Setter Property="StrokeThickness" Value="1" />
     </Style>
 
     <DataTemplate x:Key="TimePieTooltipTemplate">
         <Border Padding="8,6"
-                Background="#F5F5F5"
-                BorderBrush="#183A5A"
+                Background="{DynamicResource App.Surface}"
+                BorderBrush="{DynamicResource App.Border}"
                 BorderThickness="1"
                 CornerRadius="3">
             <StackPanel MinWidth="130">
                 <TextBlock FontWeight="SemiBold"
-                           Foreground="#1F3550"
+                           Foreground="{DynamicResource App.Text}"
                            Text="{Binding Item.Name}" />
                 <Grid Margin="0,5,0,0">
                     <Grid.ColumnDefinitions>
@@ -24,13 +24,13 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0"
-                               Foreground="#43566A"
+                               Foreground="{DynamicResource App.TextMuted}"
                                Text="{x:Static language:Language.ProjectReportsHoursHeader}" />
                     <TextBlock Grid.Column="1"
                                Margin="12,0,0,0"
                                HorizontalAlignment="Right"
                                FontWeight="SemiBold"
-                               Foreground="#1F3550"
+                               Foreground="{DynamicResource App.Text}"
                                Text="{Binding Item.Hours, StringFormat={}{0:N2}}" />
                 </Grid>
                 <Grid Margin="0,2,0,0">
@@ -39,13 +39,13 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0"
-                               Foreground="#43566A"
+                               Foreground="{DynamicResource App.TextMuted}"
                                Text="{x:Static language:Language.ProjectReportsPercentageHeader}" />
                     <TextBlock Grid.Column="1"
                                Margin="12,0,0,0"
                                HorizontalAlignment="Right"
                                FontWeight="SemiBold"
-                               Foreground="#1F3550"
+                               Foreground="{DynamicResource App.Text}"
                                Text="{Binding Item.Percentage, StringFormat={}{0:P1}}" />
                 </Grid>
             </StackPanel>
