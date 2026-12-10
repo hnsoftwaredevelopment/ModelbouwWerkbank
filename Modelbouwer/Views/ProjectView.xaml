@@ -26,9 +26,11 @@
         <Style x:Key="CostText" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
             <Setter Property="Margin" Value="0,6" />
+            <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <Style x:Key="CostAmount" TargetType="TextBlock" BasedOn="{StaticResource CostText}">
             <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="TextWrapping" Value="NoWrap" />
             <Setter Property="Margin" Value="16,6,0,6" />
         </Style>
 
@@ -203,9 +205,10 @@
                                 CornerRadius="{DynamicResource App.Radius}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" MinWidth="200" />
-                                        <ColumnDefinition Width="Auto" MinWidth="80" />
-                                        <ColumnDefinition Width="Auto" MinWidth="110" />
+                                        <!-- The description column gives way in a narrow card (its text wraps), so the amounts always fit -->
+                                        <ColumnDefinition Width="*" MinWidth="90" />
+                                        <ColumnDefinition Width="Auto" MinWidth="60" />
+                                        <ColumnDefinition Width="Auto" MinWidth="90" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
