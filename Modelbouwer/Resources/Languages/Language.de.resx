@@ -5532,4 +5532,7 @@ PowerShell:
   <data name="ProjectStatusClosed" xml:space="preserve">
     <value>Fertig</value>
   </data>
+  <data name="StockOrderGroupNoCategory" xml:space="preserve">
+    <value>Ohne Kategorie</value>
+  </data>
 </root>

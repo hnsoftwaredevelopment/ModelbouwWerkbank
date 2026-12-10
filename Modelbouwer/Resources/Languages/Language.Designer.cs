@@ -16458,5 +16458,13 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("ProjectStatusClosed", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Zonder categorie.
+        /// </summary>
+        public static string StockOrderGroupNoCategory {
+            get {
+                return ResourceManager.GetString("StockOrderGroupNoCategory", resourceCulture);
+            }
+        }
     }
 }

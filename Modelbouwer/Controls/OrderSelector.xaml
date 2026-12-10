@@ -10,13 +10,15 @@
         Binds to the inherited DataContext, which must expose: Orders, SelectedOrder, ShowClosedOrders.
     -->
     <StackPanel Orientation="Horizontal">
-        <TextBlock Margin="0,0,8,0"
-                   VerticalAlignment="Center"
-                   FontWeight="SemiBold"
+        <TextBlock VerticalAlignment="Center"
+                   Style="{StaticResource App.FieldLabel}"
+                   Margin="0,0,10,0"
                    Text="{x:Static language:Language.OrderSelectorLabel}" />
         <ComboBox x:Name="OrderComboBox"
-                  MinWidth="460"
+                  MinWidth="420"
+                  MinHeight="34"
                   VerticalAlignment="Center"
+                  VerticalContentAlignment="Center"
                   ItemsSource="{Binding Orders}"
                   SelectedItem="{Binding SelectedOrder, Mode=TwoWay}"
                   IsTextSearchEnabled="True"
@@ -41,13 +43,13 @@
                           VerticalAlignment="Center"
                           Content="{Binding SelectedOrderActions, RelativeSource={RelativeSource AncestorType=UserControl}}" />
 
-        <TextBlock Margin="16,0,8,0"
-                   VerticalAlignment="Center"
-                   FontWeight="SemiBold"
+        <TextBlock VerticalAlignment="Center"
+                   Style="{StaticResource App.FieldLabel}"
+                   Margin="16,0,10,0"
                    Text="{x:Static language:Language.StockOrderShowClosedOrders}" />
         <ToggleButton VerticalAlignment="Center"
                       IsChecked="{Binding ShowClosedOrders, Mode=TwoWay}"
-                      Style="{StaticResource ToggleSwitchStyle}"
+                      Style="{StaticResource App.Switch}"
                       ToolTip="{x:Static language:Language.StockOrderShowClosedOrders}" />
     </StackPanel>
 </UserControl>
