@@ -401,14 +401,14 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 	}
 
 	/// <summary>Asks to delete a contact; true means yes. Replaced in tests.</summary>
-	internal Func<string, bool> ConfirmDeleteContact { get; set; } = name => MessageBox.Show(
+	internal Func<string, bool> ConfirmDeleteContact { get; set; } = name => AppMessageBox.Show(
 		$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{name}' {Lang.toolbarButtonActionDeleteMessageQuestionSuffix}",
 		Lang.toolbarButtonActionDeleteMessageButtonText,
 		MessageBoxButton.YesNo,
 		MessageBoxImage.Warning ) == MessageBoxResult.Yes;
 
 	/// <summary>Shows a validation or delete message. Replaced in tests.</summary>
-	internal Action<string> ShowContactMessage { get; set; } = message => MessageBox.Show(
+	internal Action<string> ShowContactMessage { get; set; } = message => AppMessageBox.Show(
 		message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
 
 	private void NotifyContactCommandsCanExecuteChanged()
@@ -698,7 +698,7 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 		if ( item == null )
 			return;
 
-		var result = MessageBox.Show(
+		var result = AppMessageBox.Show(
 			$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.Name}' {Lang.toolbarButtonActionDeleteMessageQuestionSuffix}",
 			$"{Lang.toolbarButtonActionDeleteMessageButtonText}",
 			MessageBoxButton.YesNo,
@@ -713,7 +713,7 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 		}
 		catch ( EntityInUseException ex )
 		{
-			MessageBox.Show(
+			AppMessageBox.Show(
 				ex.Message,
 				Lang.generalMessageboxWarningTitle,
 				MessageBoxButton.OK,

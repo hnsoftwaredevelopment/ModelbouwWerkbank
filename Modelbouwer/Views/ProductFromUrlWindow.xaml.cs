@@ -19,7 +19,7 @@ public partial class ProductFromUrlWindow : Window
 		var (result, error) = _viewModel.CreateResult();
 		if ( result == null )
 		{
-			MessageBox.Show( this, error, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+			AppMessageBox.Show( this, error, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
 			return;
 		}
 

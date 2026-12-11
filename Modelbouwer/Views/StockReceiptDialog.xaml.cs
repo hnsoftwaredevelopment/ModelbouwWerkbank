@@ -27,7 +27,7 @@ public partial class StockReceiptDialog : Window
 		var validationMessage = vm.Validate();
 		if ( validationMessage != null )
 		{
-			MessageBox.Show( validationMessage, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+			AppMessageBox.Show( validationMessage, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
 			return;
 		}
 

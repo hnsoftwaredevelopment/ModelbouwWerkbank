@@ -74,7 +74,7 @@ public partial class UnitPageViewModel : EntityPageViewModel<UnitModel>
 		if ( item == null )
 			return;
 
-		var result = MessageBox.Show(
+		var result = AppMessageBox.Show(
 			$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.UnitName}' {Lang.toolbarButtonActionDeleteMessageQuestionSuffix}",
 			$"{Lang.toolbarButtonActionDeleteMessageButtonText}",
 			MessageBoxButton.YesNo,
@@ -89,7 +89,7 @@ public partial class UnitPageViewModel : EntityPageViewModel<UnitModel>
 		}
 		catch ( EntityInUseException ex )
 		{
-			MessageBox.Show(
+			AppMessageBox.Show(
 				ex.Message,
 				Lang.generalMessageboxWarningTitle,
 				MessageBoxButton.OK,

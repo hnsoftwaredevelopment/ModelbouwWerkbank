@@ -74,7 +74,7 @@ public partial class BrandPageViewModel : EntityPageViewModel<BrandModel>
 		if ( item == null )
 			return;
 
-		var result = MessageBox.Show(
+		var result = AppMessageBox.Show(
 			$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.BrandName}' {Lang.toolbarButtonActionDeleteMessageQuestionSuffix}",
 			$"{Lang.toolbarButtonActionDeleteMessageButtonText}",
 			MessageBoxButton.YesNo,
@@ -89,7 +89,7 @@ public partial class BrandPageViewModel : EntityPageViewModel<BrandModel>
 		}
 		catch ( EntityInUseException ex )
 		{
-			MessageBox.Show(
+			AppMessageBox.Show(
 				ex.Message,
 				Lang.generalMessageboxWarningTitle,
 				MessageBoxButton.OK,

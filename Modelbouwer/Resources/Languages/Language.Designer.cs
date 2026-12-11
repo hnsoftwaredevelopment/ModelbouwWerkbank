@@ -16530,5 +16530,29 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("SettingsAutoSaveNotice", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        public static string DialogButtonOk {
+            get {
+                return ResourceManager.GetString("DialogButtonOk", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Ja.
+        /// </summary>
+        public static string DialogButtonYes {
+            get {
+                return ResourceManager.GetString("DialogButtonYes", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Nee.
+        /// </summary>
+        public static string DialogButtonNo {
+            get {
+                return ResourceManager.GetString("DialogButtonNo", resourceCulture);
+            }
+        }
     }
 }

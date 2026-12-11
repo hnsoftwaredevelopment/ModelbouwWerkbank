@@ -82,7 +82,7 @@ public partial class ContactTypeView : UserControl
                 uniqueProperty: nameof(ContactTypeModel.ContactTypeName) // unieke kolom
             );
 
-				MessageBox.Show(
+				AppMessageBox.Show(
 					$"{Lang.ImportMessagboxCompletedRead}: {result.TotalRows}\n" +
 					$"{Lang.ImportMessagboxCompletedImported}: {result.Imported}\n" +
 					$"{Lang.ImportMessagboxCompletedSkipped}: {result.Skipped}\n" +
@@ -97,7 +97,7 @@ public partial class ContactTypeView : UserControl
 			}
 			else
 			{
-				MessageBox.Show( "The ItemsSource of the DataGrid is not a List<ContactTypeModel>.", "Error", MessageBoxButton.OK, MessageBoxImage.Error );
+				AppMessageBox.Show( "The ItemsSource of the DataGrid is not a List<ContactTypeModel>.", "Error", MessageBoxButton.OK, MessageBoxImage.Error );
 			}
 		}
 	}
@@ -133,7 +133,7 @@ public partial class ContactTypeView : UserControl
 		}
 		catch ( Exception ex )
 		{
-			MessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
+			AppMessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
 		}
 	}
 
@@ -163,7 +163,7 @@ public partial class ContactTypeView : UserControl
 		}
 		catch ( Exception ex )
 		{
-			MessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
+			AppMessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
 		}
 	}
 }

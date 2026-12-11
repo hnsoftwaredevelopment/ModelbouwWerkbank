@@ -104,7 +104,7 @@ public partial class CategoryView : UserControl
                 uniqueProperty: nameof(CategoryModel.CategoryName) // unieke kolom
             );
 
-				MessageBox.Show(
+				AppMessageBox.Show(
 					$"{Lang.ImportMessagboxCompletedRead}: {result.TotalRows}\n" +
 					$"{Lang.ImportMessagboxCompletedImported}: {result.Imported}\n" +
 					$"{Lang.ImportMessagboxCompletedSkipped}: {result.Skipped}\n" +
@@ -119,7 +119,7 @@ public partial class CategoryView : UserControl
 			}
 			else
 			{
-				MessageBox.Show( "The ItemsSource of the DataGrid is not a List<CategoryModel>.", "Error", MessageBoxButton.OK, MessageBoxImage.Error );
+				AppMessageBox.Show( "The ItemsSource of the DataGrid is not a List<CategoryModel>.", "Error", MessageBoxButton.OK, MessageBoxImage.Error );
 			}
 		}
 	}
@@ -156,7 +156,7 @@ public partial class CategoryView : UserControl
 		}
 		catch ( Exception ex )
 		{
-			MessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
+			AppMessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
 		}
 	}
 
@@ -186,7 +186,7 @@ public partial class CategoryView : UserControl
 		}
 		catch ( Exception ex )
 		{
-			MessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
+			AppMessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
 		}
 	}
 }

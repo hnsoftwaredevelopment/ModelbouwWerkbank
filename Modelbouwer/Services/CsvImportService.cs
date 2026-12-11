@@ -157,7 +157,7 @@ public static class CsvImportService
 
 		if ( showMessageBox )
 		{
-			MessageBox.Show(
+			AppMessageBox.Show(
 					$"{Lang.ImportMessagboxCompletedRead}: {result.TotalRows}\n" +
 					$"{Lang.ImportMessagboxCompletedImported}: {result.Imported}\n" +
 					$"{Lang.ImportMessagboxCompletedSkipped}: {result.Skipped}\n" +

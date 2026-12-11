@@ -328,7 +328,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject
 			{
 				if ( !TryValidateTimeInput( entry.WorkDate.Date, entry.StartTime, entry.EndTime, entry, out string validationMessage ) )
 				{
-					MessageBox.Show( validationMessage, Lang.TimeRegistrationTimeRegistrationTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+					AppMessageBox.Show( validationMessage, Lang.TimeRegistrationTimeRegistrationTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
 					return;
 				}
 			}
@@ -407,13 +407,13 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject
 			{
 				if ( usage.ProductId <= 0 )
 				{
-					MessageBox.Show( Lang.TimeRegistrationSelectProductWarning, Lang.TimeRegistrationMaterialRegistrationTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+					AppMessageBox.Show( Lang.TimeRegistrationSelectProductWarning, Lang.TimeRegistrationMaterialRegistrationTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
 					return;
 				}
 
 				if ( usage.Amount <= 0 )
 				{
-					MessageBox.Show( Lang.TimeRegistrationPositiveAmountWarning, Lang.TimeRegistrationMaterialRegistrationTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+					AppMessageBox.Show( Lang.TimeRegistrationPositiveAmountWarning, Lang.TimeRegistrationMaterialRegistrationTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
 					return;
 				}
 			}
@@ -470,7 +470,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject
 			return;
 
 		var entry = SelectedTimeEntry;
-		var result = MessageBox.Show(
+		var result = AppMessageBox.Show(
 			Lang.TimeRegistrationDeleteTimeQuestion,
 			Lang.TimeRegistrationTimeRegistrationTitle,
 			MessageBoxButton.YesNo,
@@ -496,7 +496,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject
 			return;
 
 		var usage = SelectedMaterialUsage;
-		var result = MessageBox.Show(
+		var result = AppMessageBox.Show(
 			Lang.TimeRegistrationDeleteMaterialQuestion,
 			Lang.TimeRegistrationMaterialRegistrationTitle,
 			MessageBoxButton.YesNo,
