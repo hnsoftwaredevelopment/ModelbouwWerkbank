@@ -5622,4 +5622,7 @@ PowerShell:
   <data name="ProductBulkEditFailed" xml:space="preserve">
     <value>Die Produkte konnten nicht aktualisiert werden; es wurde nichts geändert</value>
   </data>
+  <data name="ProductBulkEditReloadFailed" xml:space="preserve">
+    <value>Die Änderungen wurden gespeichert, aber die Liste konnte nicht aktualisiert werden</value>
+  </data>
 </root>

@@ -788,8 +788,9 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		if ( ids.Count < 2 )
 			return;
 
-		// The open product would be overwritten by the reload after the bulk change
-		if ( HasUnsavedChanges )
+		// The open product and its supplier line would be overwritten by the reload after the bulk change
+		// (supplier changes: PR #84 review)
+		if ( HasUnsavedChanges || HasUnsavedSupplierChanges )
 		{
 			ShowMessage( Lang.ProductBulkEditSaveFirst, MessageBoxImage.Warning );
 			return;
@@ -817,7 +818,17 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 
 		// Show the new values: reload, and keep the product that was open
 		var openId = SelectedItem?.ProductId;
-		await ReloadAsync();
+		try
+		{
+			await ReloadAsync();
+		}
+		catch ( Exception ex ) when ( ex is not OperationCanceledException )
+		{
+			// The changes are saved; only the list still shows the old values (PR #84 review)
+			ShowMessage( $"{Lang.ProductBulkEditReloadFailed}: {ex.Message}", MessageBoxImage.Warning );
+			return;
+		}
+
 		if ( openId != null && Items.FirstOrDefault( p => p.ProductId == openId ) is { } open )
 			SelectedItem = open;
 

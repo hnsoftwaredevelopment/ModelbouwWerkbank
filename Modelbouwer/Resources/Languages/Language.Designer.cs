@@ -16698,5 +16698,13 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("ProductBulkEditFailed", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to De wijzigingen zijn opgeslagen, maar de lijst kon niet worden ververst.
+        /// </summary>
+        public static string ProductBulkEditReloadFailed {
+            get {
+                return ResourceManager.GetString("ProductBulkEditReloadFailed", resourceCulture);
+            }
+        }
     }
 }

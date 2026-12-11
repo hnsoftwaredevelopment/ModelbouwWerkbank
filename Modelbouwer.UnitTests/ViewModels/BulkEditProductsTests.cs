@@ -265,6 +265,40 @@ public class BulkEditProductsTests
 		products.Verify( s => s.GetAllProductsAsync( It.IsAny<CancellationToken>() ), Times.Once, "No reload after a failure." );
 	}
 
+	[TestMethod]
+	public async Task BulkEdit_WithUnsavedSupplierChanges_AsksToSaveFirst()
+	{
+		var (vm, products, messages) = await ScreenAsync();
+		vm.BulkSelection = [ vm.Products [ 0 ], vm.Products [ 1 ] ];
+		vm.HasUnsavedSupplierChanges = true;
+		var opened = false;
+		vm.ShowBulkEditDialog = _ => opened = true;
+
+		await vm.BulkEditCommand.ExecuteAsync( null );
+
+		Assert.IsFalse( opened );
+		Assert.AreEqual( Lang.ProductBulkEditSaveFirst, messages.Single().Text );
+		products.Verify( s => s.UpdateProductsAsync( It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<ProductBulkChanges>() ), Times.Never );
+	}
+
+	[TestMethod]
+	public async Task BulkEdit_WhenReloadFailsAfterSaving_SaysTheChangesAreSaved()
+	{
+		var (vm, products, messages) = await ScreenAsync();
+		products.Setup( s => s.GetAllProductsAsync( It.IsAny<CancellationToken>() ) ).ThrowsAsync( new InvalidOperationException( "verbinding weg" ) );
+		vm.BulkSelection = [ vm.Products [ 0 ], vm.Products [ 1 ] ];
+		vm.ShowBulkEditDialog = editor => { editor.Show = true; return true; };
+
+		await vm.BulkEditCommand.ExecuteAsync( null );
+
+		products.Verify( s => s.UpdateProductsAsync( It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<ProductBulkChanges>() ), Times.Once );
+		var message = messages.Single();
+		StringAssert.StartsWith( message.Text, Lang.ProductBulkEditReloadFailed );
+		StringAssert.Contains( message.Text, "verbinding weg" );
+		Assert.AreEqual( MessageBoxImage.Warning, message.Image );
+		Assert.IsFalse( vm.IsSaving );
+	}
+
 	private static BulkEditProductsViewModel Editor() =>
 		new( 3,
 			[ new BrandModel { BrandId = 10, BrandName = "Occre" }, new BrandModel { BrandId = 20, BrandName = "Artesania" } ],
