@@ -4635,9 +4635,6 @@ PowerShell:
   <data name="SettingsSaveFailedMessage" xml:space="preserve">
     <value>Settings could not be saved</value>
   </data>
-  <data name="SettingsRestartNotice" xml:space="preserve">
-    <value>Restart the application to apply language and region settings everywhere.</value>
-  </data>
   <data name="AboutNavigationLabel" xml:space="preserve">
     <value>About Modelbouwer</value>
   </data>
@@ -5478,9 +5475,6 @@ PowerShell:
   <data name="SettingsThemeSepia" xml:space="preserve">
     <value>Sepia</value>
   </data>
-  <data name="SettingsThemeNotice" xml:space="preserve">
-    <value>The theme is applied and saved straight away.</value>
-  </data>
   <data name="generalUnsavedLeaveQuestion" xml:space="preserve">
     <value>There are changes that have not been saved yet. What do you want to do?</value>
   </data>
@@ -5559,13 +5553,10 @@ PowerShell:
   <data name="DialogButtonSave" xml:space="preserve">
     <value>Save</value>
   </data>
-  <data name="SettingsButtonRevert" xml:space="preserve">
-    <value>Revert</value>
+  <data name="SettingsHourRateInvalid" xml:space="preserve">
+    <value>Enter an amount of 0 or more, for example 15.00. The hour rate was not saved.</value>
   </data>
-  <data name="SettingsButtonRevertTooltip" xml:space="preserve">
-    <value>Reload the saved settings and discard the changes</value>
-  </data>
-  <data name="SettingsButtonSaveTooltip" xml:space="preserve">
-    <value>Save the settings</value>
+  <data name="SettingsAutoSaveNotice" xml:space="preserve">
+    <value>Changes are saved immediately.</value>
   </data>
 </root>

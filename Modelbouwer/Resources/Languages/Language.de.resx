@@ -4635,9 +4635,6 @@ PowerShell:
   <data name="SettingsSaveFailedMessage" xml:space="preserve">
     <value>Einstellungen konnten nicht gespeichert werden</value>
   </data>
-  <data name="SettingsRestartNotice" xml:space="preserve">
-    <value>Starten Sie die Anwendung neu, um Sprach- und Regionseinstellungen überall anzuwenden.</value>
-  </data>
   <data name="AboutNavigationLabel" xml:space="preserve">
     <value>Über Modelbouwer</value>
   </data>
@@ -5478,9 +5475,6 @@ PowerShell:
   <data name="SettingsThemeSepia" xml:space="preserve">
     <value>Sepia</value>
   </data>
-  <data name="SettingsThemeNotice" xml:space="preserve">
-    <value>Das Design wird sofort übernommen und gespeichert.</value>
-  </data>
   <data name="generalUnsavedLeaveQuestion" xml:space="preserve">
     <value>Es gibt Änderungen, die noch nicht gespeichert sind. Was möchten Sie tun?</value>
   </data>
@@ -5559,13 +5553,10 @@ PowerShell:
   <data name="DialogButtonSave" xml:space="preserve">
     <value>Speichern</value>
   </data>
-  <data name="SettingsButtonRevert" xml:space="preserve">
-    <value>Zurücksetzen</value>
+  <data name="SettingsHourRateInvalid" xml:space="preserve">
+    <value>Geben Sie einen Betrag von 0 oder mehr ein, zum Beispiel 15,00. Der Stundensatz wurde nicht gespeichert.</value>
   </data>
-  <data name="SettingsButtonRevertTooltip" xml:space="preserve">
-    <value>Gespeicherte Einstellungen neu laden und Änderungen verwerfen</value>
-  </data>
-  <data name="SettingsButtonSaveTooltip" xml:space="preserve">
-    <value>Einstellungen speichern</value>
+  <data name="SettingsAutoSaveNotice" xml:space="preserve">
+    <value>Änderungen werden sofort gespeichert.</value>
   </data>
 </root>

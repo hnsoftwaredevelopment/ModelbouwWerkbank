@@ -99,8 +99,6 @@ public class ThemeServiceTests
 		service.Verify( s => s.SaveSettingAsync( ThemeService.SettingKey, "Sepia" ), Times.Once );
 		Assert.AreEqual( "Sepia", settings.Theme );
 		CollectionAssert.AreEqual( new [ ] { AppTheme.Sepia }, applied );
-		Assert.IsFalse( vm.HasUnsavedChanges, "Nothing is left to save." );
-		Assert.IsFalse( vm.SaveSettingsCommand.CanExecute( null ) );
 	}
 
 	[TestMethod]
@@ -149,17 +147,6 @@ public class ThemeServiceTests
 	}
 
 	[TestMethod]
-	public async Task Reload_AppliesTheStoredThemeWithoutSavingIt()
-	{
-		var (vm, service, settings, applied) = await CreateSettingsAsync( "Blue" );
-
-		await vm.ReloadSettingsCommand.ExecuteAsync( null );
-
-		CollectionAssert.AreEqual( new [ ] { AppTheme.Blue }, applied );
-		service.Verify( s => s.SaveSettingAsync( It.IsAny<string>(), It.IsAny<string>() ), Times.Never );
-	}
-
-	[TestMethod]
 	public async Task ThemeList_IsOffWhileTheSettingsLoad()
 	{
 		var load = new TaskCompletionSource();
@@ -182,8 +169,8 @@ public class ThemeServiceTests
 		service.Setup( s => s.LoadSettingsAsync() ).Returns( Task.CompletedTask );
 		service.Setup( s => s.SaveSettingAsync( It.IsAny<string>(), It.IsAny<string>() ) ).Returns( Task.CompletedTask );
 		var applied = new List<AppTheme>();
-		var vm = new SettingsPageViewModel( service.Object ) { ApplyTheme = applied.Add };
-		await WaitUntilAsync( () => vm.SelectedTheme == theme && !vm.HasUnsavedChanges );
+		var vm = new SettingsPageViewModel( service.Object ) { ApplyTheme = applied.Add, ApplyCulture = ( _, _ ) => { } };
+		await WaitUntilAsync( () => vm.SelectedTheme == theme && vm.IsThemeChoiceEnabled );
 		await Task.Delay( 20 );
 		return (vm, service, settings, applied);
 	}

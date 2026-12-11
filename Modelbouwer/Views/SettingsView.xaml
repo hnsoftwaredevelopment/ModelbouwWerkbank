@@ -32,37 +32,27 @@
     <controls:AppPage
         Breadcrumb="{x:Static language:Language.navigation_Settings_MainItem_Label}"
         PageTitle="{x:Static language:Language.SettingsHeaderTitle}"
-        ShowUnsaved="{Binding HasUnsavedChanges}"
         Subtitle="{x:Static language:Language.SettingsHeaderSubtitle}">
 
+        <!-- KAN-349: no save or reload button; every setting is saved as soon as it is chosen -->
         <controls:AppPage.HeaderContent>
-            <StackPanel Orientation="Horizontal">
+            <StackPanel HorizontalAlignment="Right">
                 <TextBlock
-                    Margin="0,0,16,0"
-                    VerticalAlignment="Center"
+                    HorizontalAlignment="Right"
+                    Style="{StaticResource Notice}"
+                    Text="{x:Static language:Language.SettingsAutoSaveNotice}" />
+                <TextBlock
+                    Margin="0,2,0,0"
+                    HorizontalAlignment="Right"
                     FontStyle="Italic"
-                    Style="{StaticResource App.MutedText}"
+                    Style="{StaticResource Notice}"
                     Text="{Binding StatusMessage}" />
-                <Button
-                    Height="38"
-                    Margin="0,0,8,0"
-                    Command="{Binding ReloadSettingsCommand}"
-                    Content="{x:Static language:Language.SettingsButtonRevert}"
-                    Style="{StaticResource App.SecondaryButton}"
-                    ToolTip="{x:Static language:Language.SettingsButtonRevertTooltip}" />
-                <Button
-                    Height="38"
-                    Padding="18,0"
-                    Command="{Binding SaveSettingsCommand}"
-                    Content="{x:Static language:Language.DialogButtonSave}"
-                    Style="{StaticResource App.PrimaryButton}"
-                    ToolTip="{x:Static language:Language.SettingsButtonSaveTooltip}" />
             </StackPanel>
         </controls:AppPage.HeaderContent>
 
         <WrapPanel VerticalAlignment="Top" Orientation="Horizontal">
-            <!--#region User settings-->
-            <Border Width="420" Margin="0,0,20,20" VerticalAlignment="Top" Style="{StaticResource App.Card}">
+            <!--#region User settings (off while the settings load, so a choice cannot be overwritten by the load)-->
+            <Border Width="420" Margin="0,0,20,20" VerticalAlignment="Top" IsEnabled="{Binding IsThemeChoiceEnabled}" Style="{StaticResource App.Card}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource App.FormSectionTitle}" Text="{x:Static language:Language.SettingsRegionalGroupTitle}" />
 
@@ -86,7 +76,7 @@
                             Style="{StaticResource SettingBox}" />
                     </StackPanel>
 
-                    <StackPanel Style="{StaticResource Field}">
+                    <StackPanel>
                         <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.SettingsHourRateLabel}" />
                         <TextBox
                             Width="140"
@@ -94,9 +84,24 @@
                             HorizontalContentAlignment="Right"
                             Style="{StaticResource App.TextBox}"
                             Text="{Binding HourRateText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                        <!-- Shown when the amount was not valid and therefore not saved (KAN-351) -->
+                        <TextBlock
+                            Margin="0,6,0,0"
+                            FontSize="13"
+                            Foreground="{DynamicResource App.Danger}"
+                            Text="{Binding HourRateError}"
+                            TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HourRateError}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
-
-                    <TextBlock Style="{StaticResource Notice}" Text="{x:Static language:Language.SettingsRestartNotice}" />
                 </StackPanel>
             </Border>
             <!--#endregion-->
@@ -106,7 +111,7 @@
                 <StackPanel>
                     <TextBlock Style="{StaticResource App.FormSectionTitle}" Text="{x:Static language:Language.SettingsAppearanceGroupTitle}" />
 
-                    <StackPanel Style="{StaticResource Field}">
+                    <StackPanel>
                         <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.SettingsThemeLabel}" />
                         <ComboBox
                             AutomationProperties.Name="{x:Static language:Language.SettingsThemeLabel}"
@@ -117,8 +122,6 @@
                             SelectedValuePath="Value"
                             Style="{StaticResource SettingBox}" />
                     </StackPanel>
-
-                    <TextBlock Style="{StaticResource Notice}" Text="{x:Static language:Language.SettingsThemeNotice}" />
                 </StackPanel>
             </Border>
             <!--#endregion-->
