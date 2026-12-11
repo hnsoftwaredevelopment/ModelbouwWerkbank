@@ -150,6 +150,9 @@ public partial class App : Application
 	{
 		if ( !DBConnect.IsPasswordConfigured )
 		{
+			// The message is the only window: closing it must not end the application with code 0 before
+			// Shutdown( -1 ) below sets the error code (PR #83 review)
+			ShutdownMode = ShutdownMode.OnExplicitShutdown;
 			AppMessageBox.Show(
 				string.Format( Lang.StartupDatabasePasswordMissingMessage, DBConnect.PasswordVariable ),
 				Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Error );
@@ -176,6 +179,7 @@ public partial class App : Application
 		}
 		catch ( Exception ex )
 		{
+			ShutdownMode = ShutdownMode.OnExplicitShutdown; // keep the error code, as above
 			AppMessageBox.Show( ex.Message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Error );
 			Shutdown( -1 );
 		}

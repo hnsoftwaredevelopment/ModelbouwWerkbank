@@ -35,7 +35,8 @@
                            Style="{DynamicResource App.SectionTitle}"
                            TextWrapping="Wrap" />
                 <ScrollViewer MaxHeight="360" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <!-- Read-only box without a frame, so the text of an error can be selected and copied -->
+                    <!-- Read-only box without a frame, so the text of an error can be selected and copied,
+                         also with the keyboard: Tab reaches it, while the focus starts on the first button (PR #83 review) -->
                     <TextBox x:Name="MessageText"
                              Margin="-2,0,0,0"
                              Padding="0"
@@ -44,7 +45,7 @@
                              FontSize="{DynamicResource App.FontSize.Body}"
                              Foreground="{DynamicResource App.Text}"
                              IsReadOnly="True"
-                             IsTabStop="False"
+                             IsReadOnlyCaretVisible="True"
                              TextWrapping="Wrap" />
                 </ScrollViewer>
             </StackPanel>

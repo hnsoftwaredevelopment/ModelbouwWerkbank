@@ -70,12 +70,49 @@ public class AppMessageBoxTests
 		var root = Path.Combine( RepoRoot(), "Modelbouwer" );
 		var offenders = Directory.GetFiles( root, "*.cs", SearchOption.AllDirectories )
 			.Where( f => !f.Contains( $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}" ) && Path.GetFileName( f ) != "AppMessageBox.cs" )
-			.Where( f => System.Text.RegularExpressions.Regex.IsMatch( File.ReadAllText( f ), @"(?<![\w.])MessageBox\.Show\(" ) )
+			.Where( f => UsesWindowsMessageBox( File.ReadAllText( f ) ) )
 			.Select( Path.GetFileName )
 			.ToList();
 
 		Assert.AreEqual( 0, offenders.Count, "Use AppMessageBox.Show in: " + string.Join( ", ", offenders ) );
 	}
+
+	[TestMethod]
+	public void WindowsMessageBoxCheck_FindsEveryWayOfWritingIt()
+	{
+		// PR #83 review: the fully qualified call slipped through
+		Assert.IsTrue( UsesWindowsMessageBox( "MessageBox.Show( \"x\" );" ) );
+		Assert.IsTrue( UsesWindowsMessageBox( "System.Windows.MessageBox.Show( \"x\" );" ) );
+		Assert.IsTrue( UsesWindowsMessageBox( "MessageBox . Show (\"x\");" ) );
+		Assert.IsFalse( UsesWindowsMessageBox( "AppMessageBox.Show( \"x\" );" ) );
+		Assert.IsFalse( UsesWindowsMessageBox( "Helpers.AppMessageBox.Show( \"x\" );" ) );
+	}
+
+	[TestMethod]
+	public void MessageText_CanBeReachedWithTheKeyboard()
+	{
+		// PR #83 review: Tab reaches the text, so it can be selected and copied without a mouse
+		var xaml = File.ReadAllText( Path.Combine( RepoRoot(), "Modelbouwer", "Views", "MessageWindow.xaml" ) );
+
+		Assert.IsFalse( xaml.Contains( "IsTabStop=\"False\"" ) );
+	}
+
+	[TestMethod]
+	public void FailedStart_KeepsTheErrorCode()
+	{
+		// PR #83 review: the message is the only window during start-up; closing it must not end the app with code 0
+		var source = File.ReadAllText( Path.Combine( RepoRoot(), "Modelbouwer", "App.xaml.cs" ) );
+		var start = source.IndexOf( "protected override async void OnStartup", StringComparison.Ordinal );
+		var body = source.Substring( start, source.IndexOf( "protected override async void OnExit", StringComparison.Ordinal ) - start );
+
+		var messages = System.Text.RegularExpressions.Regex.Matches( body, @"AppMessageBox\.Show\(" ).Count;
+		var explicitShutdowns = System.Text.RegularExpressions.Regex.Matches( body, @"ShutdownMode = ShutdownMode\.OnExplicitShutdown;\s*(//[^\n]*)?\s*AppMessageBox\.Show\(" ).Count;
+		Assert.AreEqual( messages, explicitShutdowns, "Every start-up message first switches to explicit shutdown." );
+	}
+
+	/// <summary>A call of the Windows message box, in any notation; <c>AppMessageBox</c> does not count.</summary>
+	private static bool UsesWindowsMessageBox( string source ) =>
+		System.Text.RegularExpressions.Regex.IsMatch( source, @"(?<!App)\bMessageBox\s*\.\s*Show\s*\(" );
 
 	[TestMethod]
 	public void ThemeResourcesUsedByTheMessage_ExistInEveryTheme()
