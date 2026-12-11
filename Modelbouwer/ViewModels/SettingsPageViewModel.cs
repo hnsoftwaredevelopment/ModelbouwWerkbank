@@ -173,8 +173,13 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 	private void Persist( string key, string value, bool notify )
 	{
 		_latest [ key ] = value;
+		Interlocked.Increment( ref _pendingSaves );
 		ObserveBackgroundTask( SaveLatestAsync( key, notify ) );
 	}
+
+	// Saves that are queued or running, and whether a language save asked for the rebuild once they are all done
+	private int _pendingSaves;
+	private bool _notifyWhenIdle;
 
 	/// <summary>Saves the latest value of <paramref name="key"/>, after any save that is still running.</summary>
 	private async Task SaveLatestAsync( string key, bool notify )
@@ -186,20 +191,63 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 			if ( _saved.TryGetValue( key, out var saved ) && saved == value )
 				return;
 
-			await _settingsService.SaveSettingAsync( key, value );
-			_saved [ key ] = value;
-			StatusMessage = Lang.SettingsSavedMessage;
-			if ( notify )
-				_settingsService.NotifySettingsChanged();
-		}
-		catch ( Exception ex )
-		{
-			// The choice is already in use; tell the user it will not be there after a restart
-			StatusMessage = $"{Lang.SettingsSaveFailedMessage}: {ex.Message}";
+			try
+			{
+				await _settingsService.SaveSettingAsync( key, value );
+				_saved [ key ] = value;
+				StatusMessage = Lang.SettingsSavedMessage;
+				if ( notify )
+					_notifyWhenIdle = true;
+			}
+			catch ( Exception ex )
+			{
+				StatusMessage = $"{Lang.SettingsSaveFailedMessage}: {ex.Message}";
+				RevertAfterFailedSave( key, value );
+			}
 		}
 		finally
 		{
 			_saveLock.Release();
+
+			// The rebuild reloads the settings from the database; it waits until every queued save is done, so it
+			// cannot read an older value than the one just chosen (PR #82 review)
+			if ( Interlocked.Decrement( ref _pendingSaves ) == 0 && _notifyWhenIdle )
+			{
+				_notifyWhenIdle = false;
+				_settingsService.NotifySettingsChanged();
+			}
+		}
+	}
+
+	/// <summary>
+	/// After a failed save of region or language, the choice and the applied culture go back to the value in the
+	/// database, so what the page shows always matches what is stored (PR #82 review). A theme stays shown: the
+	/// message says it is not saved. Nothing changes when a newer choice is already queued.
+	/// </summary>
+	private void RevertAfterFailedSave( string key, string failedValue )
+	{
+		if ( key is not (CultureKey or LanguageKey) || _latest [ key ] != failedValue || !_saved.TryGetValue( key, out var stored ) )
+			return;
+
+		_latest [ key ] = stored;
+		_isLoading = true; // apply the stored value without saving it again
+		try
+		{
+			if ( key == CultureKey )
+			{
+				SelectedRegion = stored;
+				_settingsService.Settings.Culture = stored;
+			}
+			else
+			{
+				SelectedLanguage = stored;
+				_settingsService.Settings.Language = stored;
+			}
+			ApplyCulture( NormalizeRegion( SelectedRegion ), NormalizeLanguage( SelectedLanguage ) );
+		}
+		finally
+		{
+			_isLoading = false;
 		}
 	}
 

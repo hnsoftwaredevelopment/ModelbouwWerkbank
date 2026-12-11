@@ -174,6 +174,62 @@ public class SettingsPageViewModelTests
 	}
 
 	[TestMethod]
+	public async Task FailedLanguageSave_PutsTheChoiceAndTheLanguageBack()
+	{
+		// PR #82 review: the page must not show Dutch while the application runs in English
+		var (vm, service, settings, cultures) = await CreateAsync();
+		service.Setup( s => s.SaveSettingAsync( SettingsPageViewModel.LanguageKey, It.IsAny<string>() ) ).ThrowsAsync( new InvalidOperationException( "database weg" ) );
+
+		vm.SelectedLanguage = "EN";
+		await WaitUntilAsync( () => vm.StatusMessage.Contains( "database weg" ) );
+
+		Assert.AreEqual( "NL", vm.SelectedLanguage );
+		Assert.AreEqual( "NL", settings.Language );
+		CollectionAssert.AreEqual( new [ ] { "nl-NL/EN", "nl-NL/NL" }, cultures );
+		service.Verify( s => s.NotifySettingsChanged(), Times.Never );
+	}
+
+	[TestMethod]
+	public async Task FailedRegionSave_PutsTheChoiceAndTheFormatsBack()
+	{
+		var (vm, service, settings, cultures) = await CreateAsync();
+		service.Setup( s => s.SaveSettingAsync( SettingsPageViewModel.CultureKey, It.IsAny<string>() ) ).ThrowsAsync( new InvalidOperationException( "database weg" ) );
+
+		vm.SelectedRegion = "en-GB";
+		await WaitUntilAsync( () => vm.StatusMessage.Contains( "database weg" ) );
+
+		Assert.AreEqual( "nl-NL", vm.SelectedRegion );
+		Assert.AreEqual( "nl-NL", settings.Culture );
+		CollectionAssert.AreEqual( new [ ] { "en-GB/NL", "nl-NL/NL" }, cultures );
+		service.Verify( s => s.SaveSettingAsync( SettingsPageViewModel.CultureKey, It.IsAny<string>() ), Times.Once, "The old value is not saved again." );
+	}
+
+	[TestMethod]
+	public async Task LanguageChange_RebuildsOnlyAfterTheQueuedSavesAreDone()
+	{
+		// PR #82 review: a rebuild during a queued hour rate save could read the old rate back from the database
+		var (vm, service, _, _) = await CreateAsync();
+		var order = new List<string>();
+		var slowLanguage = new TaskCompletionSource();
+		service.Setup( s => s.SaveSettingAsync( It.IsAny<string>(), It.IsAny<string>() ) )
+			.Returns( async ( string key, string _ ) =>
+			{
+				if ( key == SettingsPageViewModel.LanguageKey )
+					await slowLanguage.Task;
+				lock ( order ) order.Add( key );
+			} );
+		service.Setup( s => s.NotifySettingsChanged() ).Callback( () => { lock ( order ) order.Add( "rebuild" ); } );
+
+		vm.SelectedLanguage = "EN";
+		vm.HourRateText = "20";
+		slowLanguage.SetResult();
+		await WaitUntilAsync( () => { lock ( order ) return order.Contains( "rebuild" ); } );
+		await Task.Delay( 50 );
+
+		CollectionAssert.AreEqual( new [ ] { SettingsPageViewModel.LanguageKey, SettingsPageViewModel.HourRateKey, "rebuild" }, order );
+	}
+
+	[TestMethod]
 	public void HourRate_ZeroOrMoreIsValid()
 	{
 		Assert.IsTrue( SettingsPageViewModel.TryParseHourRate( "0", out _ ) );
