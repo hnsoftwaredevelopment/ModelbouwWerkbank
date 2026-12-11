@@ -744,6 +744,103 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		return Task.CompletedTask;
 	}
 
+	// -----------------------------
+	// Bulk edit (KAN-368)
+	// -----------------------------
+
+	/// <summary>The products selected in the list (Ctrl/Shift-click); set by the view.</summary>
+	public IReadOnlyList<ProductModel> BulkSelection
+	{
+		get => _bulkSelection;
+		set
+		{
+			if ( SetProperty( ref _bulkSelection, value ?? [ ] ) )
+			{
+				OnPropertyChanged( nameof( BulkEditButtonText ) );
+				BulkEditCommand.NotifyCanExecuteChanged();
+			}
+		}
+	}
+	private IReadOnlyList<ProductModel> _bulkSelection = [ ];
+
+	/// <summary>"Bulk bewerken (3)": the text of the button, with the number of selected products.</summary>
+	public string BulkEditButtonText => BulkSelectedIds().Count > 1
+		? $"{Lang.ProductBulkEditButton} ({BulkSelectedIds().Count})"
+		: Lang.ProductBulkEditButton;
+
+	public IAsyncRelayCommand BulkEditCommand => _bulkEditCommand ??= new AsyncRelayCommand( BulkEditAsync, () => BulkSelectedIds().Count > 1 && !IsSaving );
+	private IAsyncRelayCommand? _bulkEditCommand;
+
+	/// <summary>Shows the bulk edit window; true when it is applied. Replaced in tests.</summary>
+	internal Func<BulkEditProductsViewModel, bool> ShowBulkEditDialog { get; set; } = viewModel =>
+	{
+		var dialog = new BulkEditProductsDialog( viewModel ) { Owner = Application.Current?.MainWindow };
+		return dialog.ShowDialog() == true;
+	};
+
+	/// <summary>The saved products in the selection (a new, unsaved product has no id yet).</summary>
+	private List<int> BulkSelectedIds() =>
+		BulkSelection.Where( p => p.ProductId > 0 ).Select( p => p.ProductId ).Distinct().ToList();
+
+	private async Task BulkEditAsync()
+	{
+		var ids = BulkSelectedIds();
+		if ( ids.Count < 2 )
+			return;
+
+		// The open product would be overwritten by the reload after the bulk change
+		if ( HasUnsavedChanges )
+		{
+			ShowMessage( Lang.ProductBulkEditSaveFirst, MessageBoxImage.Warning );
+			return;
+		}
+
+		var editor = new BulkEditProductsViewModel( ids.Count, ProductBrand, ProductUnit, PickCategoryForBulk, PickStorageLocationForBulk );
+		if ( !ShowBulkEditDialog( editor ) || editor.BuildChanges() is not { HasChanges: true } changes )
+			return;
+
+		IsSaving = true;
+		try
+		{
+			await _dataService.UpdateProductsAsync( ids, changes );
+		}
+		catch ( Exception ex ) when ( ex is not OperationCanceledException )
+		{
+			ShowMessage( $"{Lang.ProductBulkEditFailed}: {ex.Message}", MessageBoxImage.Error );
+			return;
+		}
+		finally
+		{
+			IsSaving = false;
+			BulkEditCommand.NotifyCanExecuteChanged();
+		}
+
+		// Show the new values: reload, and keep the product that was open
+		var openId = SelectedItem?.ProductId;
+		await ReloadAsync();
+		if ( openId != null && Items.FirstOrDefault( p => p.ProductId == openId ) is { } open )
+			SelectedItem = open;
+
+		ShowMessage( string.Format( Lang.ProductBulkEditDone, ids.Count ), MessageBoxImage.Information );
+	}
+
+	private static Window? ActiveWindow() =>
+		Application.Current?.Windows.OfType<Window>().FirstOrDefault( w => w.IsActive ) ?? Application.Current?.MainWindow;
+
+	private CategoryModel? PickCategoryForBulk()
+	{
+		var vm = new CategoryPickerViewModel( _categoryService, null );
+		var dialog = new CategoryPickerDialog( vm ) { Owner = ActiveWindow() };
+		return dialog.ShowDialog() == true ? vm.SelectedCategory : null;
+	}
+
+	private StorageLocationModel? PickStorageLocationForBulk()
+	{
+		var vm = new StorageLocationPickerViewModel( _storageLocationService, null );
+		var dialog = new StorageLocationPickerDialog( vm ) { Owner = ActiveWindow() };
+		return dialog.ShowDialog() == true ? vm.SelectedStorageLocation : null;
+	}
+
 	public Task OpenStorageLocationPickerAsync()
 	{
 		var vm = new StorageLocationPickerViewModel(_storageLocationService, SelectedStorageLocation);

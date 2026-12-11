@@ -5568,4 +5568,58 @@ PowerShell:
   <data name="DialogButtonNo" xml:space="preserve">
     <value>Nee</value>
   </data>
+  <data name="ProductBulkEditButton" xml:space="preserve">
+    <value>Bulk bewerken</value>
+  </data>
+  <data name="ProductBulkEditTooltip" xml:space="preserve">
+    <value>Pas de geselecteerde producten in één keer aan. Selecteer meerdere producten met Ctrl- of Shift-klik.</value>
+  </data>
+  <data name="ProductBulkEditMenu" xml:space="preserve">
+    <value>Bulk bewerken…</value>
+  </data>
+  <data name="ProductBulkEditTitle" xml:space="preserve">
+    <value>{0} producten bewerken</value>
+  </data>
+  <data name="ProductBulkEditHint" xml:space="preserve">
+    <value>Vink aan wat je wilt aanpassen. Wat niet is aangevinkt, blijft per product zoals het is.</value>
+  </data>
+  <data name="ProductBulkEditApply" xml:space="preserve">
+    <value>Toepassen op {0} producten</value>
+  </data>
+  <data name="ProductBulkEditChoose" xml:space="preserve">
+    <value>Kiezen…</value>
+  </data>
+  <data name="ProductBulkEditNoneChosen" xml:space="preserve">
+    <value>Nog niet gekozen</value>
+  </data>
+  <data name="ProductBulkEditHidden" xml:space="preserve">
+    <value>Verbergen in voorraad</value>
+  </data>
+  <data name="ProductBulkEditHide" xml:space="preserve">
+    <value>Verbergen</value>
+  </data>
+  <data name="ProductBulkEditShow" xml:space="preserve">
+    <value>Tonen</value>
+  </data>
+  <data name="ProductBulkEditProjectCosts" xml:space="preserve">
+    <value>Projectkosten</value>
+  </data>
+  <data name="ProductBulkEditProjectCostsYes" xml:space="preserve">
+    <value>Telt mee</value>
+  </data>
+  <data name="ProductBulkEditProjectCostsNo" xml:space="preserve">
+    <value>Telt niet mee</value>
+  </data>
+  <data name="ProductBulkEditMinimalStockInvalid" xml:space="preserve">
+    <value>Vul een aantal van 0 of meer in.</value>
+  </data>
+  <data name="ProductBulkEditSaveFirst" xml:space="preserve">
+    <value>Sla eerst de wijzigingen van het geopende product op, of maak ze ongedaan.</value>
+  </data>
+  <data name="ProductBulkEditDone" xml:space="preserve">
+    <value>{0} producten bijgewerkt.</value>
+  </data>
+  <data name="ProductBulkEditFailed" xml:space="preserve">
+    <value>De producten konden niet worden bijgewerkt; er is niets gewijzigd</value>
+  </data>
 </root>

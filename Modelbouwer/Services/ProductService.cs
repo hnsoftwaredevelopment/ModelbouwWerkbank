@@ -241,6 +241,65 @@ public class ProductService : IProductService
 		await _dataService.ExecuteScalarAsync<uint>( UpdateProductQuery, parameters, cancellationToken );
 	}
 
+	public Task<int> UpdateProductsAsync( IReadOnlyCollection<int> productIds, ProductBulkChanges changes ) =>
+		UpdateProductsAsync( productIds, changes, CancellationToken.None );
+
+	/// <summary>
+	/// Changes the chosen fields of several products (KAN-368). One UPDATE statement, so either every product is
+	/// changed or none is. Only the fields in <paramref name="changes"/> are set; the others stay as they are.
+	/// </summary>
+	public async Task<int> UpdateProductsAsync( IReadOnlyCollection<int> productIds, ProductBulkChanges changes, CancellationToken cancellationToken )
+	{
+		var (query, parameters) = BuildBulkUpdate( productIds, changes );
+		if ( query == null )
+			return 0;
+
+		return await _dataService.ExecuteNonQueryAsync( query, parameters, cancellationToken );
+	}
+
+	/// <summary>
+	/// The UPDATE for <see cref="UpdateProductsAsync(IReadOnlyCollection{int}, ProductBulkChanges, CancellationToken)"/>:
+	/// every value and every id is a parameter. Null when there is nothing to change.
+	/// </summary>
+	internal static (string? Query, Dictionary<string, object> Parameters) BuildBulkUpdate( IReadOnlyCollection<int> productIds, ProductBulkChanges changes )
+	{
+		var parameters = new Dictionary<string, object>();
+		var ids = productIds.Distinct().ToList();
+		if ( ids.Count == 0 || !changes.HasChanges )
+			return (null, parameters);
+
+		var assignments = new List<string>();
+		void Set( string column, object? value )
+		{
+			if ( value == null )
+				return;
+			assignments.Add( $"{column} = @{column}" );
+			parameters [ column ] = value;
+		}
+
+		Set( DBNames.ProductFieldNameCategoryId, changes.CategoryId );
+		Set( DBNames.ProductFieldNameStorageId, changes.StorageId );
+		Set( DBNames.ProductFieldNameBrandId, changes.BrandId );
+		Set( DBNames.ProductFieldNameUnitId, changes.UnitId );
+		Set( DBNames.ProductFieldNameMinimalStock, changes.MinimalStock );
+		Set( DBNames.ProductFieldNameHide, changes.Hide is { } hide ? ( hide ? 1 : 0 ) : null );
+		Set( DBNames.ProductFieldNameProjectCosts, changes.ProjectCosts is { } costs ? ( costs ? 1 : 0 ) : null );
+
+		var idNames = new List<string>();
+		for ( int i = 0; i < ids.Count; i++ )
+		{
+			var name = $"BulkProductId{i}";
+			idNames.Add( $"@{name}" );
+			parameters [ name ] = ids [ i ];
+		}
+
+		var query =
+			$"UPDATE {DBNames.Database}.{DBNames.ProductTable} " +
+			$"SET {string.Join( ", ", assignments )} " +
+			$"WHERE {DBNames.ProductFieldNameId} IN ({string.Join( ", ", idNames )});";
+		return (query, parameters);
+	}
+
 	public Task DeleteProductAsync( int productId ) => DeleteProductAsync( productId, CancellationToken.None );
 
 	public async Task DeleteProductAsync( int productId, CancellationToken cancellationToken )

@@ -35,12 +35,26 @@
 
         <!-- KAN-303: new product from the URL of a web shop -->
         <controls:MasterDataPage.ListToolbar>
-            <Button
-                Command="{Binding ProductFromUrlCommand}"
-                Style="{DynamicResource ActionBarButtonStyle}"
-                ToolTip="{x:Static language:Language.ProductFromUrlButtonTooltip}">
-                <Image Style="{DynamicResource ToolBarWebImportIcon}" />
-            </Button>
+            <StackPanel Orientation="Horizontal">
+                <Button
+                    Command="{Binding ProductFromUrlCommand}"
+                    Style="{DynamicResource ActionBarButtonStyle}"
+                    ToolTip="{x:Static language:Language.ProductFromUrlButtonTooltip}">
+                    <Image Style="{DynamicResource ToolBarWebImportIcon}" />
+                </Button>
+                <!-- KAN-372: change the products selected with Ctrl/Shift-click at once -->
+                <Button
+                    Height="30"
+                    Margin="6,0,0,0"
+                    Padding="10,0"
+                    VerticalAlignment="Center"
+                    Command="{Binding BulkEditCommand}"
+                    Content="{Binding BulkEditButtonText}"
+                    FontSize="13"
+                    Style="{DynamicResource App.SecondaryButton}"
+                    ToolTip="{x:Static language:Language.ProductBulkEditTooltip}"
+                    ToolTipService.ShowOnDisabled="True" />
+            </StackPanel>
         </controls:MasterDataPage.ListToolbar>
 
         <controls:MasterDataPage.Detail>
@@ -499,7 +513,16 @@
             RowHeight="40"
             RowSelectionBrush="{DynamicResource App.AccentSoft}"
             ScrollViewer.CanContentScroll="True"
-            SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+            SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+            SelectionChanged="ProductDataGrid_SelectionChanged"
+            SelectionMode="Extended">
+
+            <!-- KAN-372: right-click on the selected rows; the menu gets GridRecordContextMenuInfo as its DataContext -->
+            <syncfusion:SfDataGrid.RecordContextMenu>
+                <ContextMenu>
+                    <MenuItem Command="{Binding DataGrid.DataContext.BulkEditCommand}" Header="{x:Static language:Language.ProductBulkEditMenu}" />
+                </ContextMenu>
+            </syncfusion:SfDataGrid.RecordContextMenu>
 
             <syncfusion:SfDataGrid.Columns>
                 <syncfusion:GridTextColumn Width="0" IsHidden="True" MappingName="ProductId" />
