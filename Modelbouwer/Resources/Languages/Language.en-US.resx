@@ -5568,4 +5568,61 @@ PowerShell:
   <data name="DialogButtonNo" xml:space="preserve">
     <value>No</value>
   </data>
+  <data name="ProductBulkEditButton" xml:space="preserve">
+    <value>Bulk edit</value>
+  </data>
+  <data name="ProductBulkEditTooltip" xml:space="preserve">
+    <value>Change the selected products at once. Select several products with Ctrl- or Shift-click.</value>
+  </data>
+  <data name="ProductBulkEditMenu" xml:space="preserve">
+    <value>Bulk edit…</value>
+  </data>
+  <data name="ProductBulkEditTitle" xml:space="preserve">
+    <value>Edit {0} products</value>
+  </data>
+  <data name="ProductBulkEditHint" xml:space="preserve">
+    <value>Tick what you want to change. Anything not ticked stays as it is for each product.</value>
+  </data>
+  <data name="ProductBulkEditApply" xml:space="preserve">
+    <value>Apply to {0} products</value>
+  </data>
+  <data name="ProductBulkEditChoose" xml:space="preserve">
+    <value>Choose…</value>
+  </data>
+  <data name="ProductBulkEditNoneChosen" xml:space="preserve">
+    <value>Not chosen yet</value>
+  </data>
+  <data name="ProductBulkEditHidden" xml:space="preserve">
+    <value>Hidden in stock</value>
+  </data>
+  <data name="ProductBulkEditHide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="ProductBulkEditShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="ProductBulkEditProjectCosts" xml:space="preserve">
+    <value>Project costs</value>
+  </data>
+  <data name="ProductBulkEditProjectCostsYes" xml:space="preserve">
+    <value>Counts</value>
+  </data>
+  <data name="ProductBulkEditProjectCostsNo" xml:space="preserve">
+    <value>Does not count</value>
+  </data>
+  <data name="ProductBulkEditMinimalStockInvalid" xml:space="preserve">
+    <value>Enter an amount of 0 or more.</value>
+  </data>
+  <data name="ProductBulkEditSaveFirst" xml:space="preserve">
+    <value>First save or undo the changes of the open product.</value>
+  </data>
+  <data name="ProductBulkEditDone" xml:space="preserve">
+    <value>{0} products updated.</value>
+  </data>
+  <data name="ProductBulkEditFailed" xml:space="preserve">
+    <value>The products could not be updated; nothing was changed</value>
+  </data>
+  <data name="ProductBulkEditReloadFailed" xml:space="preserve">
+    <value>The changes are saved, but the list could not be refreshed</value>
+  </data>
 </root>

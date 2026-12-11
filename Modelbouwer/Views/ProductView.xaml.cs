@@ -29,6 +29,13 @@ public partial class ProductView : UserControl
 		Unloaded += ( _, _ ) => viewModel.PropertyChanged -= ViewModel_PropertyChanged;
 	}
 
+	/// <summary>Passes the rows selected with Ctrl/Shift-click to the view model, for bulk editing (KAN-372).</summary>
+	private void ProductDataGrid_SelectionChanged( object? sender, Syncfusion.UI.Xaml.Grid.GridSelectionChangedEventArgs e )
+	{
+		if ( DataContext is ProductPageViewModel vm && sender is Syncfusion.UI.Xaml.Grid.SfDataGrid grid )
+			vm.BulkSelection = grid.SelectedItems.OfType<ProductModel>().ToList();
+	}
+
 	private void ProductView_Loaded( object sender, RoutedEventArgs e )
 	{
 		if ( DataContext is ProductPageViewModel vm )

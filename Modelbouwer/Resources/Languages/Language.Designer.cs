@@ -16554,5 +16554,157 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("DialogButtonNo", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Bulk bewerken.
+        /// </summary>
+        public static string ProductBulkEditButton {
+            get {
+                return ResourceManager.GetString("ProductBulkEditButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Pas de geselecteerde producten in één keer aan. Selecteer meerdere producten met Ctrl- of Shift-klik..
+        /// </summary>
+        public static string ProductBulkEditTooltip {
+            get {
+                return ResourceManager.GetString("ProductBulkEditTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Bulk bewerken….
+        /// </summary>
+        public static string ProductBulkEditMenu {
+            get {
+                return ResourceManager.GetString("ProductBulkEditMenu", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} producten bewerken.
+        /// </summary>
+        public static string ProductBulkEditTitle {
+            get {
+                return ResourceManager.GetString("ProductBulkEditTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Vink aan wat je wilt aanpassen. Wat niet is aangevinkt, blijft per product zoals het is..
+        /// </summary>
+        public static string ProductBulkEditHint {
+            get {
+                return ResourceManager.GetString("ProductBulkEditHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Toepassen op {0} producten.
+        /// </summary>
+        public static string ProductBulkEditApply {
+            get {
+                return ResourceManager.GetString("ProductBulkEditApply", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Kiezen….
+        /// </summary>
+        public static string ProductBulkEditChoose {
+            get {
+                return ResourceManager.GetString("ProductBulkEditChoose", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Nog niet gekozen.
+        /// </summary>
+        public static string ProductBulkEditNoneChosen {
+            get {
+                return ResourceManager.GetString("ProductBulkEditNoneChosen", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verbergen in voorraad.
+        /// </summary>
+        public static string ProductBulkEditHidden {
+            get {
+                return ResourceManager.GetString("ProductBulkEditHidden", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verbergen.
+        /// </summary>
+        public static string ProductBulkEditHide {
+            get {
+                return ResourceManager.GetString("ProductBulkEditHide", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Tonen.
+        /// </summary>
+        public static string ProductBulkEditShow {
+            get {
+                return ResourceManager.GetString("ProductBulkEditShow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Projectkosten.
+        /// </summary>
+        public static string ProductBulkEditProjectCosts {
+            get {
+                return ResourceManager.GetString("ProductBulkEditProjectCosts", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Telt mee.
+        /// </summary>
+        public static string ProductBulkEditProjectCostsYes {
+            get {
+                return ResourceManager.GetString("ProductBulkEditProjectCostsYes", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Telt niet mee.
+        /// </summary>
+        public static string ProductBulkEditProjectCostsNo {
+            get {
+                return ResourceManager.GetString("ProductBulkEditProjectCostsNo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Vul een aantal van 0 of meer in..
+        /// </summary>
+        public static string ProductBulkEditMinimalStockInvalid {
+            get {
+                return ResourceManager.GetString("ProductBulkEditMinimalStockInvalid", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Sla eerst de wijzigingen van het geopende product op, of maak ze ongedaan..
+        /// </summary>
+        public static string ProductBulkEditSaveFirst {
+            get {
+                return ResourceManager.GetString("ProductBulkEditSaveFirst", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} producten bijgewerkt..
+        /// </summary>
+        public static string ProductBulkEditDone {
+            get {
+                return ResourceManager.GetString("ProductBulkEditDone", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De producten konden niet worden bijgewerkt; er is niets gewijzigd.
+        /// </summary>
+        public static string ProductBulkEditFailed {
+            get {
+                return ResourceManager.GetString("ProductBulkEditFailed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De wijzigingen zijn opgeslagen, maar de lijst kon niet worden ververst.
+        /// </summary>
+        public static string ProductBulkEditReloadFailed {
+            get {
+                return ResourceManager.GetString("ProductBulkEditReloadFailed", resourceCulture);
+            }
+        }
     }
 }

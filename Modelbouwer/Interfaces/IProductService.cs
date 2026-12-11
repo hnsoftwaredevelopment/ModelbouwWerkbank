@@ -14,6 +14,9 @@ public interface IProductService
 	Task<int> InsertNewProductAsync( Dictionary<string, object?> queryParameters, CancellationToken cancellationToken );
 	Task UpdateProductAsync( Dictionary<string, object?> queryParameters );
 	Task UpdateProductAsync( Dictionary<string, object?> queryParameters, CancellationToken cancellationToken );
+	/// <summary>Changes the chosen fields of several products in one statement (KAN-368); returns the number of rows changed.</summary>
+	Task<int> UpdateProductsAsync( IReadOnlyCollection<int> productIds, ProductBulkChanges changes );
+	Task<int> UpdateProductsAsync( IReadOnlyCollection<int> productIds, ProductBulkChanges changes, CancellationToken cancellationToken );
 	Task DeleteProductAsync( int productId );
 	Task DeleteProductAsync( int productId, CancellationToken cancellationToken );
 
