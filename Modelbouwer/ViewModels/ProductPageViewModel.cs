@@ -377,7 +377,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 
 	/// <summary>Shows a message after taking a product over. Replaced in tests.</summary>
 	internal Action<string> ShowProductFromUrlMessage { get; set; } = message =>
-		MessageBox.Show( message, Lang.ProductFromUrlWindowTitle, MessageBoxButton.OK, MessageBoxImage.Information );
+		AppMessageBox.Show( message, Lang.ProductFromUrlWindowTitle, MessageBoxButton.OK, MessageBoxImage.Information );
 
 	/// <summary>The ISO code of the user's currency (from the language setting), for the cost price rule.</summary>
 	internal static string? UserCurrency()
@@ -820,7 +820,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		if ( item == null )
 			return;
 
-		var result = MessageBox.Show(
+		var result = AppMessageBox.Show(
 			$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.Name}' {Lang.toolbarButtonActionDeleteMessageQuestionSuffix}",
 			$"{Lang.toolbarButtonActionDeleteMessageButtonText}",
 			MessageBoxButton.YesNo,
@@ -835,7 +835,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		}
 		catch ( EntityInUseException ex )
 		{
-			MessageBox.Show(
+			AppMessageBox.Show(
 				ex.Message,
 				Lang.generalMessageboxWarningTitle,
 				MessageBoxButton.OK,

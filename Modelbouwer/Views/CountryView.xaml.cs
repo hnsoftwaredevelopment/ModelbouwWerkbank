@@ -83,7 +83,7 @@ public partial class CountryView : UserControl
 				uniqueProperty: nameof(CountryModel.CountryName) // unieke kolom
 			);
 
-				MessageBox.Show(
+				AppMessageBox.Show(
 					$"{Lang.ImportMessagboxCompletedRead}: {result.TotalRows}\n" +
 					$"{Lang.ImportMessagboxCompletedImported}: {result.Imported}\n" +
 					$"{Lang.ImportMessagboxCompletedSkipped}: {result.Skipped}\n" +
@@ -98,7 +98,7 @@ public partial class CountryView : UserControl
 			}
 			else
 			{
-				MessageBox.Show( "De ItemsSource van de DataGrid is geen List<CountryModel>.", "Fout", MessageBoxButton.OK, MessageBoxImage.Error );
+				AppMessageBox.Show( "De ItemsSource van de DataGrid is geen List<CountryModel>.", "Fout", MessageBoxButton.OK, MessageBoxImage.Error );
 			}
 		}
 	}
@@ -134,7 +134,7 @@ public partial class CountryView : UserControl
 		}
 		catch ( Exception ex )
 		{
-			MessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
+			AppMessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
 		}
 	}
 
@@ -164,7 +164,7 @@ public partial class CountryView : UserControl
 		}
 		catch ( Exception ex )
 		{
-			MessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
+			AppMessageBox.Show( ex.Message, Lang.ExportGeneralFailedMessageboxTitle, MessageBoxButton.OK, MessageBoxImage.Error );
 		}
 	}
 }

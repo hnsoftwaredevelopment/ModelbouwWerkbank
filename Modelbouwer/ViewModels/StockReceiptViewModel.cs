@@ -280,7 +280,7 @@ public partial class StockReceiptViewModel : AsyncObservableObject
 			line.OpenAmount.ToString( "0.##", CultureInfo.CurrentCulture ), line.DisplayProductDescription );
 
 		bool confirmed = ConfirmAction?.Invoke( message )
-			?? MessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.YesNo, MessageBoxImage.Question ) == MessageBoxResult.Yes;
+			?? AppMessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.YesNo, MessageBoxImage.Question ) == MessageBoxResult.Yes;
 		if ( !confirmed )
 			return;
 
@@ -463,7 +463,7 @@ public partial class StockReceiptViewModel : AsyncObservableObject
 		if ( ShowInformation != null )
 			ShowInformation( message );
 		else
-			MessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Information );
+			AppMessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Information );
 	}
 
 	public void ReplaceOrdersForTest( IEnumerable<StockOrderModel> orders )

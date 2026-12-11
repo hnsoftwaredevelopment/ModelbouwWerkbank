@@ -5559,4 +5559,13 @@ PowerShell:
   <data name="SettingsAutoSaveNotice" xml:space="preserve">
     <value>Changes are saved immediately.</value>
   </data>
+  <data name="DialogButtonOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="DialogButtonYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="DialogButtonNo" xml:space="preserve">
+    <value>No</value>
+  </data>
 </root>

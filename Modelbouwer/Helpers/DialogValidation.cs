@@ -27,7 +27,7 @@ public static class DialogValidation
 		if ( !HasValidationErrors( dialog ) )
 			return false;
 
-		MessageBox.Show( Lang.DialogInvalidNumber, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+		AppMessageBox.Show( Lang.DialogInvalidNumber, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
 		return true;
 	}
 }

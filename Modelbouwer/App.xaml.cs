@@ -150,7 +150,7 @@ public partial class App : Application
 	{
 		if ( !DBConnect.IsPasswordConfigured )
 		{
-			MessageBox.Show(
+			AppMessageBox.Show(
 				string.Format( Lang.StartupDatabasePasswordMissingMessage, DBConnect.PasswordVariable ),
 				Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Error );
 			Shutdown( -1 );
@@ -176,7 +176,7 @@ public partial class App : Application
 		}
 		catch ( Exception ex )
 		{
-			MessageBox.Show( ex.Message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Error );
+			AppMessageBox.Show( ex.Message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Error );
 			Shutdown( -1 );
 		}
 	}

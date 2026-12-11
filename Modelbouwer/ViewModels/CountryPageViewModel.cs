@@ -120,7 +120,7 @@ public partial class CountryPageViewModel : EntityPageViewModel<CountryModel>
 		if ( item == null )
 			return;
 
-		var result = MessageBox.Show(
+		var result = AppMessageBox.Show(
 			$"{Lang.toolbarButtonActionDeleteMessageQuestionPrefix} '{item.CountryName}' {Lang.toolbarButtonActionDeleteMessageQuestionSuffix}",
 			$"{Lang.toolbarButtonActionDeleteMessageButtonText}",
 			MessageBoxButton.YesNo,
@@ -136,7 +136,7 @@ public partial class CountryPageViewModel : EntityPageViewModel<CountryModel>
 		}
 		catch ( EntityInUseException ex )
 		{
-			MessageBox.Show(
+			AppMessageBox.Show(
 				ex.Message,
 				Lang.generalMessageboxWarningTitle,
 				MessageBoxButton.OK,

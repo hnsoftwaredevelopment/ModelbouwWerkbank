@@ -1140,7 +1140,7 @@ public partial class StockOrderViewModel : AsyncObservableObject
 	private bool Confirm( string message )
 	{
 		return ConfirmAction?.Invoke( message )
-			?? MessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.YesNo, MessageBoxImage.Question ) == MessageBoxResult.Yes;
+			?? AppMessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.YesNo, MessageBoxImage.Question ) == MessageBoxResult.Yes;
 	}
 
 	private void Message( string message )
@@ -1148,7 +1148,7 @@ public partial class StockOrderViewModel : AsyncObservableObject
 		if ( ShowMessage != null )
 			ShowMessage( message );
 		else
-			MessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Information );
+			AppMessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Information );
 	}
 
 	private static bool ShowSupplierProductDialogWindow( SupplierProductDialogViewModel viewModel )

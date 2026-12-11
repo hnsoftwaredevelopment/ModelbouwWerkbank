@@ -526,7 +526,7 @@ public class ExcelExportService : IExportService
 			{
 				await Application.Current.Dispatcher.InvokeAsync( () =>
 				{
-					MessageBox.Show( message, "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information );
+					AppMessageBox.Show( message, "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information );
 				} );
 			}
 		}

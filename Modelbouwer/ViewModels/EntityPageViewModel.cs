@@ -42,11 +42,11 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 
 	/// <summary>Asks whether the item may be deleted; true for yes. Replaced in tests.</summary>
 	internal Func<string, bool> ConfirmDelete { get; set; } = message =>
-		MessageBox.Show( message, Lang.toolbarButtonActionDeleteMessageButtonText, MessageBoxButton.YesNo, MessageBoxImage.Warning ) == MessageBoxResult.Yes;
+		AppMessageBox.Show( message, Lang.toolbarButtonActionDeleteMessageButtonText, MessageBoxButton.YesNo, MessageBoxImage.Warning ) == MessageBoxResult.Yes;
 
 	/// <summary>Shows a message, such as the reasons a save is refused or why an item cannot be deleted. Replaced in tests.</summary>
 	internal Action<string, MessageBoxImage> ShowMessage { get; set; } = ( message, image ) =>
-		MessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, image );
+		AppMessageBox.Show( message, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, image );
 
 	// -----------------------------
 	// Leaving the screen with unsaved changes (KAN-315)

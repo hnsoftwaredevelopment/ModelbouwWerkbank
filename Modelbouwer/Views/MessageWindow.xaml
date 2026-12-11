@@ -1,0 +1,53 @@
+<Window x:Class="Modelbouwer.Views.MessageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        MinWidth="400"
+        MaxWidth="600"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        Style="{DynamicResource App.Dialog}"
+        WindowStartupLocation="CenterOwner">
+    <!-- KAN-370: a message in the dialog style and the chosen theme, instead of the Windows message box.
+         The buttons are added in code, in the language of the settings. -->
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{DynamicResource App.DialogFooter}">
+            <StackPanel x:Name="ButtonPanel" HorizontalAlignment="Right" Orientation="Horizontal" />
+        </Border>
+
+        <DockPanel Margin="24,22,24,22">
+            <!-- Sign in the colours of the kind of message -->
+            <Grid x:Name="IconHost"
+                  Width="40"
+                  Height="40"
+                  Margin="0,0,16,0"
+                  VerticalAlignment="Top"
+                  DockPanel.Dock="Left">
+                <Ellipse x:Name="IconBackground" />
+                <TextBlock x:Name="IconGlyph"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontFamily="Segoe MDL2 Assets"
+                           FontSize="18" />
+            </Grid>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="CaptionText"
+                           Margin="0,0,0,6"
+                           Style="{DynamicResource App.SectionTitle}"
+                           TextWrapping="Wrap" />
+                <ScrollViewer MaxHeight="360" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <!-- Read-only box without a frame, so the text of an error can be selected and copied -->
+                    <TextBox x:Name="MessageText"
+                             Margin="-2,0,0,0"
+                             Padding="0"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             FontSize="{DynamicResource App.FontSize.Body}"
+                             Foreground="{DynamicResource App.Text}"
+                             IsReadOnly="True"
+                             IsTabStop="False"
+                             TextWrapping="Wrap" />
+                </ScrollViewer>
+            </StackPanel>
+        </DockPanel>
+    </DockPanel>
+</Window>

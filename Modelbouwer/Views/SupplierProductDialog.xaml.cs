@@ -18,7 +18,7 @@ public partial class SupplierProductDialog : Window
 
 		if ( !vm.TryConfirm( out var errorMessage ) )
 		{
-			MessageBox.Show( errorMessage, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+			AppMessageBox.Show( errorMessage, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
 			return;
 		}
 
