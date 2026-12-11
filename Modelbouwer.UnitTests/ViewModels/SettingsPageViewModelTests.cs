@@ -60,7 +60,8 @@ public class SettingsPageViewModelTests
 		await WaitUntilAsync( () => vm.StatusMessage == Lang.SettingsSavedMessage );
 
 		service.Verify( s => s.SaveSettingAsync( SettingsPageViewModel.CultureKey, "en-US" ), Times.Once );
-		service.Verify( s => s.NotifySettingsChanged(), Times.Once );
+		// PR #82 review: no rebuild of the menu and this page, which would throw away the next click
+		service.Verify( s => s.NotifySettingsChanged(), Times.Never );
 		Assert.AreEqual( "en-US", settings.Culture );
 		CollectionAssert.AreEqual( new [ ] { "en-US/NL" }, cultures );
 	}
@@ -74,6 +75,7 @@ public class SettingsPageViewModelTests
 		await WaitUntilAsync( () => vm.StatusMessage == Lang.SettingsSavedMessage );
 
 		service.Verify( s => s.SaveSettingAsync( SettingsPageViewModel.LanguageKey, "DE" ), Times.Once );
+		service.Verify( s => s.NotifySettingsChanged(), Times.Once, "The menu is rebuilt in the new language." );
 		Assert.AreEqual( "DE", settings.Language );
 		CollectionAssert.AreEqual( new [ ] { "nl-NL/DE" }, cultures );
 	}
@@ -114,6 +116,7 @@ public class SettingsPageViewModelTests
 		Assert.AreEqual( 18.5, settings.HourRate );
 		Assert.AreEqual( string.Empty, vm.HourRateError );
 		service.Verify( s => s.SaveSettingAsync( SettingsPageViewModel.HourRateKey, "18,50" ), Times.Once );
+		service.Verify( s => s.NotifySettingsChanged(), Times.Never, "Leaving the field must not rebuild the page (PR #82 review)." );
 	}
 
 	[TestMethod]
@@ -231,18 +234,5 @@ public class SettingsPageViewModelTests
 		var path = Path.Combine( [ repositoryRoot, .. relativeSegments ] );
 
 		return File.ReadAllText( path );
-	}
-
-	private static void AssertMethodContains( string source, string methodSignature, string expectedContent )
-	{
-		var methodStart = source.IndexOf( methodSignature, StringComparison.Ordinal );
-		Assert.IsTrue( methodStart >= 0, $"Method '{methodSignature}' was not found." );
-
-		var nextMethod = source.IndexOf( "\n\tprivate ", methodStart + methodSignature.Length, StringComparison.Ordinal );
-		if ( nextMethod < 0 )
-			nextMethod = source.Length;
-
-		var methodBody = source.Substring( methodStart, nextMethod - methodStart );
-		StringAssert.Contains( methodBody, expectedContent );
 	}
 }

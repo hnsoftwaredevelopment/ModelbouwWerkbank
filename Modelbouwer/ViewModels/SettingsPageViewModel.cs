@@ -120,10 +120,10 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 		var region = NormalizeRegion( value );
 		_settingsService.Settings.Culture = region;
 		ApplyCulture( region, NormalizeLanguage( SelectedLanguage ) );
-		Persist( CultureKey, region );
+		Persist( CultureKey, region, notify: false );
 	}
 
-	/// <summary>Language: saved at once (KAN-350); texts already on screen change after a restart.</summary>
+	/// <summary>Language: saved at once (KAN-350); the menu and this page are then rebuilt in the new language.</summary>
 	partial void OnSelectedLanguageChanged( string value )
 	{
 		if ( _isLoading )
@@ -132,7 +132,7 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 		var language = NormalizeLanguage( value );
 		_settingsService.Settings.Language = language;
 		ApplyCulture( NormalizeRegion( SelectedRegion ), language );
-		Persist( LanguageKey, language );
+		Persist( LanguageKey, language, notify: true );
 	}
 
 	/// <summary>
@@ -158,14 +158,19 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 		if ( normalized != value )
 			HourRateText = normalized; // runs this method once more with the same amount
 		else
-			Persist( HourRateKey, normalized );
+			Persist( HourRateKey, normalized, notify: false );
 	}
 
 	/// <summary>An hour rate is a number of zero or more.</summary>
 	internal static bool TryParseHourRate( string? text, out double rate ) =>
 		SettingsService.TryParseSettingsDouble( text, out rate ) && rate >= 0 && !double.IsInfinity( rate );
 
-	private void Persist( string key, string value, bool notify = true )
+	/// <summary>
+	/// Queues the save of a setting. <paramref name="notify"/> tells the rest of the application after the save; only a
+	/// language change needs that, because the menu is rebuilt and this page reopened in the new language. For the other
+	/// settings that rebuild would throw away a click or the focus on this page (PR #82 review).
+	/// </summary>
+	private void Persist( string key, string value, bool notify )
 	{
 		_latest [ key ] = value;
 		ObserveBackgroundTask( SaveLatestAsync( key, notify ) );
