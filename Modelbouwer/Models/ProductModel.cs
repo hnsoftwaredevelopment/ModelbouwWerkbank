@@ -62,7 +62,7 @@ public partial class ProductModel : ObservableObject
 	public static readonly IReadOnlySet<string> DisplayOnlyProperties = new HashSet<string>( StringComparer.Ordinal )
 	{
 		nameof( BrandName ), nameof( CategoryName ), nameof( UnitName ), nameof( StorageName ),
-		nameof( ProjectCostsText ), nameof( HiddenText )
+		nameof( ProjectCostsText ), nameof( HiddenText ), nameof( CurrentInventory ), nameof( InOrder )
 	};
 
 	partial void OnProductPriceChanged( double value )

@@ -5712,4 +5712,7 @@ PowerShell:
   <data name="GridViewPickerTooltip" xml:space="preserve">
     <value>Kies een opgeslagen weergave van deze lijst; Standaard is de standaardindeling</value>
   </data>
+  <data name="GridViewModified" xml:space="preserve">
+    <value>Aangepast</value>
+  </data>
 </root>

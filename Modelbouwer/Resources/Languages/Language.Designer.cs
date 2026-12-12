@@ -16938,5 +16938,13 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("GridViewPickerTooltip", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Aangepast.
+        /// </summary>
+        public static string GridViewModified {
+            get {
+                return ResourceManager.GetString("GridViewModified", resourceCulture);
+            }
+        }
     }
 }

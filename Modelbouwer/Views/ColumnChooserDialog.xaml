@@ -11,6 +11,7 @@
         ResizeMode="NoResize"
         SizeToContent="Height"
         Style="{DynamicResource App.Dialog}"
+        Loaded="FitOnScreen"
         WindowStartupLocation="CenterOwner"
         mc:Ignorable="d">
     <!-- KAN-307: show, hide and move the columns of a list; named views on Products and Stock -->
@@ -98,7 +99,8 @@
                         <Button Command="{Binding MoveUpCommand}" Width="38" Height="34" Margin="0,0,0,8" Padding="0" Content="&#xE70E;" FontFamily="Segoe MDL2 Assets" FontSize="13" Style="{DynamicResource App.SecondaryButton}" ToolTip="{x:Static language:Language.ColumnChooserMoveUp}" />
                         <Button Command="{Binding MoveDownCommand}" Width="38" Height="34" Margin="0,0,0,8" Padding="0" Content="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="13" Style="{DynamicResource App.SecondaryButton}" ToolTip="{x:Static language:Language.ColumnChooserMoveDown}" />
                     </StackPanel>
-                    <ListBox MaxHeight="440"
+                    <ListBox x:Name="ColumnList"
+                             MaxHeight="440"
                              Background="Transparent"
                              BorderThickness="0"
                              ItemsSource="{Binding Items}"
@@ -107,6 +109,7 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="{x:Type viewmodels:ColumnChoice}">
                                 <CheckBox Margin="2,5"
+                                          PreviewMouseLeftButtonDown="SelectRow"
                                           VerticalContentAlignment="Center"
                                           Content="{Binding Header}"
                                           Foreground="{DynamicResource App.Text}"

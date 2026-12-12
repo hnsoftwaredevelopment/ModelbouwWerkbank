@@ -50,8 +50,7 @@ public class CsvExportService : IExportService
 			return;
 		}
 
-		var items = await dataGrid.Dispatcher.InvokeAsync( () => PrepareDataGridExportData<T>( dataGrid, null ).Items );
-		await WriteAllDataAsync( items, source.ExcelColumns, filePath );
+		await WriteAllDataAsync( dataGrid.Dispatcher, () => PrepareDataGridExportData<T>( dataGrid, null ).Items, source.ExcelColumns, filePath );
 	}
 
 	/// <summary>The tree version of <see cref="ExportAllDataToCsvAsync{T}(SfDataGrid, string, IExcelExportSource{T})"/>.</summary>
@@ -63,15 +62,22 @@ public class CsvExportService : IExportService
 			return;
 		}
 
-		var items = await treeGrid.Dispatcher.InvokeAsync( () => PrepareTreeGridExportData<T>( treeGrid, null ).Items );
-		await WriteAllDataAsync( items, source.ExcelColumns, filePath );
+		await WriteAllDataAsync( treeGrid.Dispatcher, () => PrepareTreeGridExportData<T>( treeGrid, null ).Items, source.ExcelColumns, filePath );
 	}
 
-	private async Task WriteAllDataAsync<T>( IReadOnlyList<T> items, IReadOnlyList<ExcelColumn<T>> columns, string filePath )
+	/// <summary>
+	/// The values are read on the UI thread, where the screen changes its lists (a new brand during a web import);
+	/// only writing the file happens in the background (PR #85 review).
+	/// </summary>
+	private async Task WriteAllDataAsync<T>( System.Windows.Threading.Dispatcher dispatcher, Func<List<T>> getItems, IReadOnlyList<ExcelColumn<T>> columns, string filePath )
 	{
-		var culture = CultureInfo.CurrentCulture;
-		await Task.Run( () => File.WriteAllText( filePath, GenerateCsvContent( items, columns, culture ), Encoding ) );
-		await ShowSuccessMessageAsync( filePath, items.Count );
+		var (csv, count) = await dispatcher.InvokeAsync( () =>
+		{
+			var items = getItems();
+			return (GenerateCsvContent( items, columns, CultureInfo.CurrentCulture ), items.Count);
+		} );
+		await Task.Run( () => File.WriteAllText( filePath, csv, Encoding ) );
+		await ShowSuccessMessageAsync( filePath, count );
 	}
 
 	/// <summary>CSV of the given columns; numbers and dates as the user's language writes them.</summary>
@@ -216,19 +222,8 @@ public class CsvExportService : IExportService
 			}
 		}
 
-		// ✅ Get data directly from ItemsSource, not from View.Nodes
-		if ( grid.ItemsSource is IEnumerable rootItems )
-		{
-			var childPropertyName = grid.ChildPropertyName ?? "Children";
-
-			foreach ( var rootItem in rootItems )
-			{
-				if ( rootItem is T item )
-				{
-					AddItemAndChildren( item, exportData, childPropertyName );
-				}
-			}
-		}
+		// The nodes the filter shows, in the sort order of the grid, collapsed ones too: as the Excel export (PR #85 review)
+		ExcelExportService.AddTreeItems( grid, exportData );
 
 		return exportData;
 	}

@@ -345,6 +345,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject
 
 			HasUnsavedTimeChanges = false;
 			SaveTimeEntriesCommand.NotifyCanExecuteChanged();
+			ProjectHours.RaiseChanged(); // a new forecast for the projects (PR #85 review)
 			await RefreshSelectedProjectDataAsync( CancellationToken.None );
 		}
 		finally
@@ -480,7 +481,10 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject
 			return;
 
 		if ( entry.TimeId > 0 )
+		{
 			await _timeRegistrationService.DeleteTimeEntryAsync( entry.TimeId );
+			ProjectHours.RaiseChanged();
+		}
 
 		TimeEntries.Remove( entry );
 		SelectedTimeEntry = TimeEntries.FirstOrDefault();

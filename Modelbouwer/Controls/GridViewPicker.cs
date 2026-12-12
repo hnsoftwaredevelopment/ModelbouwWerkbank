@@ -73,9 +73,28 @@ public class GridViewPicker : ContentControl
 
 	private void OnLayoutChanged( object? sender, EventArgs e ) => Refresh();
 
-	/// <summary>The names to show: "Standaard" first, then the saved views.</summary>
-	internal static List<string> Names( GridLayoutSettings settings ) =>
-		[ Lang.GridViewStandard, .. settings.Views.Select( v => v.Name ) ];
+	/// <summary>
+	/// The names to show: "Standaard" first, then the saved views. When the list differs from the standard layout or the
+	/// chosen view, "Aangepast" comes on top and is shown, so Standaard or the view can be chosen again (PR #85 review).
+	/// </summary>
+	internal static List<string> Names( GridLayoutSettings settings, bool modified = false ) =>
+		modified
+			? [ Lang.GridViewModified, Lang.GridViewStandard, .. settings.Views.Select( v => v.Name ) ]
+			: [ Lang.GridViewStandard, .. settings.Views.Select( v => v.Name ) ];
+
+	/// <summary>Index of the item to show; <paramref name="activeIndex"/> is -1 for the standard layout.</summary>
+	internal static int SelectedIndexFor( bool modified, int activeIndex ) => modified ? 0 : activeIndex + 1;
+
+	/// <summary>The view an item stands for: null for Standaard, nothing to do for Aangepast.</summary>
+	internal static (bool Choose, string? View) ChoiceAt( bool modified, int index, IReadOnlyList<string> names )
+	{
+		var offset = modified ? 1 : 0;
+		if ( index < offset )
+			return (false, null);
+		return (true, index == offset ? null : names [ index ]);
+	}
+
+	private bool _modified;
 
 	private void Refresh()
 	{
@@ -89,12 +108,13 @@ public class GridViewPicker : ContentControl
 				return;
 			}
 
-			var names = Names( _controller.Settings );
+			_modified = _controller.IsModified;
+			var names = Names( _controller.Settings, _modified );
 			if ( _box.ItemsSource is not List<string> shown || !shown.SequenceEqual( names, StringComparer.Ordinal ) )
 				_box.ItemsSource = names;
 
 			var active = _controller.Settings.FindView( _controller.Settings.ActiveView );
-			_box.SelectedIndex = active == null ? 0 : _controller.Settings.Views.IndexOf( active ) + 1;
+			_box.SelectedIndex = SelectedIndexFor( _modified, active == null ? -1 : _controller.Settings.Views.IndexOf( active ) );
 		}
 		finally
 		{
@@ -107,7 +127,8 @@ public class GridViewPicker : ContentControl
 		if ( _updating || _controller == null || _box.SelectedIndex < 0 )
 			return;
 
-		var name = _box.SelectedIndex == 0 ? null : _box.SelectedItem as string;
-		_ = _controller.SelectViewAsync( name );
+		var (choose, view) = ChoiceAt( _modified, _box.SelectedIndex, (IReadOnlyList<string>)_box.ItemsSource );
+		if ( choose )
+			_ = _controller.SelectViewAsync( view );
 	}
 }

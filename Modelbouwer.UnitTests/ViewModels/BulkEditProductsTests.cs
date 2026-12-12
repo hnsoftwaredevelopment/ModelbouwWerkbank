@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 
 namespace Modelbouwer.UnitTests.ViewModels;
 
@@ -312,10 +312,13 @@ public class BulkEditProductsTests
 		open.ProductBrandId = 7;
 		vm.HasUnsavedChanges = false;
 
-		vm.FillRelatedNames( vm.Products );
-		open.ProductHide = 0;
-
 		Assert.AreEqual( "Occre", open.BrandName );
+
+		// A real change of the name: the filter on display-only properties must keep the product unchanged
+		vm.ProductBrand [ vm.ProductBrand.Count - 1 ] = new BrandModel { BrandId = 7, BrandName = "Occre Models" };
+		vm.FillRelatedNames( vm.Products );
+
+		Assert.AreEqual( "Occre Models", open.BrandName );
 		Assert.IsNull( vm.Products.Single( p => p.ProductId != open.ProductId && p.ProductId == 2 ).BrandName );
 		Assert.IsFalse( vm.HasUnsavedChanges, "Names for the list are no change of the product." );
 

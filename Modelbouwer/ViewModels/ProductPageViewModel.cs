@@ -359,6 +359,18 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		}
 	}
 
+	/// <summary>Stock and amount in order of every product, for the extra list columns and the export (PR #85 review).</summary>
+	internal async Task FillStockAsync()
+	{
+		var stock = await _stockService.GetStockPerProductAsync( CancellationToken.None ) ?? [ ];
+		foreach ( var product in Items.ToList() )
+		{
+			var (current, inOrder) = stock.GetValueOrDefault( product.ProductId );
+			product.CurrentInventory = current;
+			product.InOrder = inOrder;
+		}
+	}
+
 	protected override bool IsDisplayOnly( string? propertyName ) =>
 		propertyName != null && ProductModel.DisplayOnlyProperties.Contains( propertyName );
 
@@ -1001,6 +1013,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	{
 		base.OnItemsLoaded();
 		FillRelatedNames( Items );
+		ObserveBackgroundTask( FillStockAsync() );
 
 		OnPropertyChanged( nameof( TotalProductCount ) );
 		OnPropertyChanged( nameof( TotalSupplierCount ) );

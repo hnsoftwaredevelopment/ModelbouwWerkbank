@@ -18,4 +18,8 @@ public interface IProjectService
 	Task<DateOnly?> GetLastWorkDateOnProjectAsync( int projectId, CancellationToken cancellationToken );
 	Task<ProjectWorkStats?> GetProjectWorkStatsAsync( int projectId );
 	Task<ProjectWorkStats?> GetProjectWorkStatsAsync( int projectId, CancellationToken cancellationToken );
+
+	/// <summary>The hours booked per project id, for the forecast of every project (PR #85 review).</summary>
+	Task<Dictionary<int, double>> GetProjectHoursAsync();
+	Task<Dictionary<int, double>> GetProjectHoursAsync( CancellationToken cancellationToken );
 }

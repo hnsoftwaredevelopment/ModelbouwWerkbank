@@ -570,7 +570,7 @@
 
                 <syncfusion:GridTemplateColumn
                     HeaderText="{x:Static language:Language.metadataSupplierDataGridCountryHeader}"
-                    MappingName="Country">
+                    MappingName="CountryName">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock

@@ -60,6 +60,13 @@ public sealed class GridLayoutSettings
 		Views = Views.Select( v => new GridNamedView { Name = v.Name, Layout = v.Layout.Copy() } ).ToList()
 	};
 
+	private static GridLayout? Clean( GridLayout? layout ) => layout == null ? null : new GridLayout
+	{
+		Columns = ( layout.Columns ?? [ ] ).Where( c => c != null && !string.IsNullOrWhiteSpace( c.Name ) ).ToList(),
+		Sort = ( layout.Sort ?? [ ] ).Where( s => s != null && !string.IsNullOrWhiteSpace( s.Name ) ).ToList(),
+		Groups = ( layout.Groups ?? [ ] ).Where( g => !string.IsNullOrWhiteSpace( g ) ).ToList()
+	};
+
 	public string ToJson() => JsonSerializer.Serialize( this, JsonOptions );
 
 	/// <summary>Reads stored settings; anything unreadable gives empty settings (the standard layout).</summary>
@@ -70,10 +77,18 @@ public sealed class GridLayoutSettings
 
 		try
 		{
-			var settings = JsonSerializer.Deserialize<GridLayoutSettings>( json, JsonOptions ) ?? new();
-			// Older or hand-edited rows: no null entries in the lists
-			settings.Views.RemoveAll( v => v == null || string.IsNullOrWhiteSpace( v.Name ) || v.Layout == null );
-			return settings;
+			var stored = JsonSerializer.Deserialize<GridLayoutSettings>( json, JsonOptions ) ?? new();
+
+			// Older or hand-edited rows: no null lists or entries anywhere (PR #85 review)
+			return new GridLayoutSettings
+			{
+				Current = Clean( stored.Current ),
+				ActiveView = stored.ActiveView,
+				Views = ( stored.Views ?? [ ] )
+					.Where( v => v != null && !string.IsNullOrWhiteSpace( v.Name ) && v.Layout != null )
+					.Select( v => new GridNamedView { Name = v.Name, Layout = Clean( v.Layout )! } )
+					.ToList()
+			};
 		}
 		catch ( JsonException )
 		{

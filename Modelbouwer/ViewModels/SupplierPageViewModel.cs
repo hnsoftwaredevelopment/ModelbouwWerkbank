@@ -67,6 +67,7 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 			if ( SetProperty( ref _selectedCurrency, value ) && SelectedItem != null && value != null )
 			{
 				SelectedItem.CurrencyId = value.CurrencyId;
+				SelectedItem.Currency = value.CurrencyCode;
 			}
 		}
 	}
@@ -285,7 +286,19 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 		{
 			SupplierCurrency.Add( currency );
 		}
+
+		FillCurrencies();
 	}
+
+	/// <summary>The currency code of every supplier, for the Valuta list column and the export (PR #85 review).</summary>
+	internal void FillCurrencies()
+	{
+		foreach ( var supplier in Suppliers.ToList() )
+			supplier.Currency = SupplierCurrency.FirstOrDefault( c => c.CurrencyId == supplier.CurrencyId )?.CurrencyCode;
+	}
+
+	/// <summary>The currency code is looked up, not entered: no unsaved change.</summary>
+	protected override bool IsDisplayOnly( string? propertyName ) => propertyName == nameof( SupplierModel.Currency );
 
 	private async Task LoadContactsAndFunctionsAsync()
 	{
@@ -740,6 +753,7 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 	protected override void OnItemsLoaded()
 	{
 		base.OnItemsLoaded();
+		FillCurrencies();
 
 		foreach ( var supplier in Suppliers )
 		{

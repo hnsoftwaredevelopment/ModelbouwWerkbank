@@ -31,6 +31,9 @@ public sealed class GridLayoutController
 	private readonly SemaphoreSlim _saveLock = new( 1, 1 );
 	private bool _applying;
 
+	// Saving before the stored settings were read would replace the views with an empty list (PR #85 review)
+	private bool _loaded;
+
 	public GridLayoutController( string key, IGridColumnsAdapter adapter, IGridLayoutStore? store, bool allowViews )
 	{
 		Key = key;
@@ -66,12 +69,16 @@ public sealed class GridLayoutController
 	public bool IsViewModified =>
 		Settings.FindView( Settings.ActiveView ) is { } view && !GridLayoutMerger.Merge( Defaults, view.Layout ).SameAs( CurrentLayout );
 
+	/// <summary>The list differs from what the picker would show: the chosen view, or the standard layout.</summary>
+	public bool IsModified => Settings.FindView( Settings.ActiveView ) != null ? IsViewModified : Settings.Current != null;
+
 	public async Task LoadAsync()
 	{
 		if ( _store == null )
 			return;
 
 		Settings = GridLayoutSettings.FromJson( await _store.LoadAsync( Key ) );
+		_loaded = true;
 		if ( !AllowViews )
 		{
 			Settings.Views.Clear();
@@ -165,7 +172,7 @@ public sealed class GridLayoutController
 
 	private async Task SaveAsync()
 	{
-		if ( _store == null )
+		if ( _store == null || !_loaded )
 			return;
 
 		await _saveLock.WaitAsync();

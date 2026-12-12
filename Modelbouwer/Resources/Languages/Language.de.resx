@@ -5712,4 +5712,7 @@ PowerShell:
   <data name="GridViewPickerTooltip" xml:space="preserve">
     <value>Wählen Sie eine gespeicherte Ansicht dieser Liste; Standard ist das Standardlayout</value>
   </data>
+  <data name="GridViewModified" xml:space="preserve">
+    <value>Angepasst</value>
+  </data>
 </root>

@@ -14,4 +14,31 @@ public partial class ColumnChooserDialog : Window
 		if ( DataContext is ColumnChooserViewModel { CanApply: true } )
 			DialogResult = true;
 	}
+
+	/// <summary>A click on a tick also selects its row, so the arrows move that column (PR #85 review).</summary>
+	private void SelectRow( object sender, MouseButtonEventArgs e )
+	{
+		if ( sender is FrameworkElement { DataContext: ColumnChoice choice } && DataContext is ColumnChooserViewModel viewModel )
+			viewModel.SelectedItem = choice;
+	}
+
+	/// <summary>
+	/// On a low screen the list gets shorter, so the buttons below stay in sight; the window stays within the screen
+	/// (PR #85 review).
+	/// </summary>
+	private void FitOnScreen( object sender, RoutedEventArgs e )
+	{
+		var area = SystemParameters.WorkArea;
+		var overflow = ActualHeight - area.Height;
+		if ( overflow > 0 )
+		{
+			ColumnList.MaxHeight = Math.Max( 120, ColumnList.ActualHeight - overflow - 8 );
+			UpdateLayout();
+		}
+
+		if ( Top + ActualHeight > area.Bottom )
+			Top = Math.Max( area.Top, area.Bottom - ActualHeight );
+		if ( Top < area.Top )
+			Top = area.Top;
+	}
 }
