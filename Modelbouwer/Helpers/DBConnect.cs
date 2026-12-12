@@ -18,9 +18,16 @@ public static class DBConnect
 		new( () => Build( ReadVariable, () => IpHelper.GetIP() ) );
 
 	/// <summary>
-	/// Connection string for the modelbuilder database. Built once per process.
+	/// Connection string for the modelbuilder database: the database chosen at start-up (KAN-379), otherwise built
+	/// once per process from the variables.
 	/// </summary>
-	public static string ConnectionString => _connectionString.Value;
+	public static string ConnectionString => Current?.ConnectionString ?? _connectionString.Value;
+
+	/// <summary>The database chosen at start-up; null until then (tools, tests).</summary>
+	public static DatabaseConnection? Current { get; private set; }
+
+	/// <summary>Uses <paramref name="connection"/> for the rest of this process.</summary>
+	public static void Use( DatabaseConnection connection ) => Current = connection;
 
 	/// <summary>
 	/// True when a database password is available on this machine.
@@ -53,7 +60,7 @@ public static class DBConnect
 	/// Reads a variable from the process first and falls back to the Windows user environment,
 	/// so a value set after Visual Studio was started is still found.
 	/// </summary>
-	private static string? ReadVariable( string name )
+	internal static string? ReadVariable( string name )
 	{
 		var value = Environment.GetEnvironmentVariable( name );
 		return string.IsNullOrWhiteSpace( value )

@@ -6,7 +6,7 @@ using Microsoft.Win32;
 
 namespace Modelbouwer.ViewModels;
 
-public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
+public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>, IProjectHoursListener
 {
 	private readonly IProjectService _dataService;
 
@@ -50,7 +50,7 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 		Charts = new ProjectChartsViewModel( timeRegistrationService );
 
 		// Booked hours change the forecast of the projects (PR #85 review)
-		ProjectHours.Changed += ( _, _ ) => ObserveBackgroundTask( RefreshForecastsAsync() );
+		ProjectHours.Subscribe( this );
 
 		ObserveBackgroundTask( ReloadAsync() );
 	}
@@ -483,7 +483,12 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 	/// </summary>
 	internal async Task RefreshForecastsAsync()
 	{
+		// Only the latest refresh is applied: an older one that finishes later must not bring back old hours
+		var version = ++_forecastVersion;
 		var hours = await _dataService.GetProjectHoursAsync() ?? [ ];
+		if ( version != _forecastVersion )
+			return;
+
 		var now = DateTime.Now;
 		foreach ( var project in Projects.ToList() )
 		{
@@ -496,6 +501,11 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 		if ( SelectedProject != null )
 			ObserveBackgroundTask( LoadWorkStatsAsync( SelectedProject, ++_workStatsLoadVersion ) );
 	}
+
+	private int _forecastVersion;
+
+	/// <summary>Hours were booked, changed or deleted (PR #85 review).</summary>
+	public void OnProjectHoursChanged() => ObserveBackgroundTask( RefreshForecastsAsync() );
 
 	/// <summary>The forecast is calculated, not entered: no unsaved change of the project.</summary>
 	protected override bool IsDisplayOnly( string? propertyName ) =>

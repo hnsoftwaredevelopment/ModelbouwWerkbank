@@ -146,19 +146,38 @@ public partial class App : Application
 		services.AddScoped<IEntityValidator<WorkTypeModel>, WorkTypeValidator>();
 	}
 
+	private static Task<DatabaseSelection> SelectDatabaseAsync() =>
+		DatabaseSelector.SelectAsync( DatabaseChoiceStore.Load(), DatabaseSelector.IsDevelopmentBuild, DBConnect.ReadVariable,
+			IpHelper.GetExternalIP, () => IpHelper.GetIP(), DatabaseSelector.CanConnectAsync );
+
+	/// <summary>
+	/// Development version (KAN-382): keeps the database choice and starts the app again, so every screen and service
+	/// works with the other database from the start.
+	/// </summary>
+	public static void RestartWithDatabase( DatabaseChoice choice )
+	{
+		DatabaseChoiceStore.Save( choice );
+		if ( Environment.ProcessPath is { } exe )
+			Process.Start( new ProcessStartInfo( exe ) { UseShellExecute = true, WorkingDirectory = AppContext.BaseDirectory } );
+		Current.Shutdown();
+	}
+
 	protected override async void OnStartup( StartupEventArgs e )
 	{
-		if ( !DBConnect.IsPasswordConfigured )
+		// KAN-379: the NAS for an installed version; a development version falls back to the local test server
+		var selection = await SelectDatabaseAsync();
+		if ( selection.Connection == null )
 		{
 			// The message is the only window: closing it must not end the application with code 0 before
 			// Shutdown( -1 ) below sets the error code (PR #83 review)
 			ShutdownMode = ShutdownMode.OnExplicitShutdown;
-			AppMessageBox.Show(
-				string.Format( Lang.StartupDatabasePasswordMissingMessage, DBConnect.PasswordVariable ),
+			AppMessageBox.Show( selection.Problem ?? Lang.generalMessageboxWarningTitle,
 				Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Error );
 			Shutdown( -1 );
 			return;
 		}
+
+		DBConnect.Use( selection.Connection );
 
 		try
 		{

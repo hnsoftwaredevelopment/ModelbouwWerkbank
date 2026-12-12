@@ -27,6 +27,42 @@ public class ColumnsReviewTests
 	}
 
 	[TestMethod]
+	public void Forecast_BeyondTheCalendar_GivesNoDate()
+	{
+		// Started long ago with one minute booked: millions of days to go
+		Assert.IsNull( ProjectForecast.ExpectedEndDate( new DateOnly( 2020, 1, 1 ), 100, 1.0 / 60, Now ) );
+	}
+
+	[TestMethod]
+	public void ProjectHours_HoldsListenersWeakly()
+	{
+		var listener = new Listener();
+		ProjectHours.Subscribe( listener );
+		ProjectHours.RaiseChanged();
+		Assert.AreEqual( 1, listener.Calls );
+
+		WeakReference reference = Subscribe();
+		GC.Collect();
+		GC.WaitForPendingFinalizers();
+		GC.Collect();
+
+		Assert.IsFalse( reference.IsAlive, "A screen that was left is not kept alive by the event." );
+		GC.KeepAlive( listener );
+	}
+
+	private static WeakReference Subscribe()
+	{
+		var gone = new Listener();
+		ProjectHours.Subscribe( gone );
+		return new WeakReference( gone );
+	}
+
+	private sealed class Listener : IProjectHoursListener
+	{
+		public int Calls { get; private set; }
+		public void OnProjectHoursChanged() => Calls++;
+	}
+	[TestMethod]
 	public void StoredLayout_WithNullLists_IsReadSafely()
 	{
 		Assert.AreEqual( 0, GridLayoutSettings.FromJson( """{"Views":null}""" ).Views.Count );

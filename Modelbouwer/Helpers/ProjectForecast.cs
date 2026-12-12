@@ -6,6 +6,9 @@ namespace Modelbouwer.Helpers;
 /// </summary>
 public static class ProjectForecast
 {
+	/// <summary>A forecast further away than this (100 years) is no forecast.</summary>
+	public const double MaxDaysAhead = 36500;
+
 	/// <summary>Null when there is no start date, no expected time, or no pace yet; today when the hours are done.</summary>
 	public static DateTime? ExpectedEndDate( DateOnly? startDate, int? expectedHours, double workedHours, DateTime now )
 	{
@@ -24,14 +27,58 @@ public static class ProjectForecast
 		if ( hoursPerDay <= 0 )
 			return null;
 
-		return now.AddDays( hoursToDo / hoursPerDay );
+		// A pace of almost nothing gives a date beyond the calendar: no forecast then (PR #85 review)
+		var daysToGo = hoursToDo / hoursPerDay;
+		if ( double.IsNaN( daysToGo ) || double.IsInfinity( daysToGo ) || daysToGo > MaxDaysAhead )
+			return null;
+
+		return now.AddDays( daysToGo );
 	}
 }
 
-/// <summary>Hours were booked, changed or deleted; the projects use it to renew their forecast.</summary>
+/// <summary>A screen that renews its forecast when hours change.</summary>
+public interface IProjectHoursListener
+{
+	void OnProjectHoursChanged();
+}
+
+/// <summary>
+/// Hours were booked, changed or deleted; the projects use it to renew their forecast. Listeners are held weakly, so a
+/// project screen that was left is not kept alive and stops listening (PR #85 review).
+/// </summary>
 public static class ProjectHours
 {
-	public static event EventHandler? Changed;
+	private static readonly List<WeakReference<IProjectHoursListener>> _listeners = [ ];
+	private static readonly object _lock = new();
 
-	public static void RaiseChanged() => Changed?.Invoke( null, EventArgs.Empty );
+	public static void Subscribe( IProjectHoursListener listener )
+	{
+		lock ( _lock )
+			_listeners.Add( new WeakReference<IProjectHoursListener>( listener ) );
+	}
+
+	public static void RaiseChanged()
+	{
+		List<IProjectHoursListener> alive = [ ];
+		lock ( _lock )
+		{
+			_listeners.RemoveAll( r => !r.TryGetTarget( out _ ) );
+			foreach ( var reference in _listeners )
+				if ( reference.TryGetTarget( out var listener ) )
+					alive.Add( listener );
+		}
+
+		foreach ( var listener in alive )
+			listener.OnProjectHoursChanged();
+	}
+
+	/// <summary>Number of listeners still alive; for tests.</summary>
+	internal static int ListenerCount
+	{
+		get
+		{
+			lock ( _lock )
+				return _listeners.Count( r => r.TryGetTarget( out _ ) );
+		}
+	}
 }

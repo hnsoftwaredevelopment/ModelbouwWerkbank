@@ -341,13 +341,42 @@ public class BulkEditProductsTests
 		CollectionAssert.Contains( changed, nameof( ProductModel.HiddenText ) );
 	}
 
+	[TestMethod]
+	public async Task Stock_OnlyTheLatestAnswerIsApplied_AndAFailureStopsTheExport()
+	{
+		var stock = new Mock<IStockService>();
+		var first = new TaskCompletionSource<Dictionary<int, (double Stock, double InOrder)>>();
+		var second = new TaskCompletionSource<Dictionary<int, (double Stock, double InOrder)>>();
+		stock.SetupSequence( s => s.GetStockPerProductAsync( It.IsAny<CancellationToken>() ) )
+			.ReturnsAsync( new Dictionary<int, (double Stock, double InOrder)>() ) // the load of the screen
+			.Returns( first.Task ).Returns( second.Task ).ThrowsAsync( new InvalidOperationException( "database weg" ) );
+		var (vm, _, messages) = await ScreenAsync( stock );
+
+		var older = vm.FillStockAsync();
+		var newer = vm.FillStockAsync();
+		second.SetResult( new() { [ 1 ] = (8, 2) } );
+		await newer;
+		first.SetResult( new() { [ 1 ] = (5, 0) } );
+		await older;
+
+		Assert.AreEqual( 8, vm.Products.Single( p => p.ProductId == 1 ).CurrentInventory, "The older answer does not overwrite the newer one." );
+		Assert.AreEqual( 2, vm.Products.Single( p => p.ProductId == 1 ).InOrder );
+		Assert.IsTrue( await vm.WaitForStockAsync() );
+
+		var failed = vm.FillStockAsync();
+		await Assert.ThrowsAsync<InvalidOperationException>( () => failed );
+		typeof( ProductPageViewModel ).GetProperty( "StockLoaded", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic )!
+			.SetValue( vm, failed );
+		Assert.IsFalse( await vm.WaitForStockAsync(), "No export with stock that could not be loaded." );
+		StringAssert.StartsWith( messages.Last().Text, Lang.ProductStockNotLoaded );
+	}
 	private static BulkEditProductsViewModel Editor() =>
 		new( 3,
 			[ new BrandModel { BrandId = 10, BrandName = "Occre" }, new BrandModel { BrandId = 20, BrandName = "Artesania" } ],
 			[ new UnitModel { UnitId = 30, UnitName = "Stuk" } ],
 			() => null, () => null );
 
-	private static async Task<(ProductPageViewModel Vm, Mock<IProductService> Products, List<(string Text, MessageBoxImage Image)> Messages)> ScreenAsync()
+	private static async Task<(ProductPageViewModel Vm, Mock<IProductService> Products, List<(string Text, MessageBoxImage Image)> Messages)> ScreenAsync( Mock<IStockService>? stockMock = null )
 	{
 		var products = new Mock<IProductService>();
 		products.Setup( s => s.GetAllProductsAsync( It.IsAny<CancellationToken>() ) ).ReturnsAsync( () =>
@@ -368,7 +397,7 @@ public class BulkEditProductsTests
 		var suppliers = new Mock<ISupplierService>();
 		suppliers.Setup( s => s.GetAllSuppliersAsync() ).ReturnsAsync( [ ] );
 		suppliers.Setup( s => s.GetAllProductSuppliersAsync() ).ReturnsAsync( [ ] );
-		var stock = new Mock<IStockService>();
+		var stock = stockMock ?? new Mock<IStockService>();
 		stock.Setup( s => s.GetStockHistoryAsync( It.IsAny<int>() ) ).ReturnsAsync( [ ] );
 
 		var messages = new List<(string, MessageBoxImage)>();

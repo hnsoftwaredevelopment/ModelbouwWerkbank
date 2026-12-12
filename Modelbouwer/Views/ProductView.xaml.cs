@@ -158,6 +158,10 @@ public partial class ProductView : UserControl
 			if ( ExportChoiceDialog.Ask( this ) is not { } choice )
 				return;
 
+			// Stock and amount in order are loaded after the list; export only with the real figures (PR #85 review)
+			if ( DataContext is ProductPageViewModel vm && !await vm.WaitForStockAsync() )
+				return;
+
 			var dialog = new SaveFileDialog
 			{
 				Filter = Lang.ExportGeneralCSVFilter ?? "CSV files (*.csv)|*.csv",
@@ -198,6 +202,10 @@ public partial class ProductView : UserControl
 		{
 			// KAN-378: the visible columns of the list or all data
 			if ( ExportChoiceDialog.Ask( this ) is not { } choice )
+				return;
+
+			// Stock and amount in order are loaded after the list; export only with the real figures (PR #85 review)
+			if ( DataContext is ProductPageViewModel vm && !await vm.WaitForStockAsync() )
 				return;
 
 			var dialog = new SaveFileDialog

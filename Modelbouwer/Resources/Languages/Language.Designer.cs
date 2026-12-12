@@ -16946,5 +16946,141 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("GridViewModified", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to De database op de NAS ({0}) is niet bereikbaar. Controleer of de NAS aan staat en of deze computer verbinding heeft, en start de app daarna opnieuw..
+        /// </summary>
+        public static string DatabaseNasUnreachable {
+            get {
+                return ResourceManager.GetString("DatabaseNasUnreachable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De lokale testdatabase ({0}) is niet bereikbaar. Start de MySQL-server of kies in de instellingen een andere database..
+        /// </summary>
+        public static string DatabaseTestUnreachable {
+            get {
+                return ResourceManager.GetString("DatabaseTestUnreachable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Geen database bereikbaar: de NAS ({0}) niet en de lokale testserver ({1}) ook niet..
+        /// </summary>
+        public static string DatabaseNoneReachable {
+            get {
+                return ResourceManager.GetString("DatabaseNoneReachable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De productiedatabase is niet ingesteld op deze computer. Zet de omgevingsvariabele {0}..
+        /// </summary>
+        public static string DatabaseProductionNotConfigured {
+            get {
+                return ResourceManager.GetString("DatabaseProductionNotConfigured", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Testomgeving: je werkt met de lokale testdatabase ({0}). Wijzigingen komen niet in de echte gegevens op de NAS..
+        /// </summary>
+        public static string DatabaseTestBanner {
+            get {
+                return ResourceManager.GetString("DatabaseTestBanner", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Naar productie (NAS).
+        /// </summary>
+        public static string DatabaseSwitchToProduction {
+            get {
+                return ResourceManager.GetString("DatabaseSwitchToProduction", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to TEST.
+        /// </summary>
+        public static string DatabaseTitleTest {
+            get {
+                return ResourceManager.GetString("DatabaseTitleTest", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to PRODUCTIE.
+        /// </summary>
+        public static string DatabaseTitleProduction {
+            get {
+                return ResourceManager.GetString("DatabaseTitleProduction", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Database (testversie).
+        /// </summary>
+        public static string DatabaseSettingsTitle {
+            get {
+                return ResourceManager.GetString("DatabaseSettingsTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Database bij opstarten.
+        /// </summary>
+        public static string DatabaseChoiceLabel {
+            get {
+                return ResourceManager.GetString("DatabaseChoiceLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Automatisch: NAS, anders lokaal.
+        /// </summary>
+        public static string DatabaseChoiceAutomatic {
+            get {
+                return ResourceManager.GetString("DatabaseChoiceAutomatic", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Productie (NAS).
+        /// </summary>
+        public static string DatabaseChoiceProduction {
+            get {
+                return ResourceManager.GetString("DatabaseChoiceProduction", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Test (lokaal).
+        /// </summary>
+        public static string DatabaseChoiceTest {
+            get {
+                return ResourceManager.GetString("DatabaseChoiceTest", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opnieuw starten.
+        /// </summary>
+        public static string DatabaseRestartButton {
+            get {
+                return ResourceManager.GetString("DatabaseRestartButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De app start opnieuw met de gekozen database..
+        /// </summary>
+        public static string DatabaseRestartHint {
+            get {
+                return ResourceManager.GetString("DatabaseRestartHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Nu verbonden met: {0}.
+        /// </summary>
+        public static string DatabaseCurrentConnection {
+            get {
+                return ResourceManager.GetString("DatabaseCurrentConnection", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De voorraad van de producten kon niet worden geladen; de export is gestopt.
+        /// </summary>
+        public static string ProductStockNotLoaded {
+            get {
+                return ResourceManager.GetString("ProductStockNotLoaded", resourceCulture);
+            }
+        }
     }
 }

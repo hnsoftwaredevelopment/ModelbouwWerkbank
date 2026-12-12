@@ -104,88 +104,122 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-
-        <!-- Navigation menu (KAN-315) -->
-        <Border Grid.Column="0"
-                Background="{DynamicResource Nav.Background}"
-                BorderBrush="{DynamicResource App.Border}"
-                BorderThickness="0,0,1,0"
-                Visibility="{Binding IsNavigationLoaded, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Width" Value="268" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsCompact}" Value="True">
-                            <Setter Property="Width" Value="72" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-
-            <DockPanel Margin="10,14,10,12">
-                <!-- Header: menu button, app mark and name -->
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14" LastChildFill="True">
-                    <Button DockPanel.Dock="Left"
-                            AutomationProperties.Name="Menu"
-                            Command="{Binding ToggleCompactCommand}"
-                            Style="{StaticResource Nav.IconButton}">
-                        <Path Data="{StaticResource NavIcon.Menu}" Style="{StaticResource Nav.Icon}" />
-                    </Button>
-                    <StackPanel Margin="8,0,0,0"
-                                VerticalAlignment="Center"
-                                Orientation="Horizontal"
-                                Visibility="{Binding IsCompact, Converter={StaticResource NavInverseBoolToVisibility}}">
-                        <Image Width="28" Height="28" Source="{StaticResource AppLogo}" RenderOptions.BitmapScalingMode="HighQuality" />
-                        <TextBlock Margin="10,0,0,0"
-                                   VerticalAlignment="Center"
-                                   FontFamily="{DynamicResource App.FontFamily.Display}"
-                                   FontSize="14"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource Nav.Text}"
-                                   Text="Modelbouw Werkbank"
-                                   TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                </DockPanel>
-
-                <!-- Footer: settings, about, version -->
-                <StackPanel DockPanel.Dock="Bottom">
-                    <Border Margin="0,8,0,8" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,1,0,0" />
-                    <ItemsControl ItemTemplate="{StaticResource NavScreen}" ItemsSource="{Binding FooterItems}" />
-                    <StackPanel Margin="0,10,0,0" Visibility="{Binding IsCompact, Converter={StaticResource NavInverseBoolToVisibility}}">
-                        <Image Height="36" HorizontalAlignment="Center" Margin="0,0,0,4" Source="{StaticResource DevLogo}" />
-                        <TextBlock HorizontalAlignment="Center"
-                                   FontSize="{DynamicResource App.FontSize.Small}"
-                                   Foreground="{DynamicResource Nav.GroupText}"
-                                   Text="{Binding AppVersion}" />
-                    </StackPanel>
+    <DockPanel>
+        <!--
+            KAN-381: a development version that works with the local test database shows it all the time, so test data
+            and real data are never mixed up. Filled in by MainWindow.ShowDatabase.
+        -->
+        <Border x:Name="DatabaseBanner"
+                Padding="16,6"
+                Background="#FFF59E0B"
+                DockPanel.Dock="Top"
+                Visibility="Collapsed">
+            <DockPanel>
+                <Button x:Name="DatabaseSwitchButton"
+                        Height="28"
+                        Padding="12,0"
+                        Click="DatabaseSwitchClick"
+                        DockPanel.Dock="Right"
+                        Style="{DynamicResource App.SecondaryButton}" />
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <TextBlock VerticalAlignment="Center"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="16"
+                               Foreground="#FF1F1300"
+                               Text="&#xE7BA;" />
+                    <TextBlock x:Name="DatabaseBannerText"
+                               Margin="10,0,0,0"
+                               VerticalAlignment="Center"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="#FF1F1300" />
                 </StackPanel>
-
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemTemplate="{StaticResource NavTopItem}" ItemsSource="{Binding NavigationItems}" />
-                </ScrollViewer>
             </DockPanel>
         </Border>
 
-        <!-- Loading indicator -->
-        <TextBlock Grid.ColumnSpan="2"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   FontSize="16"
-                   Foreground="{DynamicResource App.TextMuted}"
-                   Text="Loading navigation..."
-                   Visibility="{Binding IsNavigationLoaded, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-        <!-- Main content host -->
-        <Border Grid.Column="1" Background="{DynamicResource App.Background}">
-            <ContentControl x:Name="ContentHost"
-                            HorizontalContentAlignment="Stretch"
-                            VerticalContentAlignment="Stretch"
-                            Content="{Binding CurrentView}" />
-        </Border>
-    </Grid>
+            <!-- Navigation menu (KAN-315) -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource Nav.Background}"
+                    BorderBrush="{DynamicResource App.Border}"
+                    BorderThickness="0,0,1,0"
+                    Visibility="{Binding IsNavigationLoaded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Width" Value="268" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsCompact}" Value="True">
+                                <Setter Property="Width" Value="72" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <DockPanel Margin="10,14,10,12">
+                    <!-- Header: menu button, app mark and name -->
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14" LastChildFill="True">
+                        <Button DockPanel.Dock="Left"
+                                AutomationProperties.Name="Menu"
+                                Command="{Binding ToggleCompactCommand}"
+                                Style="{StaticResource Nav.IconButton}">
+                            <Path Data="{StaticResource NavIcon.Menu}" Style="{StaticResource Nav.Icon}" />
+                        </Button>
+                        <StackPanel Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Visibility="{Binding IsCompact, Converter={StaticResource NavInverseBoolToVisibility}}">
+                            <Image Width="28" Height="28" Source="{StaticResource AppLogo}" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <TextBlock Margin="10,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontFamily="{DynamicResource App.FontFamily.Display}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Nav.Text}"
+                                       Text="Modelbouw Werkbank"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Footer: settings, about, version -->
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <Border Margin="0,8,0,8" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,1,0,0" />
+                        <ItemsControl ItemTemplate="{StaticResource NavScreen}" ItemsSource="{Binding FooterItems}" />
+                        <StackPanel Margin="0,10,0,0" Visibility="{Binding IsCompact, Converter={StaticResource NavInverseBoolToVisibility}}">
+                            <Image Height="36" HorizontalAlignment="Center" Margin="0,0,0,4" Source="{StaticResource DevLogo}" />
+                            <TextBlock HorizontalAlignment="Center"
+                                       FontSize="{DynamicResource App.FontSize.Small}"
+                                       Foreground="{DynamicResource Nav.GroupText}"
+                                       Text="{Binding AppVersion}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemTemplate="{StaticResource NavTopItem}" ItemsSource="{Binding NavigationItems}" />
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- Loading indicator -->
+            <TextBlock Grid.ColumnSpan="2"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontSize="16"
+                       Foreground="{DynamicResource App.TextMuted}"
+                       Text="Loading navigation..."
+                       Visibility="{Binding IsNavigationLoaded, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+
+            <!-- Main content host -->
+            <Border Grid.Column="1" Background="{DynamicResource App.Background}">
+                <ContentControl x:Name="ContentHost"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"
+                                Content="{Binding CurrentView}" />
+            </Border>
+        </Grid>
+    </DockPanel>
 </Window>

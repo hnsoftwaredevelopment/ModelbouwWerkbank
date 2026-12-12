@@ -5715,4 +5715,55 @@ PowerShell:
   <data name="GridViewModified" xml:space="preserve">
     <value>Modified</value>
   </data>
+  <data name="DatabaseNasUnreachable" xml:space="preserve">
+    <value>The database on the NAS ({0}) cannot be reached. Check that the NAS is on and that this computer has a connection, then start the app again.</value>
+  </data>
+  <data name="DatabaseTestUnreachable" xml:space="preserve">
+    <value>The local test database ({0}) cannot be reached. Start the MySQL server or choose another database in the settings.</value>
+  </data>
+  <data name="DatabaseNoneReachable" xml:space="preserve">
+    <value>No database can be reached: not the NAS ({0}) and not the local test server ({1}).</value>
+  </data>
+  <data name="DatabaseProductionNotConfigured" xml:space="preserve">
+    <value>The production database is not set up on this computer. Set the environment variable {0}.</value>
+  </data>
+  <data name="DatabaseTestBanner" xml:space="preserve">
+    <value>Test environment: you are working with the local test database ({0}). Changes do not reach the real data on the NAS.</value>
+  </data>
+  <data name="DatabaseSwitchToProduction" xml:space="preserve">
+    <value>To production (NAS)</value>
+  </data>
+  <data name="DatabaseTitleTest" xml:space="preserve">
+    <value>TEST</value>
+  </data>
+  <data name="DatabaseTitleProduction" xml:space="preserve">
+    <value>PRODUCTION</value>
+  </data>
+  <data name="DatabaseSettingsTitle" xml:space="preserve">
+    <value>Database (test version)</value>
+  </data>
+  <data name="DatabaseChoiceLabel" xml:space="preserve">
+    <value>Database at start-up</value>
+  </data>
+  <data name="DatabaseChoiceAutomatic" xml:space="preserve">
+    <value>Automatic: NAS, otherwise local</value>
+  </data>
+  <data name="DatabaseChoiceProduction" xml:space="preserve">
+    <value>Production (NAS)</value>
+  </data>
+  <data name="DatabaseChoiceTest" xml:space="preserve">
+    <value>Test (local)</value>
+  </data>
+  <data name="DatabaseRestartButton" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="DatabaseRestartHint" xml:space="preserve">
+    <value>The app starts again with the chosen database.</value>
+  </data>
+  <data name="DatabaseCurrentConnection" xml:space="preserve">
+    <value>Now connected to: {0}</value>
+  </data>
+  <data name="ProductStockNotLoaded" xml:space="preserve">
+    <value>The stock of the products could not be loaded; the export was stopped</value>
+  </data>
 </root>
