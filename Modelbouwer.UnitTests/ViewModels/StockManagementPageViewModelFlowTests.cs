@@ -33,7 +33,7 @@ public class StockManagementPageViewModelFlowTests
 
 	private async Task<StockManagementPageViewModel> CreateAsync()
 	{
-		var vm = new StockManagementPageViewModel( _service.Object, new Mock<IEntityValidator<StockManagementModel>>().Object, new SettingsService() );
+		var vm = new StockManagementPageViewModel( _service.Object, new Mock<IEntityValidator<StockManagementModel>>().Object );
 		await WaitUntilAsync( () => vm.Items.Count == 2 );
 		return vm;
 	}
@@ -137,21 +137,6 @@ public class StockManagementPageViewModelFlowTests
 
 		_service.Verify( s => s.UpdateProductCorrectionAsync( It.IsAny<Dictionary<string, object?>>() ), Times.Never );
 		Assert.AreEqual( 1, _loads );
-	}
-
-	[TestMethod]
-	public async Task GridLayoutCommands_CallTheViewActions()
-	{
-		var vm = await CreateAsync();
-		int saved = 0, reset = 0;
-		vm.SaveGridLayoutAction = () => saved++;
-		vm.ResetGridLayoutAction = () => reset++;
-
-		vm.DataGridSaveSettingsCommand.Execute( null );
-		vm.DataGridResetSettingsCommand.Execute( null );
-
-		Assert.AreEqual( 1, saved );
-		Assert.AreEqual( 1, reset );
 	}
 
 	private static async Task WaitUntilAsync( Func<bool> condition )

@@ -1,0 +1,136 @@
+<Window x:Class="Modelbouwer.Views.ColumnChooserDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewmodels="clr-namespace:Modelbouwer.ViewModels"
+        Title="{x:Static language:Language.ColumnChooserTitle}"
+        Width="520"
+        d:DataContext="{d:DesignInstance Type=viewmodels:ColumnChooserViewModel, IsDesignTimeCreatable=False}"
+        ResizeMode="NoResize"
+        SizeToContent="Height"
+        Style="{DynamicResource App.Dialog}"
+        WindowStartupLocation="CenterOwner"
+        mc:Ignorable="d">
+    <!-- KAN-307: show, hide and move the columns of a list; named views on Products and Stock -->
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{DynamicResource App.DialogFooter}">
+            <DockPanel>
+                <Button Command="{Binding RestoreDefaultCommand}"
+                        Content="{x:Static language:Language.ColumnChooserRestoreDefault}"
+                        DockPanel.Dock="Left"
+                        Style="{DynamicResource App.DialogButton}"
+                        ToolTip="{x:Static language:Language.ColumnChooserRestoreDefaultTooltip}" />
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Content="{x:Static language:Language.DialogButtonCancel}"
+                            IsCancel="True"
+                            Style="{DynamicResource App.DialogButton}" />
+                    <Button Click="ApplyClick"
+                            Content="{x:Static language:Language.ColumnChooserApply}"
+                            IsDefault="True"
+                            IsEnabled="{Binding CanApply}"
+                            Style="{DynamicResource App.DialogPrimaryButton}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <StackPanel Margin="24,20,24,16">
+            <TextBlock Style="{DynamicResource App.DialogTitle}" Text="{x:Static language:Language.ColumnChooserTitle}" />
+            <TextBlock Margin="0,4,0,16" Style="{DynamicResource App.MutedText}" Text="{x:Static language:Language.ColumnChooserHint}" TextWrapping="Wrap" />
+
+            <!-- Named views (Products, Stock) -->
+            <Border Margin="0,0,0,12"
+                    Padding="16,14,16,14"
+                    Style="{DynamicResource App.Card}"
+                    Visibility="{Binding AllowViews, Converter={StaticResource BoolToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock VerticalAlignment="Center" Style="{DynamicResource App.FieldLabel}" Text="{x:Static language:Language.ColumnChooserView}" />
+                    <ComboBox x:Name="ViewBox"
+                              Grid.Column="1"
+                              MinHeight="34"
+                              VerticalContentAlignment="Center"
+                              ItemsSource="{Binding ViewNames}"
+                              SelectedItem="{Binding SelectedView}"
+                              ToolTip="{x:Static language:Language.ColumnChooserViewTooltip}" />
+                    <Button Grid.Column="2"
+                            Height="34"
+                            Margin="8,0,0,0"
+                            Command="{Binding DeleteViewCommand}"
+                            Content="{x:Static language:Language.ColumnChooserDeleteViewButton}"
+                            Style="{DynamicResource App.SecondaryButton}" />
+
+                    <TextBlock Grid.Row="1" Margin="0,10,0,0" VerticalAlignment="Center" Style="{DynamicResource App.FieldLabel}" Text="{x:Static language:Language.ColumnChooserViewName}" />
+                    <TextBox Grid.Row="1"
+                             Grid.Column="1"
+                             Margin="0,10,0,0"
+                             Style="{DynamicResource App.TextBox}"
+                             Text="{Binding NewViewName, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="{x:Static language:Language.ColumnChooserViewNameTooltip}" />
+                    <Button Grid.Row="1"
+                            Grid.Column="2"
+                            Height="34"
+                            Margin="8,10,0,0"
+                            Command="{Binding SaveViewCommand}"
+                            Content="{x:Static language:Language.ColumnChooserSaveViewButton}"
+                            Style="{DynamicResource App.SecondaryButton}" />
+                </Grid>
+            </Border>
+
+            <!-- The columns -->
+            <Border Padding="12" Style="{DynamicResource App.Card}">
+                <DockPanel>
+                    <StackPanel Margin="10,0,0,0" DockPanel.Dock="Right">
+                        <Button Command="{Binding MoveUpCommand}" Width="38" Height="34" Margin="0,0,0,8" Padding="0" Content="&#xE70E;" FontFamily="Segoe MDL2 Assets" FontSize="13" Style="{DynamicResource App.SecondaryButton}" ToolTip="{x:Static language:Language.ColumnChooserMoveUp}" />
+                        <Button Command="{Binding MoveDownCommand}" Width="38" Height="34" Margin="0,0,0,8" Padding="0" Content="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="13" Style="{DynamicResource App.SecondaryButton}" ToolTip="{x:Static language:Language.ColumnChooserMoveDown}" />
+                    </StackPanel>
+                    <ListBox MaxHeight="440"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ItemsSource="{Binding Items}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectedItem="{Binding SelectedItem}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type viewmodels:ColumnChoice}">
+                                <CheckBox Margin="2,5"
+                                          VerticalContentAlignment="Center"
+                                          Content="{Binding Header}"
+                                          Foreground="{DynamicResource App.Text}"
+                                          IsChecked="{Binding Visible}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+            <TextBlock Margin="0,8,0,0"
+                       FontSize="13"
+                       Foreground="{DynamicResource App.Danger}"
+                       Text="{x:Static language:Language.ColumnChooserNoneVisible}"
+                       TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CanApply}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+    </DockPanel>
+</Window>

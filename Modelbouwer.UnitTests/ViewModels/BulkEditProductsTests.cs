@@ -299,6 +299,45 @@ public class BulkEditProductsTests
 		Assert.IsFalse( vm.IsSaving );
 	}
 
+	// ---- Extra list columns (KAN-307) ----
+
+	[TestMethod]
+	public async Task RelatedNames_AreFilled_WithoutAnUnsavedChange()
+	{
+		var (vm, _, _) = await ScreenAsync();
+		vm.ProductBrand.Add( new BrandModel { BrandId = 7, BrandName = "Occre" } );
+		vm.ProductUnit.Add( new UnitModel { UnitId = 3, UnitName = "Stuk" } );
+		var open = vm.SelectedItem!;
+		vm.HasUnsavedChanges = false;
+		open.ProductBrandId = 7;
+		vm.HasUnsavedChanges = false;
+
+		vm.FillRelatedNames( vm.Products );
+		open.ProductHide = 0;
+
+		Assert.AreEqual( "Occre", open.BrandName );
+		Assert.IsNull( vm.Products.Single( p => p.ProductId != open.ProductId && p.ProductId == 2 ).BrandName );
+		Assert.IsFalse( vm.HasUnsavedChanges, "Names for the list are no change of the product." );
+
+		open.ProductUnitId = 3;
+		Assert.AreEqual( "Stuk", open.UnitName, "Another unit on the open product shows at once in the list." );
+		Assert.IsTrue( vm.HasUnsavedChanges );
+	}
+
+	[TestMethod]
+	public void YesNoTexts_FollowTheProduct()
+	{
+		var product = new ProductModel { ProductProjectCosts = 1, ProductHide = 0 };
+		var changed = new List<string?>();
+		product.PropertyChanged += ( _, e ) => changed.Add( e.PropertyName );
+
+		Assert.AreEqual( Lang.ExcelValueYes, product.ProjectCostsText );
+		product.ProductHide = 1;
+
+		Assert.AreEqual( Lang.ExcelValueYes, product.HiddenText );
+		CollectionAssert.Contains( changed, nameof( ProductModel.HiddenText ) );
+	}
+
 	private static BulkEditProductsViewModel Editor() =>
 		new( 3,
 			[ new BrandModel { BrandId = 10, BrandName = "Occre" }, new BrandModel { BrandId = 20, BrandName = "Artesania" } ],

@@ -38,6 +38,81 @@ public class CsvExportService : IExportService
 		Dictionary<string, string>? columnHeaderOverrides = null,
 		Func<T, TreeGridColumn, string>? customValueFormatter = null ) => ExportSfTreeGridAsync( treeGrid, filePath, columnHeaderOverrides, customValueFormatter );
 
+	/// <summary>
+	/// All data of the items the grid shows (the columns of the Excel export), in the order and with the filter of the
+	/// grid (KAN-378). Without columns of its own the screen exports its visible grid columns.
+	/// </summary>
+	public async Task ExportAllDataToCsvAsync<T>( SfDataGrid dataGrid, string filePath, IExcelExportSource<T> source )
+	{
+		if ( source.ExcelColumns.Count == 0 )
+		{
+			await ExportSfDataGridAsync<T>( dataGrid, filePath, null, null );
+			return;
+		}
+
+		var items = await dataGrid.Dispatcher.InvokeAsync( () => PrepareDataGridExportData<T>( dataGrid, null ).Items );
+		await WriteAllDataAsync( items, source.ExcelColumns, filePath );
+	}
+
+	/// <summary>The tree version of <see cref="ExportAllDataToCsvAsync{T}(SfDataGrid, string, IExcelExportSource{T})"/>.</summary>
+	public async Task ExportAllDataToCsvAsync<T>( SfTreeGrid treeGrid, string filePath, IExcelExportSource<T> source )
+	{
+		if ( source.ExcelColumns.Count == 0 )
+		{
+			await ExportSfTreeGridAsync<T>( treeGrid, filePath, null, null );
+			return;
+		}
+
+		var items = await treeGrid.Dispatcher.InvokeAsync( () => PrepareTreeGridExportData<T>( treeGrid, null ).Items );
+		await WriteAllDataAsync( items, source.ExcelColumns, filePath );
+	}
+
+	private async Task WriteAllDataAsync<T>( IReadOnlyList<T> items, IReadOnlyList<ExcelColumn<T>> columns, string filePath )
+	{
+		var culture = CultureInfo.CurrentCulture;
+		await Task.Run( () => File.WriteAllText( filePath, GenerateCsvContent( items, columns, culture ), Encoding ) );
+		await ShowSuccessMessageAsync( filePath, items.Count );
+	}
+
+	/// <summary>CSV of the given columns; numbers and dates as the user's language writes them.</summary>
+	internal string GenerateCsvContent<T>( IReadOnlyList<T> items, IReadOnlyList<ExcelColumn<T>> columns, CultureInfo culture )
+	{
+		var csv = new StringBuilder();
+		if ( IncludeBom )
+			csv.Append( '\uFEFF' );
+
+		if ( IncludeHeaders )
+			csv.AppendLine( string.Join( Separator, columns.Select( c => FormatValueForCsv( c.Header ) ) ) );
+
+		foreach ( var item in items )
+		{
+			csv.AppendLine( string.Join( Separator, columns.Select( c =>
+			{
+				object? value;
+				try
+				{
+					value = c.Value( item );
+				}
+				catch ( Exception ex ) when ( ex is not OutOfMemoryException )
+				{
+					value = null;
+				}
+
+				var text = value switch
+				{
+					null => string.Empty,
+					DateOnly date => date.ToString( "d", culture ),
+					DateTime dateTime => dateTime.TimeOfDay == TimeSpan.Zero ? dateTime.ToString( "d", culture ) : dateTime.ToString( "g", culture ),
+					IFormattable formattable => formattable.ToString( null, culture ),
+					_ => value.ToString() ?? string.Empty
+				};
+				return FormatValueForCsv( text );
+			} ) ) );
+		}
+
+		return csv.ToString();
+	}
+
 	#endregion
 
 	#region Internal Export Implementations

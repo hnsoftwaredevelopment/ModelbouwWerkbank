@@ -456,6 +456,8 @@
 
         <syncfusion:SfDataGrid
             x:Name="SfDataGrid"
+            helpers:GridColumns.Key="Projects"
+            AllowResizingColumns="True"
             AllowDraggingColumns="True"
             AllowGrouping="True"
             AllowSorting="True"
@@ -545,7 +547,10 @@
                     HorizontalHeaderContentAlignment="Center"
                     IsThreeState="False"
                     MappingName="ProjectClosed" />
-            </syncfusion:SfDataGrid.Columns>
+
+                <!-- KAN-307: extra columns, hidden as standard; switched on with the column window -->
+                <syncfusion:GridTextColumn DisplayBinding="{Binding ProjectExpectedEndDate, StringFormat={}{0:d}}" HeaderText="{x:Static language:Language.ExcelHeaderExpectedEndDate}" IsHidden="True" MappingName="ProjectExpectedEndDate" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderExpectedHours}" IsHidden="True" MappingName="ProjectExpectedTime" TextAlignment="Right" />            </syncfusion:SfDataGrid.Columns>
         </syncfusion:SfDataGrid>
     </controls:MasterDataPage>
 </UserControl>

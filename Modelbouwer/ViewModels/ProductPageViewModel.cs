@@ -343,6 +343,31 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		{
 			UpdateSelectedCategoryFromProduct();
 		}
+
+		FillRelatedNames( Items );
+	}
+
+	/// <summary>The names of brand, category, unit and storage location for the extra list columns (KAN-307).</summary>
+	internal void FillRelatedNames( IEnumerable<ProductModel> products )
+	{
+		foreach ( var product in products )
+		{
+			product.BrandName = ProductBrand.FirstOrDefault( b => b.BrandId == product.ProductBrandId )?.BrandName;
+			product.CategoryName = AllCategories.FirstOrDefault( c => c.CategoryId == product.ProductCategoryId )?.CategoryName;
+			product.UnitName = ProductUnit.FirstOrDefault( u => u.UnitId == product.ProductUnitId )?.UnitName;
+			product.StorageName = AllStorageLocations.FirstOrDefault( s => s.StorageId == product.ProductStorageId )?.StorageName;
+		}
+	}
+
+	protected override bool IsDisplayOnly( string? propertyName ) =>
+		propertyName != null && ProductModel.DisplayOnlyProperties.Contains( propertyName );
+
+	/// <summary>The open product got another brand, category, unit or storage location: show its new name in the list.</summary>
+	private void OnOpenProductChanged( object? sender, System.ComponentModel.PropertyChangedEventArgs e )
+	{
+		if ( sender is ProductModel product && e.PropertyName is nameof( ProductModel.ProductBrandId ) or nameof( ProductModel.ProductCategoryId )
+			or nameof( ProductModel.ProductUnitId ) or nameof( ProductModel.ProductStorageId ) )
+			FillRelatedNames( [ product ] );
 	}
 	#endregion
 
@@ -872,6 +897,11 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	{
 		base.OnSelectedItemChanged( oldValue, newValue );
 
+		if ( oldValue != null )
+			oldValue.PropertyChanged -= OnOpenProductChanged;
+		if ( newValue != null )
+			newValue.PropertyChanged += OnOpenProductChanged;
+
 		HasUnsavedSupplierChanges = false;
 
 		SelectedCategory = ProductCategory.FirstOrDefault( c => c.CategoryId == newValue?.ProductCategoryId );
@@ -970,6 +1000,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	protected override void OnItemsLoaded()
 	{
 		base.OnItemsLoaded();
+		FillRelatedNames( Items );
 
 		OnPropertyChanged( nameof( TotalProductCount ) );
 		OnPropertyChanged( nameof( TotalSupplierCount ) );

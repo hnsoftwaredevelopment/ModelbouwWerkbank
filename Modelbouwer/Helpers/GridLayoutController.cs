@@ -1,0 +1,186 @@
+namespace Modelbouwer.Helpers;
+
+/// <summary>Where the layouts of the lists are kept (KAN-307).</summary>
+public interface IGridLayoutStore
+{
+	Task<string?> LoadAsync( string key );
+	Task SaveAsync( string key, string json );
+}
+
+/// <summary>The layouts in the settings table, one row per list: GridLayout.&lt;list&gt;.</summary>
+public sealed class SettingsGridLayoutStore( ISettingsService settings ) : IGridLayoutStore
+{
+	public const string KeyPrefix = "GridLayout.";
+
+	/// <summary>The store the lists use; set at start-up. Without it (designer, tests) layouts are not kept.</summary>
+	public static IGridLayoutStore? Current { get; set; }
+
+	public Task<string?> LoadAsync( string key ) => settings.GetSettingsAsync( KeyPrefix + key );
+
+	public Task SaveAsync( string key, string json ) => settings.SaveSettingAsync( KeyPrefix + key, json );
+}
+
+/// <summary>
+/// KAN-307: the layout of one list. Remembers the standard layout from the XAML, applies the stored layout, keeps
+/// track of what the user changes (dragging, sorting, grouping, the column window) and of the named views.
+/// </summary>
+public sealed class GridLayoutController
+{
+	private readonly IGridColumnsAdapter _adapter;
+	private readonly IGridLayoutStore? _store;
+	private readonly SemaphoreSlim _saveLock = new( 1, 1 );
+	private bool _applying;
+
+	public GridLayoutController( string key, IGridColumnsAdapter adapter, IGridLayoutStore? store, bool allowViews )
+	{
+		Key = key;
+		_adapter = adapter;
+		_store = store;
+		AllowViews = allowViews;
+		Defaults = adapter.Read();
+	}
+
+	public string Key { get; }
+	public bool AllowViews { get; }
+
+	/// <summary>The layout of the list as the XAML defines it.</summary>
+	public GridLayout Defaults { get; }
+
+	public GridLayoutSettings Settings { get; private set; } = new();
+
+	public IReadOnlyList<GridColumnInfo> Columns => _adapter.Columns;
+
+	/// <summary>The layout on screen.</summary>
+	public GridLayout CurrentLayout => _adapter.Read();
+
+	public bool SupportsGrouping => _adapter.SupportsGrouping;
+
+	/// <summary>The views, the chosen view or the layout changed.</summary>
+	public event EventHandler? Changed;
+
+	/// <summary>Shown when a layout could not be stored; replaceable in tests.</summary>
+	public static Action<Exception> ReportSaveError { get; set; } =
+		ex => AppMessageBox.Show( $"{Lang.GridLayoutSaveFailed}: {ex.Message}", Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+
+	/// <summary>The chosen view differs from what is on screen.</summary>
+	public bool IsViewModified =>
+		Settings.FindView( Settings.ActiveView ) is { } view && !GridLayoutMerger.Merge( Defaults, view.Layout ).SameAs( CurrentLayout );
+
+	public async Task LoadAsync()
+	{
+		if ( _store == null )
+			return;
+
+		Settings = GridLayoutSettings.FromJson( await _store.LoadAsync( Key ) );
+		if ( !AllowViews )
+		{
+			Settings.Views.Clear();
+			Settings.ActiveView = null;
+		}
+		else if ( Settings.FindView( Settings.ActiveView ) is { } view )
+			Settings.ActiveView = view.Name;
+		else
+			Settings.ActiveView = null;
+
+		Apply( GridLayoutMerger.Merge( Defaults, Settings.Current ) );
+		Changed?.Invoke( this, EventArgs.Empty );
+	}
+
+	/// <summary>The user dragged, sorted or grouped in the list itself.</summary>
+	public void OnGridChanged()
+	{
+		if ( _applying )
+			return;
+
+		Settings.Current = CurrentOrNull( CurrentLayout );
+		Changed?.Invoke( this, EventArgs.Empty );
+		_ = SaveAsync();
+	}
+
+	/// <summary>The outcome of the column window: the views as edited there and the layout to show.</summary>
+	public Task UpdateAsync( GridLayoutSettings settings, GridLayout layout )
+	{
+		Settings = settings;
+		if ( Settings.FindView( Settings.ActiveView ) is { } view )
+			Settings.ActiveView = view.Name;
+		else
+			Settings.ActiveView = null;
+
+		var merged = GridLayoutMerger.Merge( Defaults, layout );
+		Apply( merged );
+		Settings.Current = CurrentOrNull( merged );
+		Changed?.Invoke( this, EventArgs.Empty );
+		return SaveAsync();
+	}
+
+	/// <summary>Back to the standard layout; the views stay.</summary>
+	public Task ResetAsync()
+	{
+		Apply( Defaults );
+		Settings.Current = null;
+		Settings.ActiveView = null;
+		Changed?.Invoke( this, EventArgs.Empty );
+		return SaveAsync();
+	}
+
+	/// <summary>Shows a named view; null shows the standard layout.</summary>
+	public Task SelectViewAsync( string? name )
+	{
+		if ( Settings.FindView( name ) is not { } view )
+			return ResetAsync();
+
+		var merged = GridLayoutMerger.Merge( Defaults, view.Layout );
+		Apply( merged );
+		Settings.Current = CurrentOrNull( merged );
+		Settings.ActiveView = view.Name;
+		Changed?.Invoke( this, EventArgs.Empty );
+		return SaveAsync();
+	}
+
+	/// <summary>Stores what is on screen in the chosen view.</summary>
+	public Task SaveActiveViewAsync()
+	{
+		if ( Settings.FindView( Settings.ActiveView ) is not { } view )
+			return Task.CompletedTask;
+
+		Settings.Views [ Settings.Views.IndexOf( view ) ] = new GridNamedView { Name = view.Name, Layout = CurrentLayout };
+		Changed?.Invoke( this, EventArgs.Empty );
+		return SaveAsync();
+	}
+
+	private GridLayout? CurrentOrNull( GridLayout layout ) => layout.SameAs( Defaults ) ? null : layout;
+
+	private void Apply( GridLayout layout )
+	{
+		_applying = true;
+		try
+		{
+			_adapter.Apply( layout );
+		}
+		finally
+		{
+			_applying = false;
+		}
+	}
+
+	private async Task SaveAsync()
+	{
+		if ( _store == null )
+			return;
+
+		await _saveLock.WaitAsync();
+		try
+		{
+			// Read inside the lock: the last save always writes the latest layout
+			await _store.SaveAsync( Key, Settings.ToJson() );
+		}
+		catch ( Exception ex )
+		{
+			ReportSaveError( ex );
+		}
+		finally
+		{
+			_saveLock.Release();
+		}
+	}
+}

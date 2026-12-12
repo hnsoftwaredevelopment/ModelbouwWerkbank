@@ -5625,4 +5625,91 @@ PowerShell:
   <data name="ProductBulkEditReloadFailed" xml:space="preserve">
     <value>De wijzigingen zijn opgeslagen, maar de lijst kon niet worden ververst</value>
   </data>
+  <data name="ColumnChooserTitle" xml:space="preserve">
+    <value>Kolommen</value>
+  </data>
+  <data name="ColumnChooserHint" xml:space="preserve">
+    <value>Vink aan welke kolommen de lijst toont en zet ze in de gewenste volgorde. De export van zichtbare kolommen volgt deze indeling.</value>
+  </data>
+  <data name="ColumnChooserApply" xml:space="preserve">
+    <value>Toepassen</value>
+  </data>
+  <data name="ColumnChooserRestoreDefault" xml:space="preserve">
+    <value>Standaardindeling</value>
+  </data>
+  <data name="ColumnChooserRestoreDefaultTooltip" xml:space="preserve">
+    <value>Zet kolommen, volgorde, sortering en groepering terug zoals ze standaard zijn</value>
+  </data>
+  <data name="ColumnChooserRestoreDefaultMenu" xml:space="preserve">
+    <value>Standaardindeling herstellen</value>
+  </data>
+  <data name="ColumnChooserMenu" xml:space="preserve">
+    <value>Kolommen kiezen…</value>
+  </data>
+  <data name="ColumnChooserMoveUp" xml:space="preserve">
+    <value>Omhoog (meer naar links)</value>
+  </data>
+  <data name="ColumnChooserMoveDown" xml:space="preserve">
+    <value>Omlaag (meer naar rechts)</value>
+  </data>
+  <data name="ColumnChooserNoneVisible" xml:space="preserve">
+    <value>Kies minstens één kolom.</value>
+  </data>
+  <data name="ColumnChooserView" xml:space="preserve">
+    <value>Weergave</value>
+  </data>
+  <data name="ColumnChooserViewTooltip" xml:space="preserve">
+    <value>Kies een opgeslagen weergave; de kolommen hieronder volgen de keuze</value>
+  </data>
+  <data name="ColumnChooserViewName" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
+    <value>Naam van de weergave, bijvoorbeeld Minimale lijst</value>
+  </data>
+  <data name="ColumnChooserSaveViewButton" xml:space="preserve">
+    <value>Opslaan als weergave</value>
+  </data>
+  <data name="ColumnChooserDeleteViewButton" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="ColumnChooserOverwriteView" xml:space="preserve">
+    <value>De weergave &quot;{0}&quot; bestaat al. Wil je die overschrijven met deze kolommen?</value>
+  </data>
+  <data name="ColumnChooserDeleteView" xml:space="preserve">
+    <value>Wil je de weergave &quot;{0}&quot; verwijderen?</value>
+  </data>
+  <data name="GridLayoutSaveFailed" xml:space="preserve">
+    <value>De kolomindeling kon niet worden opgeslagen</value>
+  </data>
+  <data name="ColumnChooserButtonTooltip" xml:space="preserve">
+    <value>Kolommen kiezen, verplaatsen of terug naar de standaardindeling</value>
+  </data>
+  <data name="ExportChoiceTitle" xml:space="preserve">
+    <value>Exporteren</value>
+  </data>
+  <data name="ExportChoiceHint" xml:space="preserve">
+    <value>Wat wil je exporteren? Beide keuzes volgen het filter en de sortering van de lijst.</value>
+  </data>
+  <data name="ExportChoiceVisible" xml:space="preserve">
+    <value>Zichtbare kolommen</value>
+  </data>
+  <data name="ExportChoiceVisibleHint" xml:space="preserve">
+    <value>De kolommen zoals ze nu op het scherm staan, in dezelfde volgorde.</value>
+  </data>
+  <data name="ExportChoiceAll" xml:space="preserve">
+    <value>Alle gegevens</value>
+  </data>
+  <data name="ExportChoiceAllHint" xml:space="preserve">
+    <value>Alle gegevens van elk item, ook wat niet als kolom zichtbaar is.</value>
+  </data>
+  <data name="ExportChoiceExport" xml:space="preserve">
+    <value>Exporteren</value>
+  </data>
+  <data name="GridViewStandard" xml:space="preserve">
+    <value>Standaard</value>
+  </data>
+  <data name="GridViewPickerTooltip" xml:space="preserve">
+    <value>Kies een opgeslagen weergave van deze lijst; Standaard is de standaardindeling</value>
+  </data>
 </root>

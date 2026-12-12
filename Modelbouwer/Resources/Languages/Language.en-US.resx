@@ -5625,4 +5625,91 @@ PowerShell:
   <data name="ProductBulkEditReloadFailed" xml:space="preserve">
     <value>The changes are saved, but the list could not be refreshed</value>
   </data>
+  <data name="ColumnChooserTitle" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="ColumnChooserHint" xml:space="preserve">
+    <value>Tick the columns the list shows and put them in the order you want. Exporting the visible columns follows this layout.</value>
+  </data>
+  <data name="ColumnChooserApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="ColumnChooserRestoreDefault" xml:space="preserve">
+    <value>Standard layout</value>
+  </data>
+  <data name="ColumnChooserRestoreDefaultTooltip" xml:space="preserve">
+    <value>Puts columns, order, sorting and grouping back to the standard</value>
+  </data>
+  <data name="ColumnChooserRestoreDefaultMenu" xml:space="preserve">
+    <value>Restore standard layout</value>
+  </data>
+  <data name="ColumnChooserMenu" xml:space="preserve">
+    <value>Choose columns…</value>
+  </data>
+  <data name="ColumnChooserMoveUp" xml:space="preserve">
+    <value>Up (further left)</value>
+  </data>
+  <data name="ColumnChooserMoveDown" xml:space="preserve">
+    <value>Down (further right)</value>
+  </data>
+  <data name="ColumnChooserNoneVisible" xml:space="preserve">
+    <value>Choose at least one column.</value>
+  </data>
+  <data name="ColumnChooserView" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="ColumnChooserViewTooltip" xml:space="preserve">
+    <value>Choose a saved view; the columns below follow the choice</value>
+  </data>
+  <data name="ColumnChooserViewName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
+    <value>Name of the view, for example Short list</value>
+  </data>
+  <data name="ColumnChooserSaveViewButton" xml:space="preserve">
+    <value>Save as view</value>
+  </data>
+  <data name="ColumnChooserDeleteViewButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ColumnChooserOverwriteView" xml:space="preserve">
+    <value>The view &quot;{0}&quot; already exists. Do you want to overwrite it with these columns?</value>
+  </data>
+  <data name="ColumnChooserDeleteView" xml:space="preserve">
+    <value>Do you want to delete the view &quot;{0}&quot;?</value>
+  </data>
+  <data name="GridLayoutSaveFailed" xml:space="preserve">
+    <value>The column layout could not be saved</value>
+  </data>
+  <data name="ColumnChooserButtonTooltip" xml:space="preserve">
+    <value>Choose or move columns, or go back to the standard layout</value>
+  </data>
+  <data name="ExportChoiceTitle" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="ExportChoiceHint" xml:space="preserve">
+    <value>What do you want to export? Both choices follow the filter and sorting of the list.</value>
+  </data>
+  <data name="ExportChoiceVisible" xml:space="preserve">
+    <value>Visible columns</value>
+  </data>
+  <data name="ExportChoiceVisibleHint" xml:space="preserve">
+    <value>The columns as they are on screen now, in the same order.</value>
+  </data>
+  <data name="ExportChoiceAll" xml:space="preserve">
+    <value>All data</value>
+  </data>
+  <data name="ExportChoiceAllHint" xml:space="preserve">
+    <value>All data of every item, also what is not visible as a column.</value>
+  </data>
+  <data name="ExportChoiceExport" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="GridViewStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="GridViewPickerTooltip" xml:space="preserve">
+    <value>Choose a saved view of this list; Standard is the standard layout</value>
+  </data>
 </root>

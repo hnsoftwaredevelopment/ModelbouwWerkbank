@@ -496,4 +496,65 @@
     <DrawingImage x:Key="select" Drawing="{StaticResource selectDrawingGroup}" />
     <!--#endregion-->
 
+
+    <!--#region Columns Icon (KAN-307): a table with a plus, for choosing the columns of a list -->
+    <DrawingGroup x:Key="columnsDrawingGroup" ClipGeometry="M0,0 V20 H20 V0 H0 Z">
+        <GeometryDrawing Brush="#FFFFFFFF" Geometry="M0.8,2.5 H13.6 V15.5 H0.8 Z">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#FF000080" Thickness="1.3" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#FF000080" Geometry="M0.8,2.5 H13.6 V6 H0.8 Z" />
+        <GeometryDrawing Geometry="M5,6 V15.5 M9.4,6 V15.5">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#FF000080" Thickness="1.1" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#FF02C00A" Geometry="M14.6,10.6 H17.4 V13.6 H20 V16.4 H17.4 V19.4 H14.6 V16.4 H11.6 V13.6 H14.6 Z">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#FFFFFFFF" Thickness="0.9" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+    </DrawingGroup>
+    <DrawingImage x:Key="columns" Drawing="{StaticResource columnsDrawingGroup}" />
+    <!--#endregion-->
+
+    <!--#region Bulk edit Icon (KAN-372): stacked sheets with a pencil, for changing several products at once -->
+    <DrawingGroup x:Key="bulkeditDrawingGroup" ClipGeometry="M0,0 V20 H20 V0 H0 Z">
+        <DrawingGroup Transform="0.952,0,0,0.952,0,0">
+            <GeometryDrawing Brush="#FFFFFFFF" Geometry="M5.5,1 H15 V13 H5.5 Z">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF000080" Thickness="1.1" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#FFFFFFFF" Geometry="M3.2,3 H12.7 V15 H3.2 Z">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF000080" Thickness="1.1" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#FFFFFFFF" Geometry="M0.9,5 H10.4 V17 H0.9 Z">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF000080" Thickness="1.1" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M2.8,8.5 H8.5 M2.8,11 H8.5 M2.8,13.5 H6.5">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF000080" Thickness="1" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#FFF5A623" Geometry="M18.6,9.2 L20.8,11.4 L13.2,19 L10.4,19.6 L11,16.8 Z">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF7A4A00" LineJoin="Round" Thickness="0.7" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M17.2,10.6 L19.4,12.8">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF7A4A00" Thickness="0.7" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#FF3B2A12" Geometry="M11,16.8 L10.4,19.6 L13.2,19 Z" />
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage x:Key="bulkedit" Drawing="{StaticResource bulkeditDrawingGroup}" />
+    <!--#endregion-->
 </ResourceDictionary>

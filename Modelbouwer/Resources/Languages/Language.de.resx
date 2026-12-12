@@ -5625,4 +5625,91 @@ PowerShell:
   <data name="ProductBulkEditReloadFailed" xml:space="preserve">
     <value>Die Änderungen wurden gespeichert, aber die Liste konnte nicht aktualisiert werden</value>
   </data>
+  <data name="ColumnChooserTitle" xml:space="preserve">
+    <value>Spalten</value>
+  </data>
+  <data name="ColumnChooserHint" xml:space="preserve">
+    <value>Haken Sie die Spalten an, die die Liste zeigt, und bringen Sie sie in die gewünschte Reihenfolge. Der Export der sichtbaren Spalten folgt diesem Layout.</value>
+  </data>
+  <data name="ColumnChooserApply" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="ColumnChooserRestoreDefault" xml:space="preserve">
+    <value>Standardlayout</value>
+  </data>
+  <data name="ColumnChooserRestoreDefaultTooltip" xml:space="preserve">
+    <value>Setzt Spalten, Reihenfolge, Sortierung und Gruppierung auf den Standard zurück</value>
+  </data>
+  <data name="ColumnChooserRestoreDefaultMenu" xml:space="preserve">
+    <value>Standardlayout wiederherstellen</value>
+  </data>
+  <data name="ColumnChooserMenu" xml:space="preserve">
+    <value>Spalten auswählen…</value>
+  </data>
+  <data name="ColumnChooserMoveUp" xml:space="preserve">
+    <value>Nach oben (weiter links)</value>
+  </data>
+  <data name="ColumnChooserMoveDown" xml:space="preserve">
+    <value>Nach unten (weiter rechts)</value>
+  </data>
+  <data name="ColumnChooserNoneVisible" xml:space="preserve">
+    <value>Wählen Sie mindestens eine Spalte.</value>
+  </data>
+  <data name="ColumnChooserView" xml:space="preserve">
+    <value>Ansicht</value>
+  </data>
+  <data name="ColumnChooserViewTooltip" xml:space="preserve">
+    <value>Wählen Sie eine gespeicherte Ansicht; die Spalten unten folgen der Auswahl</value>
+  </data>
+  <data name="ColumnChooserViewName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
+    <value>Name der Ansicht, zum Beispiel Kurze Liste</value>
+  </data>
+  <data name="ColumnChooserSaveViewButton" xml:space="preserve">
+    <value>Als Ansicht speichern</value>
+  </data>
+  <data name="ColumnChooserDeleteViewButton" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="ColumnChooserOverwriteView" xml:space="preserve">
+    <value>Die Ansicht &quot;{0}&quot; existiert bereits. Möchten Sie sie mit diesen Spalten überschreiben?</value>
+  </data>
+  <data name="ColumnChooserDeleteView" xml:space="preserve">
+    <value>Möchten Sie die Ansicht &quot;{0}&quot; löschen?</value>
+  </data>
+  <data name="GridLayoutSaveFailed" xml:space="preserve">
+    <value>Das Spaltenlayout konnte nicht gespeichert werden</value>
+  </data>
+  <data name="ColumnChooserButtonTooltip" xml:space="preserve">
+    <value>Spalten auswählen, verschieben oder zum Standardlayout zurückkehren</value>
+  </data>
+  <data name="ExportChoiceTitle" xml:space="preserve">
+    <value>Exportieren</value>
+  </data>
+  <data name="ExportChoiceHint" xml:space="preserve">
+    <value>Was möchten Sie exportieren? Beide Optionen folgen dem Filter und der Sortierung der Liste.</value>
+  </data>
+  <data name="ExportChoiceVisible" xml:space="preserve">
+    <value>Sichtbare Spalten</value>
+  </data>
+  <data name="ExportChoiceVisibleHint" xml:space="preserve">
+    <value>Die Spalten so, wie sie jetzt auf dem Bildschirm stehen, in derselben Reihenfolge.</value>
+  </data>
+  <data name="ExportChoiceAll" xml:space="preserve">
+    <value>Alle Daten</value>
+  </data>
+  <data name="ExportChoiceAllHint" xml:space="preserve">
+    <value>Alle Daten jedes Eintrags, auch was nicht als Spalte sichtbar ist.</value>
+  </data>
+  <data name="ExportChoiceExport" xml:space="preserve">
+    <value>Exportieren</value>
+  </data>
+  <data name="GridViewStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="GridViewPickerTooltip" xml:space="preserve">
+    <value>Wählen Sie eine gespeicherte Ansicht dieser Liste; Standard ist das Standardlayout</value>
+  </data>
 </root>

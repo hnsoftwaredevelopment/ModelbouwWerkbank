@@ -4,6 +4,7 @@
              xmlns:controls="clr-namespace:Modelbouwer.Controls"
              xmlns:converters="clr-namespace:Modelbouwer.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:helpers="clr-namespace:Modelbouwer.Helpers"
              xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:sfGrid="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
@@ -55,25 +56,23 @@
                             Tag="{x:Static language:Language.SearchGridTag}"
                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                             ToolTip="{x:Static language:Language.SearchGridTooltip}" />
+                        <!-- KAN-307: columns and views; the layout is kept as soon as it changes -->
                         <StackPanel Orientation="Horizontal">
                             <Button
-                                Command="{Binding DataGridSaveSettingsCommand}"
+                                Click="ColumnsClick"
                                 Style="{DynamicResource ActionBarButtonStyle}"
-                                ToolTip="{x:Static language:Language.toolbarButtonActionSaveSettings}">
-                                <Image Style="{DynamicResource ToolBarSettingsIcon}" />
+                                ToolTip="{x:Static language:Language.ColumnChooserButtonTooltip}">
+                                <Image Style="{DynamicResource ToolBarColumnsIcon}" />
                             </Button>
-                            <Button
-                                Command="{Binding DataGridResetSettingsCommand}"
-                                Style="{DynamicResource ActionBarButtonStyle}"
-                                ToolTip="{x:Static language:Language.toolbarButtonActionResetSettings}">
-                                <Image Style="{DynamicResource ToolBarResetSettingsIcon}" />
-                            </Button>
+                            <controls:GridViewPicker Target="{Binding ElementName=dataGrid}" />
                         </StackPanel>
                     </DockPanel>
                 </Border>
 
                 <syncfusion:SfDataGrid
                     x:Name="dataGrid"
+                    helpers:GridColumns.AllowViews="True"
+                    helpers:GridColumns.Key="Stock"
                     Margin="1,0,1,0"
                     AllowDraggingColumns="True"
                     AllowEditing="True"

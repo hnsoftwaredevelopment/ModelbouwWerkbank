@@ -171,6 +171,9 @@ public partial class App : Application
 			// Before the first window is made, so Syncfusion styles every control with the chosen theme (KAN-309)
 			ThemeService.Apply( ThemeService.Parse( settingsService.Settings.Theme ) );
 
+			// The column layouts of the lists live in the same settings table (KAN-307)
+			SettingsGridLayoutStore.Current = new SettingsGridLayoutStore( settingsService );
+
 			_ = _host.Services.GetRequiredService<NavigationViewModel>();
 			var mainWindow = _host.Services.GetRequiredService<MainWindow>();
 			mainWindow.Show();

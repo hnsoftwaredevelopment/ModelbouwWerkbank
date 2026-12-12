@@ -83,23 +83,35 @@ public class MasterDataPage : ContentControl
 	public static readonly RoutedEvent ExcelExportClickEvent = EventManager.RegisterRoutedEvent( nameof( ExcelExportClick ), RoutingStrategy.Bubble, typeof( RoutedEventHandler ), typeof( MasterDataPage ) );
 	public event RoutedEventHandler ExcelExportClick { add => AddHandler( ExcelExportClickEvent, value ); remove => RemoveHandler( ExcelExportClickEvent, value ); }
 
-	private ButtonBase? _import, _csv, _excel;
+	private ButtonBase? _import, _csv, _excel, _columns;
+	private GridViewPicker? _viewPicker;
+
+	protected override void OnContentChanged( object oldContent, object newContent )
+	{
+		base.OnContentChanged( oldContent, newContent );
+		if ( _viewPicker != null ) _viewPicker.Target = newContent as DependencyObject;
+	}
 
 	public override void OnApplyTemplate()
 	{
 		if ( _import != null ) _import.Click -= OnImport;
 		if ( _csv != null ) _csv.Click -= OnCsv;
 		if ( _excel != null ) _excel.Click -= OnExcel;
+		if ( _columns != null ) _columns.Click -= OnColumns;
 
 		base.OnApplyTemplate();
 
 		_import = GetTemplateChild( "PART_Import" ) as ButtonBase;
 		_csv = GetTemplateChild( "PART_ExportCsv" ) as ButtonBase;
 		_excel = GetTemplateChild( "PART_ExportExcel" ) as ButtonBase;
+		_columns = GetTemplateChild( "PART_Columns" ) as ButtonBase;
 
 		if ( _import != null ) _import.Click += OnImport;
 		if ( _csv != null ) _csv.Click += OnCsv;
 		if ( _excel != null ) _excel.Click += OnExcel;
+		if ( _columns != null ) _columns.Click += OnColumns;
+		_viewPicker = GetTemplateChild( "PART_ViewPicker" ) as GridViewPicker;
+		if ( _viewPicker != null ) _viewPicker.Target = Content as DependencyObject;
 
 		if ( _toolbarButtons != null ) _toolbarButtons.SizeChanged -= OnToolbarSizeChanged;
 		SizeChanged -= OnToolbarSizeChanged;
@@ -166,5 +178,8 @@ public class MasterDataPage : ContentControl
 	private void OnImport( object sender, RoutedEventArgs e ) => RaiseEvent( new RoutedEventArgs( ImportClickEvent, this ) );
 	private void OnCsv( object sender, RoutedEventArgs e ) => RaiseEvent( new RoutedEventArgs( CsvExportClickEvent, this ) );
 	private void OnExcel( object sender, RoutedEventArgs e ) => RaiseEvent( new RoutedEventArgs( ExcelExportClickEvent, this ) );
+
+	/// <summary>The column window of the list in this page (KAN-307).</summary>
+	private void OnColumns( object sender, RoutedEventArgs e ) => GridColumns.OpenChooser( Content as DependencyObject );
 	#endregion
 }
