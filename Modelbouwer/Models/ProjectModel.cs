@@ -52,6 +52,13 @@ public partial class ProjectModel : ObservableObject
 
 	[ObservableProperty] public DateOnly? _projectExpectedEndDate;
 
+	// The forecast fills the end date column of an open project (PR #85 review)
+	partial void OnProjectExpectedEndDateChanged( DateOnly? value )
+	{
+		OnPropertyChanged( nameof( ProjectDisplayEndDate ) );
+		OnPropertyChanged( nameof( ProjectEndDateDisplay ) );
+	}
+
 	[ObservableProperty] public string? _projectExpectedWorkdays;
 
 	[ObservableProperty] public string? _projectExpectedWorkdaysText;

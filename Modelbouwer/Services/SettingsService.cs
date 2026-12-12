@@ -44,9 +44,6 @@ public class SettingsService : ISettingsService
 				case NavigationViewModel.CompactSetting:
 					Settings.NavigationCompact = value == "1";
 					break;
-				case "StockManagementGridLayout":
-					Settings.StockManagementGridLayout = value;
-					break;
 				case "HourRate":
 					if ( TryParseSettingsDouble( value, out var rate ) )
 						Settings.HourRate = rate;

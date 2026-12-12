@@ -81,6 +81,10 @@ public class ProjectService : IProjectService
 		$"FROM {DBNames.Database}.{DBNames.TimeView} " +
 		$"WHERE {DBNames.TimeViewFieldNameProjectId} =  @{DBNames.TimeViewFieldNameProjectId};";
 
+	public string HoursPerProjectQuery =
+		$"SELECT {DBNames.TimeViewFieldNameProjectId} AS ProjectId, IFNULL(SUM({DBNames.TimeViewFieldNameElapsedMinutes}), 0) / 60 AS TotalHours " +
+		$"FROM {DBNames.Database}.{DBNames.TimeView} GROUP BY {DBNames.TimeViewFieldNameProjectId};";
+
 	public string GetProjectExpectedEndDateQuery = $"CALL {DBNames.Database}.{DBNames.SPProjectExpectedEndDate}(@ProjectId);";
 	#endregion
 
@@ -213,4 +217,13 @@ public class ProjectService : IProjectService
 			}, cancellationToken );
 	}
 
+	public Task<Dictionary<int, double>> GetProjectHoursAsync() => GetProjectHoursAsync( CancellationToken.None );
+
+	public async Task<Dictionary<int, double>> GetProjectHoursAsync( CancellationToken cancellationToken )
+	{
+		var rows = await _dataService.ExecuteQueryAsync( HoursPerProjectQuery, reader =>
+			(Id: DatabaseValueConverter.GetInt( reader [ "ProjectId" ] ), Hours: DatabaseValueConverter.GetDouble( reader [ "TotalHours" ] )),
+			null, cancellationToken );
+		return rows.GroupBy( r => r.Id ).ToDictionary( g => g.Key, g => g.Sum( r => r.Hours ) );
+	}
 }

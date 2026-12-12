@@ -42,18 +42,19 @@
                     ToolTip="{x:Static language:Language.ProductFromUrlButtonTooltip}">
                     <Image Style="{DynamicResource ToolBarWebImportIcon}" />
                 </Button>
-                <!-- KAN-372: change the products selected with Ctrl/Shift-click at once -->
+                <!-- KAN-372: change the products selected with Ctrl/Shift-click at once; the tooltip shows how many -->
                 <Button
-                    Height="30"
-                    Margin="6,0,0,0"
-                    Padding="10,0"
-                    VerticalAlignment="Center"
                     Command="{Binding BulkEditCommand}"
-                    Content="{Binding BulkEditButtonText}"
-                    FontSize="13"
-                    Style="{DynamicResource App.SecondaryButton}"
-                    ToolTip="{x:Static language:Language.ProductBulkEditTooltip}"
-                    ToolTipService.ShowOnDisabled="True" />
+                    Style="{DynamicResource ActionBarButtonStyle}"
+                    ToolTipService.ShowOnDisabled="True">
+                    <Button.ToolTip>
+                        <StackPanel MaxWidth="320">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding BulkEditButtonText}" />
+                            <TextBlock Text="{x:Static language:Language.ProductBulkEditTooltip}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Button.ToolTip>
+                    <Image Style="{DynamicResource ToolBarBulkEditIcon}" />
+                </Button>
             </StackPanel>
         </controls:MasterDataPage.ListToolbar>
 
@@ -497,6 +498,9 @@
 
         <syncfusion:SfDataGrid
             x:Name="SfDataGrid"
+            helpers:GridColumns.Key="Products"
+            AllowResizingColumns="True"
+            helpers:GridColumns.AllowViews="True"
             VirtualizingPanel.ScrollUnit="Item"
             AllowDraggingColumns="True"
             AllowGrouping="True"
@@ -556,6 +560,21 @@
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
+
+                <!-- KAN-307: extra columns, hidden as standard; switched on with the column window -->
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderDimensions}" IsHidden="True" MappingName="ProductDimensions" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderBrand}" IsHidden="True" MappingName="BrandName" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderCategory}" IsHidden="True" MappingName="CategoryName" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderUnit}" IsHidden="True" MappingName="UnitName" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderStorageLocation}" IsHidden="True" MappingName="StorageName" />
+                <syncfusion:GridTextColumn DisplayBinding="{Binding ProductPrice, StringFormat={}{0:N2}}" HeaderText="{x:Static language:Language.ExcelHeaderCostPrice}" IsHidden="True" MappingName="ProductPrice" TextAlignment="Right" />
+                <syncfusion:GridTextColumn DisplayBinding="{Binding ProductPackagePrice, StringFormat={}{0:N2}}" HeaderText="{x:Static language:Language.ExcelHeaderPackagePrice}" IsHidden="True" MappingName="ProductPackagePrice" TextAlignment="Right" />
+                <syncfusion:GridTextColumn DisplayBinding="{Binding ProductStandardQuantity, StringFormat={}{0:0.##}}" HeaderText="{x:Static language:Language.ExcelHeaderStandardQuantity}" IsHidden="True" MappingName="ProductStandardQuantity" TextAlignment="Right" />
+                <syncfusion:GridTextColumn DisplayBinding="{Binding ProductMinimalStock, StringFormat={}{0:0.##}}" HeaderText="{x:Static language:Language.ExcelHeaderMinimalStock}" IsHidden="True" MappingName="ProductMinimalStock" TextAlignment="Right" />
+                <syncfusion:GridTextColumn DisplayBinding="{Binding CurrentInventory, StringFormat={}{0:0.##}}" HeaderText="{x:Static language:Language.ExcelHeaderStock}" IsHidden="True" MappingName="CurrentInventory" TextAlignment="Right" />
+                <syncfusion:GridTextColumn DisplayBinding="{Binding InOrder, StringFormat={}{0:0.##}}" HeaderText="{x:Static language:Language.ExcelHeaderInOrder}" IsHidden="True" MappingName="InOrder" TextAlignment="Right" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderProjectCosts}" IsHidden="True" MappingName="ProjectCostsText" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderHidden}" IsHidden="True" MappingName="HiddenText" />
 
                 <!-- Used (KAN-149) -->
                 <syncfusion:GridTemplateColumn

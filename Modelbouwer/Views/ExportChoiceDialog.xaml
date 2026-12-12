@@ -1,0 +1,51 @@
+<Window x:Class="Modelbouwer.Views.ExportChoiceDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
+        Title="{x:Static language:Language.ExportChoiceTitle}"
+        Width="480"
+        ResizeMode="NoResize"
+        SizeToContent="Height"
+        Style="{DynamicResource App.Dialog}"
+        WindowStartupLocation="CenterOwner">
+    <!-- KAN-378: export the visible columns of the list, or all data of the items -->
+    <Window.Resources>
+        <Style x:Key="Option" TargetType="RadioButton">
+            <Setter Property="Margin" Value="0,0,0,14" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+            <Setter Property="Foreground" Value="{DynamicResource App.Text}" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{DynamicResource App.DialogFooter}">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Content="{x:Static language:Language.DialogButtonCancel}"
+                        IsCancel="True"
+                        Style="{DynamicResource App.DialogButton}" />
+                <Button Click="ExportClick"
+                        Content="{x:Static language:Language.ExportChoiceExport}"
+                        IsDefault="True"
+                        Style="{DynamicResource App.DialogPrimaryButton}" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Margin="24,20,24,10">
+            <TextBlock Style="{DynamicResource App.DialogTitle}" Text="{x:Static language:Language.ExportChoiceTitle}" />
+            <TextBlock Margin="0,4,0,16" Style="{DynamicResource App.MutedText}" Text="{x:Static language:Language.ExportChoiceHint}" TextWrapping="Wrap" />
+
+            <RadioButton x:Name="VisibleOption" GroupName="Columns" Style="{StaticResource Option}">
+                <StackPanel Margin="4,0,0,0">
+                    <TextBlock FontWeight="SemiBold" Text="{x:Static language:Language.ExportChoiceVisible}" />
+                    <TextBlock Style="{DynamicResource App.MutedText}" Text="{x:Static language:Language.ExportChoiceVisibleHint}" TextWrapping="Wrap" />
+                </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="AllOption" GroupName="Columns" Style="{StaticResource Option}">
+                <StackPanel Margin="4,0,0,0">
+                    <TextBlock FontWeight="SemiBold" Text="{x:Static language:Language.ExportChoiceAll}" />
+                    <TextBlock Style="{DynamicResource App.MutedText}" Text="{x:Static language:Language.ExportChoiceAllHint}" TextWrapping="Wrap" />
+                </StackPanel>
+            </RadioButton>
+        </StackPanel>
+    </DockPanel>
+</Window>

@@ -116,6 +116,14 @@
                                                         ToolTip="{x:Static language:Language.toolbarButtonActionExportExcel}">
                                                     <Image Style="{DynamicResource ToolBarExcelExportIcon}" />
                                                 </Button>
+                                                <!-- KAN-307: choose, move and reset the columns of the list -->
+                                                <Button x:Name="PART_Columns"
+                                                        Style="{DynamicResource ActionBarButtonStyle}"
+                                                        ToolTip="{x:Static language:Language.ColumnChooserButtonTooltip}">
+                                                    <Image Style="{DynamicResource ToolBarColumnsIcon}" />
+                                                </Button>
+                                                <!-- KAN-377: the saved views, on lists that have them -->
+                                                <controls:GridViewPicker x:Name="PART_ViewPicker" />
                                                 <StackPanel x:Name="ListToolbarHost" Orientation="Horizontal">
                                                     <Border Style="{DynamicResource ActionBarSeparatorStyle}" />
                                                     <ContentPresenter Content="{TemplateBinding ListToolbar}" />

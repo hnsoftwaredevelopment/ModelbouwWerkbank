@@ -46,7 +46,7 @@ public class StockManagementPageViewModelTests
 	{
 		var validator = new Mock<IEntityValidator<StockManagementModel>>();
 
-		return new StockManagementPageViewModel( stockService, validator.Object, new SettingsService() );
+		return new StockManagementPageViewModel( stockService, validator.Object );
 	}
 
 	private static async Task WaitUntilAsync( Func<bool> condition )

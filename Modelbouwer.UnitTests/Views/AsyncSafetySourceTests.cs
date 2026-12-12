@@ -50,10 +50,9 @@ public class AsyncSafetySourceTests
 		var navigationSource = LoadSource( "Modelbouwer", "ViewModels", "NavigationViewModel.cs" );
 		AssertMethodContains( navigationSource, "private async Task LoadNavigationItemsAsync", "try" );
 
-		var stockManagementView = LoadSource( "Modelbouwer", "Views", "StockManagementView.xaml.cs" );
-		AssertMethodContains( stockManagementView, "private async void StockManagementView_Loaded", "try" );
-		AssertMethodContains( stockManagementView, "private async void SaveGridLayout", "try" );
-		AssertMethodContains( stockManagementView, "private async void ResetGridLayout", "try" );
+		// The stock layout is kept by GridColumns since KAN-307; its loading is guarded there
+		var gridColumns = LoadSource( "Modelbouwer", "Helpers", "GridColumns.cs" );
+		AssertMethodContains( gridColumns, "private static async void OnLoaded", "try" );
 
 		var stockManagementViewModel = LoadSource( "Modelbouwer", "ViewModels", "StockManagementPageViewModel.cs" );
 		AssertMethodContains( stockManagementViewModel, "private async void Item_PropertyChanged", "try" );

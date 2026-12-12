@@ -8,18 +8,13 @@ namespace Modelbouwer.ViewModels;
 public partial class StockManagementPageViewModel : EntityPageViewModel<StockManagementModel>
 {
 	private readonly IStockService _dataService;
-	private readonly SettingsService _settingsService;
 
 	private int? _lastEditedProductId;
 
-	// Constructor
-	public StockManagementPageViewModel( IStockService dataService, IEntityValidator<StockManagementModel> validator, SettingsService settingsService ) : base( validator )
+	// Constructor. The column layout and the views of the list are kept by GridColumns (KAN-307).
+	public StockManagementPageViewModel( IStockService dataService, IEntityValidator<StockManagementModel> validator ) : base( validator )
 	{
 		_dataService = dataService ?? throw new ArgumentNullException( nameof( dataService ) );
-		_settingsService = settingsService;
-
-		DataGridSaveSettingsCommand = new RelayCommand( SaveGridLayout );
-		DataGridResetSettingsCommand = new RelayCommand( ResetGridLayout );
 
 		// Hook collection changes before loading, so items of a load that finishes at once are monitored too
 		Items.CollectionChanged += Items_CollectionChanged;
@@ -60,26 +55,6 @@ public partial class StockManagementPageViewModel : EntityPageViewModel<StockMan
 			( inventory.ProductStorageLocation ?? "" ).Contains( SearchText, StringComparison.OrdinalIgnoreCase );
 		;
 	}
-
-	public Action? SaveGridLayoutAction { get; set; }
-	public Action? ResetGridLayoutAction { get; set; }
-
-	public ICommand DataGridSaveSettingsCommand { get; }
-	public ICommand DataGridResetSettingsCommand { get; }
-
-	private void SaveGridLayout()
-	{
-		SaveGridLayoutAction?.Invoke();
-	}
-
-	private void ResetGridLayout()
-	{
-		ResetGridLayoutAction?.Invoke();
-	}
-
-	public async Task SaveGridLayoutAsync( string layout ) => await _settingsService.SaveSettingAsync( "StockManagementGridLayout", layout );
-
-	public async Task ResetGridLayoutAsync() => await _settingsService.ResetSettingsAsync( "StockManagementGridLayout" );
 
 	protected override Task<int> InsertAsync( StockManagementModel item, CancellationToken cancellationToken ) => throw new NotImplementedException( "StockManagement does not support insert via this ViewModel." );
 
