@@ -120,6 +120,17 @@ public sealed class GridLayoutController
 		return SaveAsync();
 	}
 
+	/// <summary>Keeps the views of the column window at once; the layout on screen does not change.</summary>
+	public Task StoreViewsAsync( IReadOnlyList<GridNamedView> views )
+	{
+		Settings.Views.Clear();
+		Settings.Views.AddRange( views );
+		if ( Settings.FindView( Settings.ActiveView ) == null )
+			Settings.ActiveView = null;
+		Changed?.Invoke( this, EventArgs.Empty );
+		return SaveAsync();
+	}
+
 	/// <summary>Back to the standard layout; the views stay.</summary>
 	public Task ResetAsync()
 	{

@@ -16811,14 +16811,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Naam van de weergave, bijvoorbeeld Minimale lijst.
-        /// </summary>
-        public static string ColumnChooserViewNameTooltip {
-            get {
-                return ResourceManager.GetString("ColumnChooserViewNameTooltip", resourceCulture);
-            }
-        }
-        /// <summary>
         ///   Looks up a localized string similar to Opslaan als weergave.
         /// </summary>
         public static string ColumnChooserSaveViewButton {
@@ -16832,14 +16824,6 @@ namespace Modelbouwer.Resources.Languages {
         public static string ColumnChooserDeleteViewButton {
             get {
                 return ResourceManager.GetString("ColumnChooserDeleteViewButton", resourceCulture);
-            }
-        }
-        /// <summary>
-        ///   Looks up a localized string similar to De weergave &quot;{0}&quot; bestaat al. Wil je die overschrijven met deze kolommen?.
-        /// </summary>
-        public static string ColumnChooserOverwriteView {
-            get {
-                return ResourceManager.GetString("ColumnChooserOverwriteView", resourceCulture);
             }
         }
         /// <summary>
@@ -16904,14 +16888,6 @@ namespace Modelbouwer.Resources.Languages {
         public static string ExportChoiceAll {
             get {
                 return ResourceManager.GetString("ExportChoiceAll", resourceCulture);
-            }
-        }
-        /// <summary>
-        ///   Looks up a localized string similar to Alle gegevens van elk item, ook wat niet als kolom zichtbaar is..
-        /// </summary>
-        public static string ExportChoiceAllHint {
-            get {
-                return ResourceManager.GetString("ExportChoiceAllHint", resourceCulture);
             }
         }
         /// <summary>
@@ -17080,6 +17056,30 @@ namespace Modelbouwer.Resources.Languages {
         public static string ProductStockNotLoaded {
             get {
                 return ResourceManager.GetString("ProductStockNotLoaded", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De weergave &quot;{0}&quot; bestaat al. Wil je die overschrijven met deze kolommen, breedtes, sortering en groepering?.
+        /// </summary>
+        public static string ColumnChooserOverwriteView {
+            get {
+                return ResourceManager.GetString("ColumnChooserOverwriteView", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Alle gegevens van elk item, ook wat niet als kolom zichtbaar is, behalve memo&apos;s en afbeeldingen..
+        /// </summary>
+        public static string ExportChoiceAllHint {
+            get {
+                return ResourceManager.GetString("ExportChoiceAllHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Naam van de weergave, bijvoorbeeld Minimale lijst. Opslaan als weergave bewaart hem meteen..
+        /// </summary>
+        public static string ColumnChooserViewNameTooltip {
+            get {
+                return ResourceManager.GetString("ColumnChooserViewNameTooltip", resourceCulture);
             }
         }
     }

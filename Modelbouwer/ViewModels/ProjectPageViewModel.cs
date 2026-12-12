@@ -473,7 +473,13 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>, I
 			: ProjectForecast.ExpectedEndDate( SelectedProject.ProjectStartDate, SelectedProject.ProjectExpectedTime, _currentWorkStats.TotalHours, DateTime.Now );
 
 		ProjectExpectedEndDate = expected;
-		if ( SelectedProject != null && _currentWorkStats != null )
+		if ( SelectedProject == null )
+			return;
+
+		// Without a start date or expected hours there is no forecast, also while the statistics still load (PR #85 review)
+		if ( !SelectedProject.ProjectStartDate.HasValue || SelectedProject.ProjectExpectedTime is not > 0 )
+			SelectedProject.ProjectExpectedEndDate = null;
+		else if ( _currentWorkStats != null )
 			SelectedProject.ProjectExpectedEndDate = expected.HasValue ? DateOnly.FromDateTime( expected.Value ) : null;
 	}
 

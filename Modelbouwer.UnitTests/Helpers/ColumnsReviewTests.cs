@@ -63,6 +63,39 @@ public class ColumnsReviewTests
 		public void OnProjectHoursChanged() => Calls++;
 	}
 	[TestMethod]
+	public void SaveAsView_KeepsTheViewsAtOnce_AlsoWhenTheWindowIsCancelled()
+	{
+		var columns = new List<GridColumnInfo> { new( "A", "A" ), new( "B", "B" ) };
+		var defaults = new GridLayout { Columns = [ new( "A", true ), new( "B", true ) ] };
+		var chooser = new ColumnChooserViewModel( columns, defaults, defaults.Copy(), new GridLayoutSettings(), true );
+		IReadOnlyList<GridNamedView>? stored = null;
+		chooser.StoreViews = views => { stored = views; return Task.CompletedTask; };
+		chooser.Confirm = _ => true;
+
+		chooser.NewViewName = "Breed";
+		chooser.SaveViewCommand.Execute( null );
+		Assert.AreEqual( "Breed", stored!.Single().Name );
+
+		chooser.DeleteViewCommand.Execute( null );
+		Assert.AreEqual( 0, stored!.Count );
+	}
+
+	[TestMethod]
+	public async Task Controller_StoreViews_SavesTheViewsAndKeepsTheLayout()
+	{
+		var store = new CountingStore();
+		var grid = new Grid();
+		var controller = new GridLayoutController( "Products", grid, store, true );
+		await controller.LoadAsync();
+		var before = grid.Layout.Copy();
+
+		await controller.StoreViewsAsync( [ new GridNamedView { Name = "Breed", Layout = before.Copy() } ] );
+
+		Assert.AreEqual( 1, store.Saves );
+		Assert.AreEqual( "Breed", controller.Settings.Views.Single().Name );
+		Assert.IsTrue( grid.Layout.SameAs( before ), "The list on screen does not change." );
+	}
+	[TestMethod]
 	public void StoredLayout_WithNullLists_IsReadSafely()
 	{
 		Assert.AreEqual( 0, GridLayoutSettings.FromJson( """{"Views":null}""" ).Views.Count );

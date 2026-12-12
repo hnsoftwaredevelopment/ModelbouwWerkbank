@@ -5664,17 +5664,11 @@ PowerShell:
   <data name="ColumnChooserViewName" xml:space="preserve">
     <value>Name</value>
   </data>
-  <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
-    <value>Name der Ansicht, zum Beispiel Kurze Liste</value>
-  </data>
   <data name="ColumnChooserSaveViewButton" xml:space="preserve">
     <value>Als Ansicht speichern</value>
   </data>
   <data name="ColumnChooserDeleteViewButton" xml:space="preserve">
     <value>Löschen</value>
-  </data>
-  <data name="ColumnChooserOverwriteView" xml:space="preserve">
-    <value>Die Ansicht &quot;{0}&quot; existiert bereits. Möchten Sie sie mit diesen Spalten überschreiben?</value>
   </data>
   <data name="ColumnChooserDeleteView" xml:space="preserve">
     <value>Möchten Sie die Ansicht &quot;{0}&quot; löschen?</value>
@@ -5699,9 +5693,6 @@ PowerShell:
   </data>
   <data name="ExportChoiceAll" xml:space="preserve">
     <value>Alle Daten</value>
-  </data>
-  <data name="ExportChoiceAllHint" xml:space="preserve">
-    <value>Alle Daten jedes Eintrags, auch was nicht als Spalte sichtbar ist.</value>
   </data>
   <data name="ExportChoiceExport" xml:space="preserve">
     <value>Exportieren</value>
@@ -5765,5 +5756,14 @@ PowerShell:
   </data>
   <data name="ProductStockNotLoaded" xml:space="preserve">
     <value>Der Bestand der Produkte konnte nicht geladen werden; der Export wurde abgebrochen</value>
+  </data>
+  <data name="ColumnChooserOverwriteView" xml:space="preserve">
+    <value>Die Ansicht &quot;{0}&quot; existiert bereits. Möchten Sie sie mit diesen Spalten, Breiten, Sortierung und Gruppierung überschreiben?</value>
+  </data>
+  <data name="ExportChoiceAllHint" xml:space="preserve">
+    <value>Alle Daten jedes Eintrags, auch was nicht als Spalte sichtbar ist, außer Notizen und Bildern.</value>
+  </data>
+  <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
+    <value>Name der Ansicht, zum Beispiel Kurze Liste. Als Ansicht speichern speichert sie sofort.</value>
   </data>
 </root>

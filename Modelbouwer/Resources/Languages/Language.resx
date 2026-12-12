@@ -5664,17 +5664,11 @@ PowerShell:
   <data name="ColumnChooserViewName" xml:space="preserve">
     <value>Naam</value>
   </data>
-  <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
-    <value>Naam van de weergave, bijvoorbeeld Minimale lijst</value>
-  </data>
   <data name="ColumnChooserSaveViewButton" xml:space="preserve">
     <value>Opslaan als weergave</value>
   </data>
   <data name="ColumnChooserDeleteViewButton" xml:space="preserve">
     <value>Verwijderen</value>
-  </data>
-  <data name="ColumnChooserOverwriteView" xml:space="preserve">
-    <value>De weergave &quot;{0}&quot; bestaat al. Wil je die overschrijven met deze kolommen?</value>
   </data>
   <data name="ColumnChooserDeleteView" xml:space="preserve">
     <value>Wil je de weergave &quot;{0}&quot; verwijderen?</value>
@@ -5699,9 +5693,6 @@ PowerShell:
   </data>
   <data name="ExportChoiceAll" xml:space="preserve">
     <value>Alle gegevens</value>
-  </data>
-  <data name="ExportChoiceAllHint" xml:space="preserve">
-    <value>Alle gegevens van elk item, ook wat niet als kolom zichtbaar is.</value>
   </data>
   <data name="ExportChoiceExport" xml:space="preserve">
     <value>Exporteren</value>
@@ -5765,5 +5756,14 @@ PowerShell:
   </data>
   <data name="ProductStockNotLoaded" xml:space="preserve">
     <value>De voorraad van de producten kon niet worden geladen; de export is gestopt</value>
+  </data>
+  <data name="ColumnChooserOverwriteView" xml:space="preserve">
+    <value>De weergave &quot;{0}&quot; bestaat al. Wil je die overschrijven met deze kolommen, breedtes, sortering en groepering?</value>
+  </data>
+  <data name="ExportChoiceAllHint" xml:space="preserve">
+    <value>Alle gegevens van elk item, ook wat niet als kolom zichtbaar is, behalve memo&apos;s en afbeeldingen.</value>
+  </data>
+  <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
+    <value>Naam van de weergave, bijvoorbeeld Minimale lijst. Opslaan als weergave bewaart hem meteen.</value>
   </data>
 </root>

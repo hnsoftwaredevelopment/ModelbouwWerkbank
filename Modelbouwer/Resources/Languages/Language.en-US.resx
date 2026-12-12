@@ -5664,17 +5664,11 @@ PowerShell:
   <data name="ColumnChooserViewName" xml:space="preserve">
     <value>Name</value>
   </data>
-  <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
-    <value>Name of the view, for example Short list</value>
-  </data>
   <data name="ColumnChooserSaveViewButton" xml:space="preserve">
     <value>Save as view</value>
   </data>
   <data name="ColumnChooserDeleteViewButton" xml:space="preserve">
     <value>Delete</value>
-  </data>
-  <data name="ColumnChooserOverwriteView" xml:space="preserve">
-    <value>The view &quot;{0}&quot; already exists. Do you want to overwrite it with these columns?</value>
   </data>
   <data name="ColumnChooserDeleteView" xml:space="preserve">
     <value>Do you want to delete the view &quot;{0}&quot;?</value>
@@ -5699,9 +5693,6 @@ PowerShell:
   </data>
   <data name="ExportChoiceAll" xml:space="preserve">
     <value>All data</value>
-  </data>
-  <data name="ExportChoiceAllHint" xml:space="preserve">
-    <value>All data of every item, also what is not visible as a column.</value>
   </data>
   <data name="ExportChoiceExport" xml:space="preserve">
     <value>Export</value>
@@ -5765,5 +5756,14 @@ PowerShell:
   </data>
   <data name="ProductStockNotLoaded" xml:space="preserve">
     <value>The stock of the products could not be loaded; the export was stopped</value>
+  </data>
+  <data name="ColumnChooserOverwriteView" xml:space="preserve">
+    <value>The view &quot;{0}&quot; already exists. Do you want to overwrite it with these columns, widths, sorting and grouping?</value>
+  </data>
+  <data name="ExportChoiceAllHint" xml:space="preserve">
+    <value>All data of every item, also what is not visible as a column, except memos and pictures.</value>
+  </data>
+  <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
+    <value>Name of the view, for example Short list. Save as view keeps it at once.</value>
   </data>
 </root>

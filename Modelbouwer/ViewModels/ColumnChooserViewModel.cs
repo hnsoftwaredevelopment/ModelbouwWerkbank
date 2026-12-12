@@ -28,6 +28,7 @@ public partial class ColumnChooserViewModel : ObservableObject
 	public ColumnChooserViewModel( GridLayoutController controller )
 		: this( controller.Columns, controller.Defaults, controller.CurrentLayout, controller.Settings, controller.AllowViews )
 	{
+		StoreViews = controller.StoreViewsAsync;
 	}
 
 	public ColumnChooserViewModel( IReadOnlyList<GridColumnInfo> columns, GridLayout defaults, GridLayout current,
@@ -55,6 +56,18 @@ public partial class ColumnChooserViewModel : ObservableObject
 
 	public ObservableCollection<ColumnChoice> Items { get; } = [];
 	public ObservableCollection<string> ViewNames { get; }
+
+	/// <summary>
+	/// Keeps the views at once when one is saved or deleted, so Cancel does not lose them (PR #85 review). Null: the
+	/// views are only taken over on Apply.
+	/// </summary>
+	public Func<IReadOnlyList<GridNamedView>, Task>? StoreViews { get; set; }
+
+	private void KeepViews()
+	{
+		if ( StoreViews != null )
+			_ = StoreViews( WorkingSettings.Views.Select( v => new GridNamedView { Name = v.Name, Layout = v.Layout.Copy() } ).ToList() );
+	}
 
 	/// <summary>Asks before a view is overwritten or deleted; replaceable in tests.</summary>
 	public Func<string, bool> Confirm { get; set; } =
@@ -142,6 +155,7 @@ public partial class ColumnChooserViewModel : ObservableObject
 		_loadingView = true;
 		SelectedView = view.Name;
 		_loadingView = false;
+		KeepViews();
 	}
 
 	private bool CanSaveView() => AllowViews && !string.IsNullOrWhiteSpace( NewViewName ) && CanApply;
@@ -159,6 +173,7 @@ public partial class ColumnChooserViewModel : ObservableObject
 		SelectedView = null;
 		_loadingView = false;
 		NewViewName = "";
+		KeepViews();
 	}
 
 	private bool CanDeleteView() => AllowViews && SelectedView != null;

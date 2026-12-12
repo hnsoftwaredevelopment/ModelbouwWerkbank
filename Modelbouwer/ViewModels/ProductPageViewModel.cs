@@ -372,7 +372,15 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	{
 		try
 		{
-			await StockLoaded;
+			// A reload (bulk edit) can start a newer load while waiting: wait until the latest one is done
+			Task loading;
+			do
+			{
+				loading = StockLoaded;
+				await loading;
+			}
+			while ( !ReferenceEquals( loading, StockLoaded ) );
+
 			return true;
 		}
 		catch ( Exception ex ) when ( ex is not OutOfMemoryException )
