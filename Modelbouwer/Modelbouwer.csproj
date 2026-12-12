@@ -80,6 +80,14 @@
     </None>
   </ItemGroup>
 
+  <!-- KAN-379: a development version (Debug) finds the NAS through this file; an installed version never needs it -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <None Update="Resources\Config\modelbouwer.config.external">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
   <!-- Local Syncfusion license (not in git, see KAN-78). Copied next to the exe so the installer ships it. -->
   <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\docs\SyncfusionLicense.txt')">
     <None Include="..\docs\SyncfusionLicense.txt" Link="SyncfusionLicense.txt">

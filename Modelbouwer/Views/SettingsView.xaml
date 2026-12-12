@@ -125,6 +125,47 @@
                 </StackPanel>
             </Border>
             <!--#endregion-->
+
+            <!--#region Database, development version only (KAN-382): the choice takes effect after a restart-->
+            <Border Width="420"
+                    Margin="0,0,20,20"
+                    VerticalAlignment="Top"
+                    DataContext="{Binding Database}"
+                    Style="{StaticResource App.Card}"
+                    Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource App.FormSectionTitle}" Text="{x:Static language:Language.DatabaseSettingsTitle}" />
+                    <TextBlock Margin="0,0,0,12" Style="{StaticResource Notice}" Text="{Binding CurrentText}" TextWrapping="Wrap" />
+
+                    <StackPanel Style="{StaticResource Field}">
+                        <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.DatabaseChoiceLabel}" />
+                        <ComboBox
+                            AutomationProperties.Name="{x:Static language:Language.DatabaseChoiceLabel}"
+                            DisplayMemberPath="DisplayName"
+                            ItemsSource="{Binding Options}"
+                            SelectedValue="{Binding SelectedChoice, Mode=TwoWay}"
+                            SelectedValuePath="Value"
+                            Style="{StaticResource SettingBox}" />
+                    </StackPanel>
+
+                    <DockPanel>
+                        <Button
+                            Height="34"
+                            Padding="14,0"
+                            Command="{Binding RestartCommand}"
+                            Content="{x:Static language:Language.DatabaseRestartButton}"
+                            DockPanel.Dock="Left"
+                            Style="{DynamicResource App.SecondaryButton}" />
+                        <TextBlock
+                            Margin="12,0,0,0"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource Notice}"
+                            Text="{x:Static language:Language.DatabaseRestartHint}"
+                            TextWrapping="Wrap" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <!--#endregion-->
         </WrapPanel>
     </controls:AppPage>
 </UserControl>

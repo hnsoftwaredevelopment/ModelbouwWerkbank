@@ -5625,4 +5625,52 @@ PowerShell:
   <data name="ProductBulkEditReloadFailed" xml:space="preserve">
     <value>Die Änderungen wurden gespeichert, aber die Liste konnte nicht aktualisiert werden</value>
   </data>
+  <data name="DatabaseNasUnreachable" xml:space="preserve">
+    <value>Die Datenbank auf dem NAS ({0}) ist nicht erreichbar. Prüfen Sie, ob das NAS eingeschaltet ist und dieser Computer verbunden ist, und starten Sie die App dann erneut.</value>
+  </data>
+  <data name="DatabaseTestUnreachable" xml:space="preserve">
+    <value>Die lokale Testdatenbank ({0}) ist nicht erreichbar. Starten Sie den MySQL-Server oder wählen Sie in den Einstellungen eine andere Datenbank.</value>
+  </data>
+  <data name="DatabaseNoneReachable" xml:space="preserve">
+    <value>Keine Datenbank erreichbar: weder das NAS ({0}) noch der lokale Testserver ({1}).</value>
+  </data>
+  <data name="DatabaseProductionNotConfigured" xml:space="preserve">
+    <value>Die Produktionsdatenbank ist auf diesem Computer nicht eingerichtet. Setzen Sie die Umgebungsvariable {0}.</value>
+  </data>
+  <data name="DatabaseTestBanner" xml:space="preserve">
+    <value>Testumgebung: Sie arbeiten mit der lokalen Testdatenbank ({0}). Änderungen erreichen nicht die echten Daten auf dem NAS.</value>
+  </data>
+  <data name="DatabaseSwitchToProduction" xml:space="preserve">
+    <value>Zur Produktion (NAS)</value>
+  </data>
+  <data name="DatabaseTitleTest" xml:space="preserve">
+    <value>TEST</value>
+  </data>
+  <data name="DatabaseTitleProduction" xml:space="preserve">
+    <value>PRODUKTION</value>
+  </data>
+  <data name="DatabaseSettingsTitle" xml:space="preserve">
+    <value>Datenbank (Testversion)</value>
+  </data>
+  <data name="DatabaseChoiceLabel" xml:space="preserve">
+    <value>Datenbank beim Start</value>
+  </data>
+  <data name="DatabaseChoiceAutomatic" xml:space="preserve">
+    <value>Automatisch: NAS, sonst lokal</value>
+  </data>
+  <data name="DatabaseChoiceProduction" xml:space="preserve">
+    <value>Produktion (NAS)</value>
+  </data>
+  <data name="DatabaseChoiceTest" xml:space="preserve">
+    <value>Test (lokal)</value>
+  </data>
+  <data name="DatabaseRestartButton" xml:space="preserve">
+    <value>Neu starten</value>
+  </data>
+  <data name="DatabaseRestartHint" xml:space="preserve">
+    <value>Die App startet mit der gewählten Datenbank neu.</value>
+  </data>
+  <data name="DatabaseCurrentConnection" xml:space="preserve">
+    <value>Jetzt verbunden mit: {0}</value>
+  </data>
 </root>

@@ -47,6 +47,9 @@ public partial class SettingsPageViewModel : AsyncObservableObject
 
 	[ObservableProperty] private string statusMessage = string.Empty;
 
+	/// <summary>The database choice of a development version (KAN-382); hidden in an installed version.</summary>
+	public DatabaseChoiceViewModel Database { get; } = new();
+
 	public SettingsPageViewModel( ISettingsService settingsService )
 	{
 		_settingsService = settingsService;
