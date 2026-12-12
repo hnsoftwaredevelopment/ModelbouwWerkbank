@@ -1,4 +1,4 @@
-namespace Modelbouwer.UnitTests.Services;
+﻿namespace Modelbouwer.UnitTests.Services;
 
 // KAN-89 (CB-06): CurrencyService — list and mapping of the currency fields, insert, update, delete, exists checks
 [TestClass]
@@ -39,13 +39,15 @@ public class CurrencyServiceTests
 	{
 		_probe.ScalarUInt = 9;
 
-		var id = await _service.InsertNewCurrencyAsync( Parameters() );
+		var input = Parameters();
+		var id = await _service.InsertNewCurrencyAsync( input );
 
 		Assert.AreEqual( 9, id );
 		var (query, parameters) = _probe.Single();
 		Assert.AreEqual( _service.AddNewCurrencyQuery, query );
 		Assert.AreEqual( "GBP", parameters [ $"@{DBNames.CurrencyFieldNameCode}" ] );
 		Assert.AreEqual( 1.17, parameters [ $"@{DBNames.CurrencyFieldNameRate}" ] );
+		ServiceTestValues.AssertSent( input, parameters, $"@{DBNames.CurrencyFieldNameId}" );
 		_probe.AssertAllCallsWellFormed();
 	}
 
@@ -63,12 +65,14 @@ public class CurrencyServiceTests
 	[TestMethod]
 	public async Task Update_SendsTheIdAndEveryField()
 	{
-		await _service.UpdateCurrencyAsync( Parameters( id: 4 ) );
+		var input = Parameters( id: 4 );
+		await _service.UpdateCurrencyAsync( input );
 
 		var (query, parameters) = _probe.Single();
 		Assert.AreEqual( _service.UpdateCurrencyQuery, query );
 		Assert.AreEqual( 4, parameters [ $"@{DBNames.CurrencyFieldNameId}" ] );
 		Assert.AreEqual( "Britse pond", parameters [ $"@{DBNames.CurrencyFieldNameName}" ] );
+		ServiceTestValues.AssertSent( input, parameters );
 		_probe.AssertAllCallsWellFormed();
 	}
 

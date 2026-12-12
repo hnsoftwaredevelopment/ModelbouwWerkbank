@@ -1,4 +1,4 @@
-namespace Modelbouwer.UnitTests.Services;
+﻿namespace Modelbouwer.UnitTests.Services;
 
 // KAN-89 (CB-02): CountryService — list and mapping, insert, update, delete and the exists checks
 [TestClass]
@@ -39,13 +39,15 @@ public class CountryServiceTests
 	{
 		_probe.ScalarUInt = 42;
 
-		var id = await _service.InsertNewCountryAsync( Parameters( name: "België" ) );
+		var input = Parameters( name: "België" );
+		var id = await _service.InsertNewCountryAsync( input );
 
 		Assert.AreEqual( 42, id );
 		var (query, parameters) = _probe.Single();
 		Assert.AreEqual( _service.AddNewCountryQuery, query );
 		Assert.AreEqual( "België", parameters [ $"@{DBNames.CountryFieldNameName}" ] );
 		Assert.AreEqual( "BE", parameters [ $"@{DBNames.CountryFieldNameCode}" ] );
+		ServiceTestValues.AssertSent( input, parameters, $"@{DBNames.CountryFieldNameId}" );
 		_probe.AssertAllCallsWellFormed();
 	}
 
@@ -63,12 +65,14 @@ public class CountryServiceTests
 	[TestMethod]
 	public async Task Update_SendsTheIdAndEveryField()
 	{
-		await _service.UpdateCountryAsync( Parameters( id: 7, name: "Duitsland" ) );
+		var input = Parameters( id: 7, name: "Duitsland" );
+		await _service.UpdateCountryAsync( input );
 
 		var (query, parameters) = _probe.Single();
 		Assert.AreEqual( _service.UpdateCountryQuery, query );
 		Assert.AreEqual( 7, parameters [ $"@{DBNames.CountryFieldNameId}" ] );
 		Assert.AreEqual( "Duitsland", parameters [ $"@{DBNames.CountryFieldNameName}" ] );
+		ServiceTestValues.AssertSent( input, parameters );
 		_probe.AssertAllCallsWellFormed();
 	}
 
@@ -120,6 +124,16 @@ public class CountryServiceTests
 		{ $"@{DBNames.CountryFieldNameCurrencyId}", 1 },
 		{ $"@{DBNames.CountryFieldNameCurrencySymbol}", "€" }
 	};
+}
+
+/// <summary>Every field the screen gives is sent with its own value (KAN-89, PR #87 review).</summary>
+internal static class ServiceTestValues
+{
+	public static void AssertSent( Dictionary<string, object?> input, Dictionary<string, object> sent, params string [ ] notSent )
+	{
+		foreach ( var (key, value) in input.Where( p => !notSent.Contains( p.Key ) ) )
+			Assert.AreEqual( value ?? DBNull.Value, sent [ key ], key );
+	}
 }
 
 /// <summary>A database error with a number, like MySqlException, which tests cannot create (KAN-89).</summary>
