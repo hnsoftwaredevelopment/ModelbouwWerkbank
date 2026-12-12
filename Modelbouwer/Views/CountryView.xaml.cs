@@ -107,6 +107,10 @@ public partial class CountryView : UserControl
 	{
 		try
 		{
+			// KAN-378: the visible columns of the list or all data
+			if ( ExportChoiceDialog.Ask( this ) is not { } choice )
+				return;
+
 			var dialog = new SaveFileDialog
 			{
 				Filter = Lang.ExportGeneralCSVFilter ?? "CSV files (*.csv)|*.csv",
@@ -126,10 +130,13 @@ public partial class CountryView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _csvExportService.ExportToCsvAsync<CountryModel>(
-				SfDataGrid,
-				dialog.FileName,
-				columnHeaders );
+				if ( choice == ExportColumns.All )
+					await _csvExportService.ExportAllDataToCsvAsync( SfDataGrid, dialog.FileName, ( IExcelExportSource<CountryModel> ) DataContext );
+				else
+					await _csvExportService.ExportToCsvAsync<CountryModel>(
+					SfDataGrid,
+					dialog.FileName,
+					columnHeaders );
 			}
 		}
 		catch ( Exception ex )
@@ -142,6 +149,10 @@ public partial class CountryView : UserControl
 	{
 		try
 		{
+			// KAN-378: the visible columns of the list or all data
+			if ( ExportChoiceDialog.Ask( this ) is not { } choice )
+				return;
+
 			var dialog = new SaveFileDialog
 			{
 				Filter = Lang.ExportGeneralExcelFilter ?? "Excel Bestanden (*.xlsx)|*.xlsx|Alle Bestanden (*.*)|*.*",
@@ -159,7 +170,7 @@ public partial class CountryView : UserControl
 
 			using ( new UiBusyScope( CustomCursors.Exporting ) )
 			{
-				await _excelExportService.ExportToExcelAsync( SfDataGrid, dialog.FileName, ( IExcelExportSource<CountryModel> ) DataContext );
+				await _excelExportService.ExportToExcelAsync( SfDataGrid, dialog.FileName, ( IExcelExportSource<CountryModel> ) DataContext, choice );
 			}
 		}
 		catch ( Exception ex )

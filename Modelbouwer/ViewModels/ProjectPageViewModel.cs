@@ -6,7 +6,7 @@ using Microsoft.Win32;
 
 namespace Modelbouwer.ViewModels;
 
-public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
+public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>, IProjectHoursListener
 {
 	private readonly IProjectService _dataService;
 
@@ -48,6 +48,9 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 		_dataService = dataService;
 		_timeRegistrationService = timeRegistrationService;
 		Charts = new ProjectChartsViewModel( timeRegistrationService );
+
+		// Booked hours change the forecast of the projects (PR #85 review)
+		ProjectHours.Subscribe( this );
 
 		ObserveBackgroundTask( ReloadAsync() );
 	}
@@ -393,6 +396,7 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 	protected override void OnItemsLoaded()
 	{
 		base.OnItemsLoaded();
+		ObserveBackgroundTask( RefreshForecastsAsync() );
 
 		OnPropertyChanged( nameof( TotalProjectCount ) );
 
@@ -464,44 +468,49 @@ public partial class ProjectPageViewModel : EntityPageViewModel<ProjectModel>
 
 	private void RecalculateExpectedEndDate()
 	{
-		if ( _currentWorkStats == null
-			|| SelectedProject == null
-			|| !SelectedProject.ProjectStartDate.HasValue
-			|| !SelectedProject.ProjectExpectedTime.HasValue
-			|| SelectedProject.ProjectExpectedTime.Value <= 0
-			|| SelectedItem == null )
-		{
-			ProjectExpectedEndDate = null;
-			return;
-		}
+		var expected = _currentWorkStats == null || SelectedProject == null || SelectedItem == null
+			? null
+			: ProjectForecast.ExpectedEndDate( SelectedProject.ProjectStartDate, SelectedProject.ProjectExpectedTime, _currentWorkStats.TotalHours, DateTime.Now );
 
-		var totalWorkedHours = _currentWorkStats.TotalHours;
-		var startDate = SelectedProject.ProjectStartDate.Value.ToDateTime( TimeOnly.MinValue );
-
-		var hoursToDo = SelectedProject.ProjectExpectedTime.Value - totalWorkedHours;
-		if ( hoursToDo <= 0 )
-		{
-			ProjectExpectedEndDate = DateTime.Now;
-			return;
-		}
-
-		var elapsedDays = (DateTime.Now - startDate).TotalDays;
-		if ( elapsedDays <= 0 )
-		{
-			ProjectExpectedEndDate = null;
-			return;
-		}
-
-		var workedHoursPerDay = totalWorkedHours / elapsedDays;
-		if ( workedHoursPerDay <= 0 )
-		{
-			ProjectExpectedEndDate = null;
-			return;
-		}
-
-		var daysToGo = hoursToDo / workedHoursPerDay;
-		ProjectExpectedEndDate = DateTime.Now.AddDays( ( double ) daysToGo );
+		ProjectExpectedEndDate = expected;
+		if ( SelectedProject != null && _currentWorkStats != null )
+			SelectedProject.ProjectExpectedEndDate = expected.HasValue ? DateOnly.FromDateTime( expected.Value ) : null;
 	}
+
+	/// <summary>
+	/// The expected end date of every project in the list, from the hours booked on it (PR #85 review). Runs after
+	/// loading and whenever hours are booked, changed or deleted.
+	/// </summary>
+	internal async Task RefreshForecastsAsync()
+	{
+		// Only the latest refresh is applied: an older one that finishes later must not bring back old hours
+		var version = ++_forecastVersion;
+		var hours = await _dataService.GetProjectHoursAsync() ?? [ ];
+		if ( version != _forecastVersion )
+			return;
+
+		var now = DateTime.Now;
+		foreach ( var project in Projects.ToList() )
+		{
+			var expected = ProjectForecast.ExpectedEndDate( project.ProjectStartDate, project.ProjectExpectedTime,
+				hours.GetValueOrDefault( project.ProjectId ), now );
+			project.ProjectExpectedEndDate = expected.HasValue ? DateOnly.FromDateTime( expected.Value ) : null;
+		}
+
+		// The detail card of the open project follows with its own work statistics
+		if ( SelectedProject != null )
+			ObserveBackgroundTask( LoadWorkStatsAsync( SelectedProject, ++_workStatsLoadVersion ) );
+	}
+
+	private int _forecastVersion;
+
+	/// <summary>Hours were booked, changed or deleted (PR #85 review).</summary>
+	public void OnProjectHoursChanged() => ObserveBackgroundTask( RefreshForecastsAsync() );
+
+	/// <summary>The forecast is calculated, not entered: no unsaved change of the project.</summary>
+	protected override bool IsDisplayOnly( string? propertyName ) =>
+		propertyName is nameof( ProjectModel.ProjectExpectedEndDate ) or nameof( ProjectModel.ProjectDisplayEndDate )
+			or nameof( ProjectModel.ProjectEndDateDisplay );
 	#endregion
 
 	// Parameter dictionary voor save

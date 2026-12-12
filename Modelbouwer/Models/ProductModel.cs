@@ -45,6 +45,26 @@ public partial class ProductModel : ObservableObject
 	// Define the property that you want to use in TLists (for example in the errorList
 	public string? Name => ProductName;
 
+	// KAN-307: names of the related items and yes/no texts, for the extra columns of the product list (and their
+	// export, sorting and grouping). Filled by the product screen; not stored, and no unsaved change.
+	[ObservableProperty] private string? _brandName;
+	[ObservableProperty] private string? _categoryName;
+	[ObservableProperty] private string? _unitName;
+	[ObservableProperty] private string? _storageName;
+
+	public string ProjectCostsText => ProductProjectCosts != 0 ? Lang.ExcelValueYes : Lang.ExcelValueNo;
+	public string HiddenText => ProductHide != 0 ? Lang.ExcelValueYes : Lang.ExcelValueNo;
+
+	partial void OnProductProjectCostsChanged( int value ) => OnPropertyChanged( nameof( ProjectCostsText ) );
+	partial void OnProductHideChanged( int value ) => OnPropertyChanged( nameof( HiddenText ) );
+
+	/// <summary>Properties that only show data; a change of them is not a change of the product.</summary>
+	public static readonly IReadOnlySet<string> DisplayOnlyProperties = new HashSet<string>( StringComparer.Ordinal )
+	{
+		nameof( BrandName ), nameof( CategoryName ), nameof( UnitName ), nameof( StorageName ),
+		nameof( ProjectCostsText ), nameof( HiddenText ), nameof( CurrentInventory ), nameof( InOrder )
+	};
+
 	partial void OnProductPriceChanged( double value )
 	{
 		if ( ProductStandardQuantity > 0 )

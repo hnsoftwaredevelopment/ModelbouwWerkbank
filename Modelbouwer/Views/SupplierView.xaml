@@ -500,6 +500,8 @@
 
         <syncfusion:SfDataGrid
             x:Name="SfDataGrid"
+            helpers:GridColumns.Key="Suppliers"
+            AllowResizingColumns="True"
             AllowDraggingColumns="True"
             AllowGrouping="True"
             AllowSorting="True"
@@ -568,7 +570,7 @@
 
                 <syncfusion:GridTemplateColumn
                     HeaderText="{x:Static language:Language.metadataSupplierDataGridCountryHeader}"
-                    MappingName="Country">
+                    MappingName="CountryName">
                     <syncfusion:GridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock
@@ -580,6 +582,19 @@
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
                 </syncfusion:GridTemplateColumn>
+
+                <!-- KAN-307: extra columns, hidden as standard; switched on with the column window -->
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderAddress1}" IsHidden="True" MappingName="Address1" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderAddress2}" IsHidden="True" MappingName="Address2" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderZip}" IsHidden="True" MappingName="Zip" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderCurrency}" IsHidden="True" MappingName="Currency" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderWebsite}" IsHidden="True" MappingName="Url" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderMail}" IsHidden="True" MappingName="Mail" />
+                <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.ExcelHeaderPhone}" IsHidden="True" MappingName="Phone" />
+                <syncfusion:GridTextColumn DisplayBinding="{Binding ShippingCosts, StringFormat={}{0:N2}}" HeaderText="{x:Static language:Language.ExcelHeaderShippingCosts}" IsHidden="True" MappingName="ShippingCosts" TextAlignment="Right" />
+                <syncfusion:GridTextColumn DisplayBinding="{Binding MinShippingCosts, StringFormat={}{0:N2}}" HeaderText="{x:Static language:Language.ExcelHeaderShippingCostsMax}" IsHidden="True" MappingName="MinShippingCosts" TextAlignment="Right" />
+                <syncfusion:GridTextColumn DisplayBinding="{Binding OrderCosts, StringFormat={}{0:N2}}" HeaderText="{x:Static language:Language.ExcelHeaderOrderCosts}" IsHidden="True" MappingName="OrderCosts" TextAlignment="Right" />
+                <syncfusion:GridTextColumn DisplayBinding="{Binding MinOrderCosts, StringFormat={}{0:N2}}" HeaderText="{x:Static language:Language.ExcelHeaderOrderCostsMax}" IsHidden="True" MappingName="MinOrderCosts" TextAlignment="Right" />
 
                 <!-- Used (KAN-149) -->
                 <syncfusion:GridTemplateColumn

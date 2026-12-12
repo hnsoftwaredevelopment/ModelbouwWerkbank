@@ -274,8 +274,14 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 
 	private void Item_PropertyChanged( object? sender, PropertyChangedEventArgs e )
 	{
+		if ( IsDisplayOnly( e.PropertyName ) )
+			return;
+
 		HasUnsavedChanges = true;
 	}
+
+	/// <summary>A property that only shows data (a looked-up name for a list column) and is not saved (KAN-307).</summary>
+	protected virtual bool IsDisplayOnly( string? propertyName ) => false;
 
 	// -----------------------------
 	// Default implementations

@@ -343,6 +343,71 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		{
 			UpdateSelectedCategoryFromProduct();
 		}
+
+		FillRelatedNames( Items );
+	}
+
+	/// <summary>The names of brand, category, unit and storage location for the extra list columns (KAN-307).</summary>
+	internal void FillRelatedNames( IEnumerable<ProductModel> products )
+	{
+		foreach ( var product in products )
+		{
+			product.BrandName = ProductBrand.FirstOrDefault( b => b.BrandId == product.ProductBrandId )?.BrandName;
+			product.CategoryName = AllCategories.FirstOrDefault( c => c.CategoryId == product.ProductCategoryId )?.CategoryName;
+			product.UnitName = ProductUnit.FirstOrDefault( u => u.UnitId == product.ProductUnitId )?.UnitName;
+			product.StorageName = AllStorageLocations.FirstOrDefault( s => s.StorageId == product.ProductStorageId )?.StorageName;
+		}
+	}
+
+	private int _stockVersion;
+
+	/// <summary>The latest loading of stock and amount in order; an export waits for it (PR #85 review).</summary>
+	internal Task StockLoaded { get; private set; } = Task.CompletedTask;
+
+	/// <summary>
+	/// Waits until the stock of the products is there, so an export never writes 0 for stock that is still loading.
+	/// False when it could not be loaded: then the export stops instead of writing wrong figures.
+	/// </summary>
+	public async Task<bool> WaitForStockAsync()
+	{
+		try
+		{
+			await StockLoaded;
+			return true;
+		}
+		catch ( Exception ex ) when ( ex is not OutOfMemoryException )
+		{
+			ShowMessage( $"{Lang.ProductStockNotLoaded}: {ex.Message}", MessageBoxImage.Warning );
+			return false;
+		}
+	}
+
+	/// <summary>Stock and amount in order of every product, for the extra list columns and the export (PR #85 review).</summary>
+	internal async Task FillStockAsync()
+	{
+		// Only the latest request is applied: an older answer that arrives later must not overwrite newer figures
+		var version = ++_stockVersion;
+		var stock = await _stockService.GetStockPerProductAsync( CancellationToken.None ) ?? [ ];
+		if ( version != _stockVersion )
+			return;
+
+		foreach ( var product in Items.ToList() )
+		{
+			var (current, inOrder) = stock.GetValueOrDefault( product.ProductId );
+			product.CurrentInventory = current;
+			product.InOrder = inOrder;
+		}
+	}
+
+	protected override bool IsDisplayOnly( string? propertyName ) =>
+		propertyName != null && ProductModel.DisplayOnlyProperties.Contains( propertyName );
+
+	/// <summary>The open product got another brand, category, unit or storage location: show its new name in the list.</summary>
+	private void OnOpenProductChanged( object? sender, System.ComponentModel.PropertyChangedEventArgs e )
+	{
+		if ( sender is ProductModel product && e.PropertyName is nameof( ProductModel.ProductBrandId ) or nameof( ProductModel.ProductCategoryId )
+			or nameof( ProductModel.ProductUnitId ) or nameof( ProductModel.ProductStorageId ) )
+			FillRelatedNames( [ product ] );
 	}
 	#endregion
 
@@ -872,6 +937,11 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	{
 		base.OnSelectedItemChanged( oldValue, newValue );
 
+		if ( oldValue != null )
+			oldValue.PropertyChanged -= OnOpenProductChanged;
+		if ( newValue != null )
+			newValue.PropertyChanged += OnOpenProductChanged;
+
 		HasUnsavedSupplierChanges = false;
 
 		SelectedCategory = ProductCategory.FirstOrDefault( c => c.CategoryId == newValue?.ProductCategoryId );
@@ -970,6 +1040,9 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 	protected override void OnItemsLoaded()
 	{
 		base.OnItemsLoaded();
+		FillRelatedNames( Items );
+		StockLoaded = FillStockAsync();
+		ObserveBackgroundTask( StockLoaded );
 
 		OnPropertyChanged( nameof( TotalProductCount ) );
 		OnPropertyChanged( nameof( TotalSupplierCount ) );

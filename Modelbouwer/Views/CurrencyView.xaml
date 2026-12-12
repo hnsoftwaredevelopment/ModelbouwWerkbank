@@ -2,6 +2,7 @@
     x:Class="Modelbouwer.Views.CurrencyView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="clr-namespace:Modelbouwer.Helpers"
     xmlns:controls="clr-namespace:Modelbouwer.Controls"
     xmlns:converters="clr-namespace:Modelbouwer.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -70,6 +71,8 @@
 
         <syncfusion:SfDataGrid
             x:Name="SfDataGrid"
+            helpers:GridColumns.Key="Currencies"
+            AllowResizingColumns="True"
             BorderThickness="0"
             CurrentCellBorderThickness="0"
             GridLinesVisibility="Horizontal"

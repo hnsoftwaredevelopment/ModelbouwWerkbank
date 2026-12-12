@@ -106,10 +106,22 @@ public class StockService : IStockService
 	#region Get the complete inventory list
 	public Task<List<StockManagementModel>> GetCompleteInventoryAsync() => GetCompleteInventoryAsync( CancellationToken.None );
 
-	public Task<List<StockManagementModel>> GetCompleteInventoryAsync( CancellationToken cancellationToken )
+	public Task<List<StockManagementModel>> GetCompleteInventoryAsync( CancellationToken cancellationToken ) =>
+		_dataService.ExecuteQueryAsync( CompleteInventoryList, MapInventory, null, cancellationToken );
+
+	/// <summary>
+	/// Stock and amount in order of every product, also the hidden ones, for the extra columns of the product list
+	/// (PR #85 review).
+	/// </summary>
+	public async Task<Dictionary<int, (double Stock, double InOrder)>> GetStockPerProductAsync( CancellationToken cancellationToken )
 	{
-		return _dataService.ExecuteQueryAsync( CompleteInventoryList, reader =>
-		{
+		var query = CompleteInventoryList.Replace( $"WHERE p.{DBNames.ProductFieldNameHide} = 0;", ";", StringComparison.Ordinal );
+		var rows = await _dataService.ExecuteQueryAsync( query, MapInventory, null, cancellationToken );
+		return rows.GroupBy( r => r.ProductId ).ToDictionary( g => g.Key, g => (g.First().ProductInventory, g.First().ProductInOrder) );
+	}
+
+	private static StockManagementModel MapInventory( IDataRecord reader )
+	{
 			return new StockManagementModel
 			{
 				ProductId = DatabaseValueConverter.GetInt( reader [ "Product_Id" ] ),
@@ -128,7 +140,6 @@ public class StockService : IStockService
 				ProductShortInventory = DatabaseValueConverter.GetDouble( reader [ "Short" ] ),
 				ProductTempShortInventory = DatabaseValueConverter.GetDouble( reader [ "TempShort" ] )
 			};
-		}, null, cancellationToken );
 	}
 	#endregion
 

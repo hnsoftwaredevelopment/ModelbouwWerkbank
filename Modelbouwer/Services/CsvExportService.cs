@@ -38,6 +38,87 @@ public class CsvExportService : IExportService
 		Dictionary<string, string>? columnHeaderOverrides = null,
 		Func<T, TreeGridColumn, string>? customValueFormatter = null ) => ExportSfTreeGridAsync( treeGrid, filePath, columnHeaderOverrides, customValueFormatter );
 
+	/// <summary>
+	/// All data of the items the grid shows (the columns of the Excel export), in the order and with the filter of the
+	/// grid (KAN-378). Without columns of its own the screen exports its visible grid columns.
+	/// </summary>
+	public async Task ExportAllDataToCsvAsync<T>( SfDataGrid dataGrid, string filePath, IExcelExportSource<T> source )
+	{
+		if ( source.ExcelColumns.Count == 0 )
+		{
+			await ExportSfDataGridAsync<T>( dataGrid, filePath, null, null );
+			return;
+		}
+
+		await WriteAllDataAsync( dataGrid.Dispatcher, () => PrepareDataGridExportData<T>( dataGrid, null ).Items, source.ExcelColumns, filePath );
+	}
+
+	/// <summary>The tree version of <see cref="ExportAllDataToCsvAsync{T}(SfDataGrid, string, IExcelExportSource{T})"/>.</summary>
+	public async Task ExportAllDataToCsvAsync<T>( SfTreeGrid treeGrid, string filePath, IExcelExportSource<T> source )
+	{
+		if ( source.ExcelColumns.Count == 0 )
+		{
+			await ExportSfTreeGridAsync<T>( treeGrid, filePath, null, null );
+			return;
+		}
+
+		await WriteAllDataAsync( treeGrid.Dispatcher, () => PrepareTreeGridExportData<T>( treeGrid, null ).Items, source.ExcelColumns, filePath );
+	}
+
+	/// <summary>
+	/// The values are read on the UI thread, where the screen changes its lists (a new brand during a web import);
+	/// only writing the file happens in the background (PR #85 review).
+	/// </summary>
+	private async Task WriteAllDataAsync<T>( System.Windows.Threading.Dispatcher dispatcher, Func<List<T>> getItems, IReadOnlyList<ExcelColumn<T>> columns, string filePath )
+	{
+		var (csv, count) = await dispatcher.InvokeAsync( () =>
+		{
+			var items = getItems();
+			return (GenerateCsvContent( items, columns, CultureInfo.CurrentCulture ), items.Count);
+		} );
+		await Task.Run( () => File.WriteAllText( filePath, csv, Encoding ) );
+		await ShowSuccessMessageAsync( filePath, count );
+	}
+
+	/// <summary>CSV of the given columns; numbers and dates as the user's language writes them.</summary>
+	internal string GenerateCsvContent<T>( IReadOnlyList<T> items, IReadOnlyList<ExcelColumn<T>> columns, CultureInfo culture )
+	{
+		var csv = new StringBuilder();
+		if ( IncludeBom )
+			csv.Append( '\uFEFF' );
+
+		if ( IncludeHeaders )
+			csv.AppendLine( string.Join( Separator, columns.Select( c => FormatValueForCsv( c.Header ) ) ) );
+
+		foreach ( var item in items )
+		{
+			csv.AppendLine( string.Join( Separator, columns.Select( c =>
+			{
+				object? value;
+				try
+				{
+					value = c.Value( item );
+				}
+				catch ( Exception ex ) when ( ex is not OutOfMemoryException )
+				{
+					value = null;
+				}
+
+				var text = value switch
+				{
+					null => string.Empty,
+					DateOnly date => date.ToString( "d", culture ),
+					DateTime dateTime => dateTime.TimeOfDay == TimeSpan.Zero ? dateTime.ToString( "d", culture ) : dateTime.ToString( "g", culture ),
+					IFormattable formattable => formattable.ToString( null, culture ),
+					_ => value.ToString() ?? string.Empty
+				};
+				return FormatValueForCsv( text );
+			} ) ) );
+		}
+
+		return csv.ToString();
+	}
+
 	#endregion
 
 	#region Internal Export Implementations
@@ -141,19 +222,8 @@ public class CsvExportService : IExportService
 			}
 		}
 
-		// ✅ Get data directly from ItemsSource, not from View.Nodes
-		if ( grid.ItemsSource is IEnumerable rootItems )
-		{
-			var childPropertyName = grid.ChildPropertyName ?? "Children";
-
-			foreach ( var rootItem in rootItems )
-			{
-				if ( rootItem is T item )
-				{
-					AddItemAndChildren( item, exportData, childPropertyName );
-				}
-			}
-		}
+		// The nodes the filter shows, in the sort order of the grid, collapsed ones too: as the Excel export (PR #85 review)
+		ExcelExportService.AddTreeItems( grid, exportData );
 
 		return exportData;
 	}

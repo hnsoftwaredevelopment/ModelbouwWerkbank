@@ -68,12 +68,13 @@ public class ExcelExportService : IExportService
 	/// Exports all data of the items the grid shows, in the order and with the filter of the grid, as an Excel table
 	/// (KAN-306). The screen decides which data that is; without columns of its own the grid columns are exported.
 	/// </summary>
-	public async Task ExportToExcelAsync<T>( SfDataGrid dataGrid, string filePath, IExcelExportSource<T> source )
+	/// <param name="columns">Visible: the columns of the grid as the user arranged them (KAN-307/KAN-378).</param>
+	public async Task ExportToExcelAsync<T>( SfDataGrid dataGrid, string filePath, IExcelExportSource<T> source, ExportColumns columns = ExportColumns.All )
 	{
 		if ( dataGrid == null )
 			return;
 
-		var exportData = await dataGrid.Dispatcher.InvokeAsync( () => source.ExcelColumns.Count > 0
+		var exportData = await dataGrid.Dispatcher.InvokeAsync( () => columns == ExportColumns.All && source.ExcelColumns.Count > 0
 			? PrepareDataGridRows( dataGrid, source.ExcelColumns )
 			: PrepareDataGridExportData<T>( dataGrid, null ) );
 
@@ -89,13 +90,13 @@ public class ExcelExportService : IExportService
 		await ShowSuccessMessageAsync( filePath, exported );
 	}
 
-	/// <summary>The tree version of <see cref="ExportToExcelAsync{T}(SfDataGrid, string, IExcelExportSource{T})"/>.</summary>
-	public async Task ExportToExcelAsync<T>( SfTreeGrid treeGrid, string filePath, IExcelExportSource<T> source )
+	/// <summary>The tree version of <see cref="ExportToExcelAsync{T}(SfDataGrid, string, IExcelExportSource{T}, ExportColumns)"/>.</summary>
+	public async Task ExportToExcelAsync<T>( SfTreeGrid treeGrid, string filePath, IExcelExportSource<T> source, ExportColumns columns = ExportColumns.All )
 	{
 		if ( treeGrid == null )
 			return;
 
-		var exportData = await treeGrid.Dispatcher.InvokeAsync( () => source.ExcelColumns.Count > 0
+		var exportData = await treeGrid.Dispatcher.InvokeAsync( () => columns == ExportColumns.All && source.ExcelColumns.Count > 0
 			? PrepareTreeGridRows( treeGrid, source.ExcelColumns )
 			: PrepareTreeGridExportData<T>( treeGrid, null ) );
 

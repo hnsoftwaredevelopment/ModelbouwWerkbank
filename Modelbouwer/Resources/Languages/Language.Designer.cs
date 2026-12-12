@@ -16707,6 +16707,246 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to Kolommen.
+        /// </summary>
+        public static string ColumnChooserTitle {
+            get {
+                return ResourceManager.GetString("ColumnChooserTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Vink aan welke kolommen de lijst toont en zet ze in de gewenste volgorde. De export van zichtbare kolommen volgt deze indeling..
+        /// </summary>
+        public static string ColumnChooserHint {
+            get {
+                return ResourceManager.GetString("ColumnChooserHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Toepassen.
+        /// </summary>
+        public static string ColumnChooserApply {
+            get {
+                return ResourceManager.GetString("ColumnChooserApply", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Standaardindeling.
+        /// </summary>
+        public static string ColumnChooserRestoreDefault {
+            get {
+                return ResourceManager.GetString("ColumnChooserRestoreDefault", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Zet kolommen, volgorde, sortering en groepering terug zoals ze standaard zijn.
+        /// </summary>
+        public static string ColumnChooserRestoreDefaultTooltip {
+            get {
+                return ResourceManager.GetString("ColumnChooserRestoreDefaultTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Standaardindeling herstellen.
+        /// </summary>
+        public static string ColumnChooserRestoreDefaultMenu {
+            get {
+                return ResourceManager.GetString("ColumnChooserRestoreDefaultMenu", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Kolommen kiezen….
+        /// </summary>
+        public static string ColumnChooserMenu {
+            get {
+                return ResourceManager.GetString("ColumnChooserMenu", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Omhoog (meer naar links).
+        /// </summary>
+        public static string ColumnChooserMoveUp {
+            get {
+                return ResourceManager.GetString("ColumnChooserMoveUp", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Omlaag (meer naar rechts).
+        /// </summary>
+        public static string ColumnChooserMoveDown {
+            get {
+                return ResourceManager.GetString("ColumnChooserMoveDown", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Kies minstens één kolom..
+        /// </summary>
+        public static string ColumnChooserNoneVisible {
+            get {
+                return ResourceManager.GetString("ColumnChooserNoneVisible", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Weergave.
+        /// </summary>
+        public static string ColumnChooserView {
+            get {
+                return ResourceManager.GetString("ColumnChooserView", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Kies een opgeslagen weergave; de kolommen hieronder volgen de keuze.
+        /// </summary>
+        public static string ColumnChooserViewTooltip {
+            get {
+                return ResourceManager.GetString("ColumnChooserViewTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Naam.
+        /// </summary>
+        public static string ColumnChooserViewName {
+            get {
+                return ResourceManager.GetString("ColumnChooserViewName", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Naam van de weergave, bijvoorbeeld Minimale lijst.
+        /// </summary>
+        public static string ColumnChooserViewNameTooltip {
+            get {
+                return ResourceManager.GetString("ColumnChooserViewNameTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opslaan als weergave.
+        /// </summary>
+        public static string ColumnChooserSaveViewButton {
+            get {
+                return ResourceManager.GetString("ColumnChooserSaveViewButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verwijderen.
+        /// </summary>
+        public static string ColumnChooserDeleteViewButton {
+            get {
+                return ResourceManager.GetString("ColumnChooserDeleteViewButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De weergave &quot;{0}&quot; bestaat al. Wil je die overschrijven met deze kolommen?.
+        /// </summary>
+        public static string ColumnChooserOverwriteView {
+            get {
+                return ResourceManager.GetString("ColumnChooserOverwriteView", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Wil je de weergave &quot;{0}&quot; verwijderen?.
+        /// </summary>
+        public static string ColumnChooserDeleteView {
+            get {
+                return ResourceManager.GetString("ColumnChooserDeleteView", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De kolomindeling kon niet worden opgeslagen.
+        /// </summary>
+        public static string GridLayoutSaveFailed {
+            get {
+                return ResourceManager.GetString("GridLayoutSaveFailed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Kolommen kiezen, verplaatsen of terug naar de standaardindeling.
+        /// </summary>
+        public static string ColumnChooserButtonTooltip {
+            get {
+                return ResourceManager.GetString("ColumnChooserButtonTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Exporteren.
+        /// </summary>
+        public static string ExportChoiceTitle {
+            get {
+                return ResourceManager.GetString("ExportChoiceTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Wat wil je exporteren? Beide keuzes volgen het filter en de sortering van de lijst..
+        /// </summary>
+        public static string ExportChoiceHint {
+            get {
+                return ResourceManager.GetString("ExportChoiceHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Zichtbare kolommen.
+        /// </summary>
+        public static string ExportChoiceVisible {
+            get {
+                return ResourceManager.GetString("ExportChoiceVisible", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De kolommen zoals ze nu op het scherm staan, in dezelfde volgorde..
+        /// </summary>
+        public static string ExportChoiceVisibleHint {
+            get {
+                return ResourceManager.GetString("ExportChoiceVisibleHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Alle gegevens.
+        /// </summary>
+        public static string ExportChoiceAll {
+            get {
+                return ResourceManager.GetString("ExportChoiceAll", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Alle gegevens van elk item, ook wat niet als kolom zichtbaar is..
+        /// </summary>
+        public static string ExportChoiceAllHint {
+            get {
+                return ResourceManager.GetString("ExportChoiceAllHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Exporteren.
+        /// </summary>
+        public static string ExportChoiceExport {
+            get {
+                return ResourceManager.GetString("ExportChoiceExport", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Standaard.
+        /// </summary>
+        public static string GridViewStandard {
+            get {
+                return ResourceManager.GetString("GridViewStandard", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Kies een opgeslagen weergave van deze lijst; Standaard is de standaardindeling.
+        /// </summary>
+        public static string GridViewPickerTooltip {
+            get {
+                return ResourceManager.GetString("GridViewPickerTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Aangepast.
+        /// </summary>
+        public static string GridViewModified {
+            get {
+                return ResourceManager.GetString("GridViewModified", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to De database op de NAS ({0}) is niet bereikbaar. Controleer of de NAS aan staat en of deze computer verbinding heeft, en start de app daarna opnieuw..
         /// </summary>
         public static string DatabaseNasUnreachable {
@@ -16832,6 +17072,14 @@ namespace Modelbouwer.Resources.Languages {
         public static string DatabaseCurrentConnection {
             get {
                 return ResourceManager.GetString("DatabaseCurrentConnection", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De voorraad van de producten kon niet worden geladen; de export is gestopt.
+        /// </summary>
+        public static string ProductStockNotLoaded {
+            get {
+                return ResourceManager.GetString("ProductStockNotLoaded", resourceCulture);
             }
         }
     }
