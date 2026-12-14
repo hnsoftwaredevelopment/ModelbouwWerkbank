@@ -2,6 +2,7 @@
 [Code]
 var
   DownloadPage: TDownloadWizardPage;
+  RuntimeNeedsRestart: Boolean;
 
 function IsDotNetDesktopRuntimeInstalled(): Boolean;
 var
@@ -9,7 +10,11 @@ var
   FindRec: TFindRec;
 begin
   Result := False;
-  BaseDir := ExpandConstant('{commonpf}\dotnet\shared\Microsoft.WindowsDesktop.App');
+  // Modelbouwer is een x64-app. Op Windows ARM64 staat de x64-runtime in dotnet\x64; dotnet zelf is daar de ARM64-runtime.
+  if IsArm64 then
+    BaseDir := ExpandConstant('{commonpf64}\dotnet\x64\shared\Microsoft.WindowsDesktop.App')
+  else
+    BaseDir := ExpandConstant('{commonpf64}\dotnet\shared\Microsoft.WindowsDesktop.App');
   if not DirExists(BaseDir) then
     Exit;
 
@@ -17,7 +22,8 @@ begin
   begin
     try
       repeat
-        if (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then
+        // Een previewversie (10.0.0-preview...) gebruikt een release-app niet: alleen mappen zonder achtervoegsel tellen
+        if ((FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0) and (Pos('-', FindRec.Name) = 0) then
         begin
           Result := True;
           Exit;
@@ -77,7 +83,10 @@ begin
         SuppressibleMsgBox('Het installeren van de .NET Desktop Runtime kon niet worden gestart.', mbError, MB_OK, IDOK);
         Result := False;
       end
-      else if (ResultCode <> 0) and (ResultCode <> 3010) then
+      else if ResultCode = 3010 then
+        // Gelukt, maar Windows moet herstarten; NeedRestart laat Setup dat aan het einde melden
+        RuntimeNeedsRestart := True
+      else if ResultCode <> 0 then
       begin
         SuppressibleMsgBox(
           'Het installeren van de .NET Desktop Runtime is mislukt (exitcode ' + IntToStr(ResultCode) + ').',
@@ -88,4 +97,9 @@ begin
       DownloadPage.Hide;
     end;
   end;
+end;
+
+function NeedRestart(): Boolean;
+begin
+  Result := RuntimeNeedsRestart;
 end;

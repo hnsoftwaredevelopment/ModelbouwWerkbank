@@ -39,17 +39,6 @@ if ($running) {
     throw "The test version is still running ($exe). Close it and run the script again."
 }
 
-# Version yyyy.M.d.n: n counts the test builds of today.
-$today = Get-Date
-$datePart = '{0}.{1}.{2}' -f $today.Year, $today.Month, $today.Day
-$counterFile = Join-Path $outRoot 'build-counter.txt'
-$n = 1
-if (Test-Path $counterFile) {
-    $last = (Get-Content $counterFile -Raw).Trim()
-    if ($last -match '^(\d+\.\d+\.\d+)\.(\d+)$' -and $Matches[1] -eq $datePart) { $n = [int]$Matches[2] + 1 }
-}
-$version = "$datePart.$n"
-
 $projectBefore = Get-FileHash $project
 
 if ($RunTests) {
@@ -58,6 +47,9 @@ if ($RunTests) {
         "-p:BaseOutputPath=$(Join-Path $repo 'Builds\TestAlt\')"
     if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed; no test version built.' }
 }
+
+# Version yyyy.M.d.n: n counts today's test and installer builds, shared with Installer\Build-Installer.ps1 (KAN-386)
+$version = & (Join-Path $PSScriptRoot 'Reserve-BuildVersion.ps1')
 
 Write-Host "Building Modelbouwer $version ($Configuration)..."
 dotnet build $project -c $Configuration -nologo -v:minimal `
@@ -68,9 +60,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 if ((Get-FileHash $project).Hash -ne $projectBefore.Hash) {
     Write-Warning 'Modelbouwer.csproj changed during the build; the version number in it should stay untouched.'
 }
-
-New-Item -ItemType Directory -Force -Path $outRoot | Out-Null
-Set-Content -Path $counterFile -Value $version -Encoding ascii
 
 $built = (Get-Item $exe).VersionInfo.FileVersion
 Write-Host ''

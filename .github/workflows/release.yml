@@ -59,13 +59,27 @@ jobs:
         id: inno
         shell: pwsh
         run: |
+          # The runner image ships Inno Setup 6, and Chocolatey then reports "already installed". So the latest
+          # release comes from the official download link of jrsoftware.org, installed silently next to version 6.
           $candidates = 'C:\Program Files\Inno Setup 7\ISCC.exe', 'C:\Program Files (x86)\Inno Setup 7\ISCC.exe'
           $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $iscc) {
-            choco install innosetup --yes --no-progress | Out-Host
+            $setup = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+            Invoke-WebRequest -Uri 'https://jrsoftware.org/download.php/is.exe' -OutFile $setup
+            $signature = Get-AuthenticodeSignature $setup
+            # Inno Setup is signed by Pyrsys B.V., the company of its maintainer
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '\bO=Pyrsys B\.V\.') {
+              throw "The Inno Setup download is not validly signed by Pyrsys B.V. ($($signature.Status), $($signature.SignerCertificate.Subject))."
+            }
+            $process = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ALLUSERS' -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "The Inno Setup installer failed with exit code $($process.ExitCode)." }
             $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           }
           if (-not $iscc) { throw 'Inno Setup 7 could not be installed (the installer scripts need version 7).' }
+          # ISCC.exe has no file version (0.0.0.0); its banner names the major version
+          $banner = [string](& $iscc '/?' 2>$null | Select-Object -First 1)
+          if ($banner -notmatch '^Inno Setup 7\b') { throw "Expected Inno Setup 7 at $iscc, found: $banner" }
+          Write-Host "$banner`: $iscc"
           "iscc=$iscc" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       # Publishes (Release, win-x64, single file) with the release version, then builds the installer.

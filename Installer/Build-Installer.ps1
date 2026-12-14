@@ -36,6 +36,10 @@ if ([string]::IsNullOrWhiteSpace($InnoCompilerPath)) {
 if ([string]::IsNullOrWhiteSpace($InnoCompilerPath) -or -not (Test-Path -LiteralPath $InnoCompilerPath -PathType Leaf)) {
     throw 'Inno Setup 7 compiler not found. Supply -InnoCompilerPath or set INNO_SETUP_COMPILER.'
 }
+# -Clean would remove the published files that -SkipPublish needs; refuse before anything is deleted
+if ($Clean -and $SkipPublish) {
+    throw '-Clean and -SkipPublish cannot be combined: -Clean removes the published files that -SkipPublish packs.'
+}
 if ($Clean) {
     foreach ($directory in @($publishDir, $installerDir, $releaseDir)) {
         if (Test-Path -LiteralPath $directory) {
@@ -55,17 +59,8 @@ if (-not $SkipPublish) {
 
     # The version goes in as a build property, so Modelbouwer.csproj stays untouched.
     # The counter is shared with Tools\Build-TestVersion.ps1, so a number is never used twice on one day.
-    $counterFile = Join-Path $buildRoot 'Test\build-counter.txt'
-    $countVersion = [string]::IsNullOrWhiteSpace($Version)
-    if ($countVersion) {
-        $today = Get-Date
-        $datePart = '{0}.{1}.{2}' -f $today.Year, $today.Month, $today.Day
-        $n = 1
-        if (Test-Path -LiteralPath $counterFile) {
-            $last = (Get-Content -LiteralPath $counterFile -Raw).Trim()
-            if ($last -match '^(\d+\.\d+\.\d+)\.(\d+)$' -and $Matches[1] -eq $datePart) { $n = [int]$Matches[2] + 1 }
-        }
-        $Version = "$datePart.$n"
+    if ([string]::IsNullOrWhiteSpace($Version)) {
+        $Version = & (Join-Path $repoRoot 'Tools\Reserve-BuildVersion.ps1')
     }
     $projectBefore = Get-FileHash -LiteralPath $projectPath
 
@@ -85,10 +80,6 @@ if (-not $SkipPublish) {
 
     if ((Get-FileHash -LiteralPath $projectPath).Hash -ne $projectBefore.Hash) {
         Write-Warning 'Modelbouwer.csproj changed during the publish; the version number in it should stay untouched.'
-    }
-    if ($countVersion) {
-        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $counterFile) | Out-Null
-        Set-Content -LiteralPath $counterFile -Value $Version -Encoding ascii
     }
 }
 
