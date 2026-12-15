@@ -72,6 +72,8 @@ if (-not $SkipPublish) {
         --output $publishDir `
         /p:PublishSingleFile=true `
         /p:PublishReadyToRun=true `
+        /p:DebugType=None `
+        /p:DebugSymbols=false `
         "/p:AssemblyVersion=$Version" `
         "/p:FileVersion=$Version" `
         "/p:InformationalVersion=$(if ([string]::IsNullOrWhiteSpace($VersionName)) { $Version } else { $VersionName })" `
@@ -107,11 +109,19 @@ $isccArguments = @(
     "/DMainExecutable=$mainExecutable",
     $mainScript
 )
-& $InnoCompilerPath @isccArguments
+# Only stdout is captured (the "Compressing:" lines); stderr goes to the console as before
+$isccLog = & $InnoCompilerPath @isccArguments | ForEach-Object { Write-Host $_; "$_" }
 if ($LASTEXITCODE -ne 0) { throw "ISCC.exe failed with exit code $LASTEXITCODE." }
 
 $installer = Get-ChildItem -LiteralPath $installerDir -Filter "ModelbouwerSetup-$versionName.exe" -File | Select-Object -First 1
 if ($null -eq $installer) { throw "Expected installer ModelbouwerSetup-$versionName.exe was not created." }
+
+# KAN-387: a Syncfusion license or debug symbols must never be in an installer. ISCC names every file it packs.
+$forbidden = @($isccLog | Where-Object { $_ -match 'Compressing:.*\\(SyncfusionLicense[^\\]*|[^\\]+\.pdb)\s*$' })
+if ($forbidden.Count -gt 0) {
+    Remove-Item -LiteralPath $installer.FullName -Force
+    throw "The installer would contain files that must not be shipped; it was removed:`n$($forbidden -join "`n")"
+}
 
 $hash = Get-FileHash -LiteralPath $installer.FullName -Algorithm SHA256
 "$($hash.Hash) *$($installer.Name)" | Set-Content -LiteralPath (Join-Path $releaseDir "$($installer.Name).sha256") -Encoding ascii
