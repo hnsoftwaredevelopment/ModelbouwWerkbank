@@ -32,15 +32,9 @@
             <StaticResource ResourceKey="ToolBarAddRootIcon" />
         </controls:MasterDataPage.NewIconStyle>
 
-        <controls:MasterDataPage.ListToolbar>
+        <!-- KAN-385: open and close all in front, new sub item right after new -->
+        <controls:MasterDataPage.LeadingToolbar>
             <StackPanel Orientation="Horizontal">
-                <Button
-                    Command="{Binding AddSubWorkTypeCommand}"
-                    Style="{StaticResource ActionBarButtonStyle}"
-                    ToolTip="{x:Static language:Language.toolbarButtonActionNewSub}">
-                    <Image Style="{DynamicResource ToolBarAddSubIcon}" />
-                </Button>
-                <Border Style="{StaticResource ActionBarSeparatorStyle}" />
                 <Button
                     Command="{Binding ExpandCommand}"
                     CommandParameter="{Binding ElementName=SfGridTree}"
@@ -56,7 +50,16 @@
                     <Image Style="{DynamicResource ToolBarCollapseIcon}" />
                 </Button>
             </StackPanel>
-        </controls:MasterDataPage.ListToolbar>
+        </controls:MasterDataPage.LeadingToolbar>
+
+        <controls:MasterDataPage.NewToolbar>
+            <Button
+                Command="{Binding AddSubWorkTypeCommand}"
+                Style="{StaticResource ActionBarButtonStyle}"
+                ToolTip="{x:Static language:Language.toolbarButtonActionNewSub}">
+                <Image Style="{DynamicResource ToolBarAddSubIcon}" />
+            </Button>
+        </controls:MasterDataPage.NewToolbar>
 
         <controls:MasterDataPage.Detail>
             <StackPanel>

@@ -57,7 +57,15 @@ public class MasterDataPage : ContentControl
 	public static readonly DependencyProperty NewCommandProperty = DependencyProperty.Register( nameof( NewCommand ), typeof( ICommand ), typeof( MasterDataPage ) );
 	public ICommand? NewCommand { get => (ICommand?)GetValue( NewCommandProperty ); set => SetValue( NewCommandProperty, value ); }
 
-	/// <summary>Extra buttons above the list, such as expand and collapse for the tree screens.</summary>
+	/// <summary>Buttons in front of the toolbar, followed by a separator, such as open and close all for the tree screens (KAN-385).</summary>
+	public static readonly DependencyProperty LeadingToolbarProperty = DependencyProperty.Register( nameof( LeadingToolbar ), typeof( object ), typeof( MasterDataPage ) );
+	public object? LeadingToolbar { get => GetValue( LeadingToolbarProperty ); set => SetValue( LeadingToolbarProperty, value ); }
+
+	/// <summary>Buttons right after "new" and before "delete", such as "new sub item" for the tree screens (KAN-385).</summary>
+	public static readonly DependencyProperty NewToolbarProperty = DependencyProperty.Register( nameof( NewToolbar ), typeof( object ), typeof( MasterDataPage ) );
+	public object? NewToolbar { get => GetValue( NewToolbarProperty ); set => SetValue( NewToolbarProperty, value ); }
+
+	/// <summary>Extra buttons at the end of the toolbar, after a separator, such as the web import of the products.</summary>
 	public static readonly DependencyProperty ListToolbarProperty = DependencyProperty.Register( nameof( ListToolbar ), typeof( object ), typeof( MasterDataPage ) );
 	public object? ListToolbar { get => GetValue( ListToolbarProperty ); set => SetValue( ListToolbarProperty, value ); }
 
