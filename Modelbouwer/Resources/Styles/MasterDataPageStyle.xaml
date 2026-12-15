@@ -89,12 +89,22 @@
                                                                 Tag="{TemplateBinding SearchPlaceholder}"
                                                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                                                 ToolTip="{x:Static language:Language.SearchGridTooltip}" />
+                                            <!--
+                                                Order (KAN-385): [LeadingToolbar |] New [NewToolbar] Delete | Import, CSV, Excel |
+                                                Columns, views [| ListToolbar]. The tree screens put open/close all in front and
+                                                "new sub item" right after "new".
+                                            -->
                                             <StackPanel x:Name="PART_ToolbarButtons" HorizontalAlignment="Left" Orientation="Horizontal">
+                                                <StackPanel x:Name="LeadingToolbarHost" Orientation="Horizontal">
+                                                    <ContentPresenter Content="{TemplateBinding LeadingToolbar}" />
+                                                    <Border Style="{DynamicResource ActionBarSeparatorStyle}" />
+                                                </StackPanel>
                                                 <Button Command="{TemplateBinding NewCommand}"
                                                         Style="{DynamicResource ActionBarButtonStyle}"
                                                         ToolTip="{TemplateBinding NewButtonToolTip}">
                                                     <Image Style="{TemplateBinding NewIconStyle}" />
                                                 </Button>
+                                                <ContentPresenter x:Name="NewToolbarHost" Content="{TemplateBinding NewToolbar}" />
                                                 <Button Command="{Binding DeleteCommand}"
                                                         Style="{DynamicResource ActionBarButtonStyle}"
                                                         ToolTip="{x:Static language:Language.toolbarButtonActionDelete}">
@@ -116,6 +126,7 @@
                                                         ToolTip="{x:Static language:Language.toolbarButtonActionExportExcel}">
                                                     <Image Style="{DynamicResource ToolBarExcelExportIcon}" />
                                                 </Button>
+                                                <Border Style="{DynamicResource ActionBarSeparatorStyle}" />
                                                 <!-- KAN-307: choose, move and reset the columns of the list -->
                                                 <Button x:Name="PART_Columns"
                                                         Style="{DynamicResource ActionBarButtonStyle}"
@@ -186,6 +197,12 @@
                         </Trigger>
                         <Trigger Property="ListToolbar" Value="{x:Null}">
                             <Setter TargetName="ListToolbarHost" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="LeadingToolbar" Value="{x:Null}">
+                            <Setter TargetName="LeadingToolbarHost" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="NewToolbar" Value="{x:Null}">
+                            <Setter TargetName="NewToolbarHost" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
