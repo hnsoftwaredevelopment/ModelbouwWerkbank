@@ -88,13 +88,12 @@
     </None>
   </ItemGroup>
 
-  <!-- Local Syncfusion license (not in git, see KAN-78). Copied next to the exe so the installer ships it. -->
-  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\docs\SyncfusionLicense.txt')">
-    <None Include="..\docs\SyncfusionLicense.txt" Link="SyncfusionLicense.txt">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </None>
-  </ItemGroup>
+  <!--
+    The Syncfusion license (docs\SyncfusionLicense.txt, not in git, KAN-78) is NOT copied to the output or publish
+    folder: it must never end up in an installer (KAN-387). A build in this repository finds it in docs\ through the
+    parent folders (SyncfusionLicenseKeyResolver); an installed version uses MODELBOUWER_SYNCFUSION_LICENSE_KEY or a
+    SyncfusionLicense.txt placed next to the exe on that pc.
+  -->
 
   <!-- Exclude temporary generated files from SDK globs to avoid duplicate compilation -->
   <ItemGroup>
