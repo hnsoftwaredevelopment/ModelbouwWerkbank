@@ -33,13 +33,14 @@ internal static class GridColumnsOrder
 		var wanted = names
 			.Select( n => all.FirstOrDefault( c => chooseable( c ) && name( c ) == n ) )
 			.Where( c => c != null )
+			.Select( c => c! )
 			.Concat( slots.Select( i => all [ i ] ).Where( c => !names.Contains( name( c ) ) ) )
 			.ToList();
 
 		// The complete order: the other columns on their own index, the chooseable ones in the wanted order
 		var target = all.ToList();
 		for ( int k = 0; k < slots.Count; k++ )
-			target [ slots [ k ] ] = wanted [ k ]!;
+			target [ slots [ k ] ] = wanted [ k ];
 
 		// Index by index: everything before i is final, so moving a column to i only shifts columns after it
 		for ( int i = 0; i < target.Count; i++ )
