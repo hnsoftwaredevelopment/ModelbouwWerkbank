@@ -2,6 +2,7 @@
     x:Class="Modelbouwer.Views.StorageLocationPickerDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="clr-namespace:Modelbouwer.Helpers"
     xmlns:controls="clr-namespace:Modelbouwer.Controls"
     xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
     xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
@@ -80,6 +81,8 @@
             <!--#region Tree-->
             <Border Grid.Row="2" Padding="0" Style="{StaticResource App.Card}">
                 <syncfusion:SfTreeGrid
+                    helpers:GridColumns.Key="StorageLocationPicker"
+                    AllowSorting="True"
                     x:Name="StorageLocationTreeGrid"
                     Margin="1"
                     AutoExpandMode="None"

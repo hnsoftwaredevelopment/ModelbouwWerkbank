@@ -5,8 +5,8 @@ using ListSortDirection = System.ComponentModel.ListSortDirection;
 
 namespace Modelbouwer.Helpers;
 
-/// <summary>A column the user can show, hide and move (KAN-307).</summary>
-public sealed record GridColumnInfo( string Name, string Header );
+/// <summary>A column the user can show, hide and move (KAN-307); <paramref name="Sortable"/>: the list may sort on it (KAN-383).</summary>
+public sealed record GridColumnInfo( string Name, string Header, bool Sortable = true );
 
 /// <summary>
 /// KAN-307: reads and sets the layout of an SfDataGrid or SfTreeGrid. Only columns with a header take part; hidden
@@ -76,7 +76,7 @@ public sealed class DataGridColumnsAdapter : IGridColumnsAdapter
 	public bool SupportsGrouping => grid.AllowGrouping;
 
 	public IReadOnlyList<GridColumnInfo> Columns =>
-		grid.Columns.Where( IsChooseable ).Select( c => new GridColumnInfo( c.MappingName, c.HeaderText ) ).ToList();
+		grid.Columns.Where( IsChooseable ).Select( c => new GridColumnInfo( c.MappingName, c.HeaderText, c.AllowSorting ) ).ToList();
 
 	public GridLayout Read() => new()
 	{
@@ -144,7 +144,7 @@ public sealed class TreeGridColumnsAdapter : IGridColumnsAdapter
 	public bool SupportsGrouping => false;
 
 	public IReadOnlyList<GridColumnInfo> Columns =>
-		grid.Columns.Where( IsChooseable ).Select( c => new GridColumnInfo( c.MappingName, c.HeaderText ) ).ToList();
+		grid.Columns.Where( IsChooseable ).Select( c => new GridColumnInfo( c.MappingName, c.HeaderText, c.AllowSorting ) ).ToList();
 
 	public GridLayout Read() => new()
 	{

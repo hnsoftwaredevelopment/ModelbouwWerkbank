@@ -76,6 +76,7 @@
         </controls:MasterDataPage.Detail>
 
         <syncfusion:SfTreeGrid
+            AllowSorting="True"
             x:Name="SfGridTree"
             helpers:GridColumns.Key="StorageLocations"
             AllowResizingColumns="True"

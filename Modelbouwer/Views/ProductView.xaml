@@ -322,6 +322,7 @@
                                         </DockPanel>
                                     </Border>
                                     <syncfusion:SfDataGrid
+                                        helpers:GridColumns.Key="ProductSuppliers"
                                         x:Name="SfSuppliersDataGrid"
                                         Height="170"
                                         AllowSorting="True"
@@ -468,6 +469,7 @@
                             CornerRadius="{DynamicResource App.Radius}"
                             Visibility="{Binding HasStockHistory, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <syncfusion:SfDataGrid
+                                helpers:GridColumns.Key="ProductStockHistory"
                                 x:Name="StockHistoryGrid"
                                 AllowEditing="False"
                                 AllowSorting="True"
@@ -480,6 +482,10 @@
                                 ItemsSource="{Binding StockHistory}"
                                 RowHeight="34"
                                 RowSelectionBrush="{DynamicResource App.AccentSoft}">
+                                <!-- Newest first by default (KAN-383 review); a sorting the user chooses is kept -->
+                                <syncfusion:SfDataGrid.SortColumnDescriptions>
+                                    <syncfusion:SortColumnDescription ColumnName="Date" SortDirection="Descending" />
+                                </syncfusion:SfDataGrid.SortColumnDescriptions>
                                 <syncfusion:SfDataGrid.Columns>
                                     <syncfusion:GridDateTimeColumn Width="100" ColumnSizer="Auto" HeaderText="{x:Static language:Language.StockHistoryHeaderDate}" MappingName="Date" Pattern="ShortDate" />
                                     <syncfusion:GridTextColumn Width="100" ColumnSizer="Auto" HeaderText="{x:Static language:Language.StockHistoryHeaderKind}" MappingName="KindText" />

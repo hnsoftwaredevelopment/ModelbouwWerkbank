@@ -40,13 +40,16 @@ public sealed class GridLayoutController
 		_adapter = adapter;
 		_store = store;
 		AllowViews = allowViews;
-		Defaults = adapter.Read();
+		Defaults = GridLayoutMerger.WithDefaultSort( adapter.Read(), IsSortable );
 	}
 
 	public string Key { get; }
 	public bool AllowViews { get; }
 
-	/// <summary>The layout of the list as the XAML defines it.</summary>
+	/// <summary>
+	/// The layout of the list as the XAML defines it; without sorting in the XAML it is sorted ascending on the first
+	/// visible column (KAN-383).
+	/// </summary>
 	public GridLayout Defaults { get; }
 
 	public GridLayoutSettings Settings { get; private set; } = new();
@@ -67,7 +70,7 @@ public sealed class GridLayoutController
 
 	/// <summary>The chosen view differs from what is on screen.</summary>
 	public bool IsViewModified =>
-		Settings.FindView( Settings.ActiveView ) is { } view && !GridLayoutMerger.Merge( Defaults, view.Layout ).SameAs( CurrentLayout );
+		Settings.FindView( Settings.ActiveView ) is { } view && !Fit( view.Layout ).SameAs( CurrentLayout );
 
 	/// <summary>The list differs from what the picker would show: the chosen view, or the standard layout.</summary>
 	public bool IsModified => Settings.FindView( Settings.ActiveView ) != null ? IsViewModified : Settings.Current != null;
@@ -75,7 +78,11 @@ public sealed class GridLayoutController
 	public async Task LoadAsync()
 	{
 		if ( _store == null )
+		{
+			// Nothing stored to read: the standard layout, with its default sorting
+			Apply( Defaults );
 			return;
+		}
 
 		Settings = GridLayoutSettings.FromJson( await _store.LoadAsync( Key ) );
 		_loaded = true;
@@ -89,7 +96,7 @@ public sealed class GridLayoutController
 		else
 			Settings.ActiveView = null;
 
-		Apply( GridLayoutMerger.Merge( Defaults, Settings.Current ) );
+		Apply( Fit( Settings.Current ) );
 		Changed?.Invoke( this, EventArgs.Empty );
 	}
 
@@ -113,7 +120,7 @@ public sealed class GridLayoutController
 		else
 			Settings.ActiveView = null;
 
-		var merged = GridLayoutMerger.Merge( Defaults, layout );
+		var merged = Fit( layout );
 		Apply( merged );
 		Settings.Current = CurrentOrNull( merged );
 		Changed?.Invoke( this, EventArgs.Empty );
@@ -147,7 +154,7 @@ public sealed class GridLayoutController
 		if ( Settings.FindView( name ) is not { } view )
 			return ResetAsync();
 
-		var merged = GridLayoutMerger.Merge( Defaults, view.Layout );
+		var merged = Fit( view.Layout );
 		Apply( merged );
 		Settings.Current = CurrentOrNull( merged );
 		Settings.ActiveView = view.Name;
@@ -165,6 +172,11 @@ public sealed class GridLayoutController
 		Changed?.Invoke( this, EventArgs.Empty );
 		return SaveAsync();
 	}
+
+	private bool IsSortable( string name ) => _adapter.Columns.Any( c => c.Name == name && c.Sortable );
+
+	/// <summary>A stored layout on the columns the list has now; without sorting it is sorted on its first column (KAN-383).</summary>
+	private GridLayout Fit( GridLayout? stored ) => GridLayoutMerger.WithDefaultSort( GridLayoutMerger.Merge( Defaults, stored ), IsSortable );
 
 	private GridLayout? CurrentOrNull( GridLayout layout ) => layout.SameAs( Defaults ) ? null : layout;
 
