@@ -7,6 +7,24 @@ namespace Modelbouwer.Helpers;
 /// </summary>
 public static class GridLayoutMerger
 {
+	/// <summary>
+	/// KAN-383: a list without sorting is sorted ascending on its first visible column that can be sorted. A layout
+	/// with its own sorting (from the XAML, or chosen by the user) keeps it.
+	/// </summary>
+	public static GridLayout WithDefaultSort( GridLayout layout, Func<string, bool> sortable )
+	{
+		if ( layout.Sort.Count > 0 )
+			return layout;
+
+		var first = layout.Columns.FirstOrDefault( c => c.Visible && sortable( c.Name ) );
+		if ( first == null )
+			return layout;
+
+		var sorted = layout.Copy();
+		sorted.Sort.Add( new GridSortState( first.Name, false ) );
+		return sorted;
+	}
+
 	public static GridLayout Merge( GridLayout defaults, GridLayout? stored )
 	{
 		if ( stored == null || stored.Columns.Count == 0 )

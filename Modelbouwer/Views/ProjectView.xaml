@@ -279,6 +279,7 @@
                             Style="{StaticResource TabGridCard}"
                             Visibility="{Binding HasProjectTimeEntries, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <syncfusion:SfDataGrid
+                                helpers:GridColumns.Key="ProjectHours"
                                 x:Name="ProjectHoursGrid"
                                 AllowGrouping="False"
                                 AutoExpandGroups="False"
@@ -340,6 +341,7 @@
                             Style="{StaticResource TabGridCard}"
                             Visibility="{Binding HasProjectMaterialUsages, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <syncfusion:SfDataGrid
+                                helpers:GridColumns.Key="ProjectMaterials"
                                 x:Name="ProjectMaterialsGrid"
                                 ItemsSource="{Binding ProjectMaterialUsages}"
                                 Style="{StaticResource TabGrid}">

@@ -226,6 +226,7 @@
                                     </Border>
 
                                     <syncfusion:SfDataGrid x:Name="TimeEntriesDataGrid"
+                                                           helpers:GridColumns.Key="TimeEntries"
                                                            ItemsSource="{Binding TimeEntries}"
                                                            SelectedItem="{Binding SelectedTimeEntry, Mode=TwoWay}"
                                                            SelectionMode="Single"
@@ -341,6 +342,7 @@
                                     </Border>
 
                                     <syncfusion:SfDataGrid ItemsSource="{Binding MaterialUsages}"
+                                                           helpers:GridColumns.Key="TimeMaterialUsages"
                                                            SelectedItem="{Binding SelectedMaterialUsage, Mode=TwoWay}"
                                                            SelectionMode="Single"
                                                            Style="{StaticResource TimeGrid}">
@@ -387,7 +389,7 @@
                             </TextBlock>
 
                             <Border BorderBrush="{DynamicResource App.Border}" BorderThickness="1" CornerRadius="{DynamicResource App.Radius}">
-                                <syncfusion:SfDataGrid ItemsSource="{Binding CostLines}" Style="{StaticResource TimeGrid}">
+                                <syncfusion:SfDataGrid helpers:GridColumns.Key="TimeCostLines" ItemsSource="{Binding CostLines}" Style="{StaticResource TimeGrid}">
                                     <syncfusion:SfDataGrid.Columns>
                                         <syncfusion:GridTextColumn Width="180" HeaderText="{x:Static language:Language.TimeRegistrationCostGroupHeader}" MappingName="GroupName" />
                                         <syncfusion:GridTextColumn Width="320" HeaderText="{x:Static language:Language.TimeRegistrationCostDescriptionHeader}" MappingName="Description" />

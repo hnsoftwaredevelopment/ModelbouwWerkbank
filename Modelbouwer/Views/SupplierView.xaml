@@ -292,6 +292,7 @@
                                         </DockPanel>
                                     </Border>
                                     <syncfusion:SfDataGrid
+                                        helpers:GridColumns.Key="SupplierContacts"
                                         x:Name="SfContactsDataGrid"
                                         Height="190"
                                         AllowSorting="True"
@@ -412,6 +413,7 @@
                             CornerRadius="{DynamicResource App.Radius}"
                             Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <syncfusion:SfDataGrid
+                                helpers:GridColumns.Key="SupplierOrders"
                                 x:Name="SupplierOrdersGrid"
                                 AllowEditing="False"
                                 AllowSorting="True"
@@ -469,6 +471,7 @@
                             CornerRadius="{DynamicResource App.Radius}"
                             Visibility="{Binding HasSupplierOrders, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <syncfusion:SfDataGrid
+                                helpers:GridColumns.Key="SupplierOrderLines"
                                 x:Name="SupplierOrderLinesGrid"
                                 AllowEditing="False"
                                 AllowSorting="True"

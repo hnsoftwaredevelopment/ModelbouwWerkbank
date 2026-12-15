@@ -56,6 +56,13 @@
                                        RowSelectionBrush="{DynamicResource App.AccentSoft}"
                                        SelectionChanged="UsageGrid_SelectionChanged"
                                        SelectionMode="Single">
+                    <!--
+                        KAN-383: sorted on the first column. No stored layout (GridColumns.Key) here: the window shows or
+                        hides the detail columns itself, depending on the lines (code-behind).
+                    -->
+                    <syncfusion:SfDataGrid.SortColumnDescriptions>
+                        <syncfusion:SortColumnDescription ColumnName="KindText" SortDirection="Ascending" />
+                    </syncfusion:SfDataGrid.SortColumnDescriptions>
                     <syncfusion:SfDataGrid.Columns>
                         <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.WhereUsedHeaderType}" MappingName="KindText" />
                         <syncfusion:GridTextColumn HeaderText="{x:Static language:Language.WhereUsedHeaderCode}" MappingName="Code" />

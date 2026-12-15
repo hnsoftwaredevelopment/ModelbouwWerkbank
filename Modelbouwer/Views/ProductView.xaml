@@ -322,6 +322,7 @@
                                         </DockPanel>
                                     </Border>
                                     <syncfusion:SfDataGrid
+                                        helpers:GridColumns.Key="ProductSuppliers"
                                         x:Name="SfSuppliersDataGrid"
                                         Height="170"
                                         AllowSorting="True"
@@ -468,6 +469,7 @@
                             CornerRadius="{DynamicResource App.Radius}"
                             Visibility="{Binding HasStockHistory, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <syncfusion:SfDataGrid
+                                helpers:GridColumns.Key="ProductStockHistory"
                                 x:Name="StockHistoryGrid"
                                 AllowEditing="False"
                                 AllowSorting="True"
