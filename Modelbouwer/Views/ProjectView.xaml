@@ -345,6 +345,10 @@
                                 x:Name="ProjectMaterialsGrid"
                                 ItemsSource="{Binding ProjectMaterialUsages}"
                                 Style="{StaticResource TabGrid}">
+                                <!-- Newest first by default (KAN-383 review); a sorting the user chooses is kept -->
+                                <syncfusion:SfDataGrid.SortColumnDescriptions>
+                                    <syncfusion:SortColumnDescription ColumnName="UsageDate" SortDirection="Descending" />
+                                </syncfusion:SfDataGrid.SortColumnDescriptions>
                                 <syncfusion:SfDataGrid.Columns>
                                     <syncfusion:GridDateTimeColumn Width="100" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderDate}" MappingName="UsageDate" Pattern="ShortDate" />
                                     <syncfusion:GridTextColumn Width="120" ColumnSizer="Auto" HeaderText="{x:Static language:Language.ProjectMaterialsHeaderArticle}" MappingName="ProductCode" />
