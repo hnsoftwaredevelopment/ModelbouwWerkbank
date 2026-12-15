@@ -1,4 +1,4 @@
-# KAN-301: builds the Modelbuilder installer and publishes it as a GitHub release.
+# KAN-301: builds the Modelbouwer installer and publishes it as a GitHub release.
 #
 # - Started by hand (Actions > Release > Run workflow), or automatically when a pull request is merged into master.
 # - On an open pull request the same build runs as a check (tests, publish, installer as artifact), without a release.
@@ -54,16 +54,50 @@ jobs:
         shell: pwsh
         run: dotnet test Modelbouwer.UnitTests/Modelbouwer.UnitTests.csproj --configuration Release -v:minimal
 
-      - name: Publish
+      # KAN-386: the same Inno Setup 7 and Installer/Build-Installer.ps1 as a local installer build.
+      - name: Install Inno Setup 7
+        id: inno
+        shell: pwsh
+        run: |
+          # The runner image ships Inno Setup 6, and Chocolatey then reports "already installed". So a fixed
+          # Inno Setup 7 release comes from the official downloads (GitHub releases of jrsoftware/issrc, linked from
+          # jrsoftware.org/isdl.php), checked by SHA-256 and signature, installed silently next to version 6.
+          # For a newer Inno Setup: change the URL and the hash together.
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe'
+          $sha256 = '8A5A6711C3766A6E5FB74F280BA0E3551E719CE94538D901FDBD1F8F9920B3F0'
+          $candidates = 'C:\Program Files\Inno Setup 7\ISCC.exe', 'C:\Program Files (x86)\Inno Setup 7\ISCC.exe'
+          $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            $setup = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+            Invoke-WebRequest -Uri $url -OutFile $setup
+            $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash
+            if ($hash -ne $sha256) { throw "The Inno Setup download has SHA-256 $hash, expected $sha256." }
+            $signature = Get-AuthenticodeSignature $setup
+            # Inno Setup is signed by Pyrsys B.V., the company of its maintainer
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '\bO=Pyrsys B\.V\.') {
+              throw "The Inno Setup download is not validly signed by Pyrsys B.V. ($($signature.Status), $($signature.SignerCertificate.Subject))."
+            }
+            $process = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ALLUSERS' -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "The Inno Setup installer failed with exit code $($process.ExitCode)." }
+            $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw 'Inno Setup 7 could not be installed (the installer scripts need version 7).' }
+          # ISCC.exe has no file version (0.0.0.0); its banner names the major version
+          $banner = [string](& $iscc '/?' 2>$null | Select-Object -First 1)
+          if ($banner -notmatch '^Inno Setup 7\b') { throw "Expected Inno Setup 7 at $iscc, found: $banner" }
+          Write-Host "$banner`: $iscc"
+          "iscc=$iscc" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      # Publishes (Release, win-x64, single file) with the release version, then builds the installer.
+      - name: Publish and installer
         shell: pwsh
         run: >
-          dotnet publish Modelbouwer/Modelbouwer.csproj --configuration Release --output Builds/Publish
-          -p:PublishSingleFile=true -p:SelfContained=false -p:PublishReadyToRun=true -r win-x64
-          -p:AssemblyVersion=${{ steps.version.outputs.number }}
-          -p:FileVersion=${{ steps.version.outputs.number }}
-          -p:InformationalVersion=${{ steps.version.outputs.name }}
-          -p:IncludeSourceRevisionInInformationalVersion=false
+          ./Installer/Build-Installer.ps1
+          -InnoCompilerPath '${{ steps.inno.outputs.iscc }}'
+          -Version '${{ steps.version.outputs.number }}'
+          -VersionName '${{ steps.version.outputs.name }}'
 
+      # A local build ships the license file on purpose (KAN-78); a public build never may.
       - name: Check that no license key is shipped
         shell: pwsh
         run: |
@@ -71,26 +105,15 @@ jobs:
             throw 'A Syncfusion license file is in the publish output; it must not go into a public release.'
           }
 
-      - name: Install Inno Setup
-        shell: pwsh
-        run: |
-          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
-          if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress | Out-Host }
-          if (-not (Test-Path $iscc)) { throw 'Inno Setup could not be installed.' }
-
-      - name: Installer
-        shell: pwsh
-        run: >
-          ./Installer/Build-ModelbuilderInstaller.ps1 -SkipPublish
-          -InnoCompilerPath 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
-          -VersionName '${{ steps.version.outputs.name }}'
-
       - name: Keep the installer of a pull request
         if: env.RELEASE != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: ModelbuilderSetup-${{ steps.version.outputs.name }}
-          path: Builds/Installer/ModelbuilderSetup-*.exe
+          name: ModelbouwerSetup-${{ steps.version.outputs.name }}
+          path: |
+            Builds/Installer/ModelbouwerSetup-*.exe
+            Builds/Release/*.sha256
+            Builds/Release/release-manifest.json
           retention-days: 7
 
       - name: Release
@@ -101,7 +124,8 @@ jobs:
           TAG: ${{ steps.version.outputs.name }}
           TARGET: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.sha }}
         run: |
-          $installer = "Builds/Installer/ModelbuilderSetup-$env:TAG.exe"
+          $installer = "Builds/Installer/ModelbouwerSetup-$env:TAG.exe"
           if (-not (Test-Path $installer)) { throw "Installer $installer was not built." }
-          gh release create $env:TAG $installer --target $env:TARGET --title "Modelbuilder $env:TAG" --generate-notes
+          $checksum = "Builds/Release/ModelbouwerSetup-$env:TAG.exe.sha256"
+          gh release create $env:TAG $installer $checksum --target $env:TARGET --title "Modelbouwer $env:TAG" --generate-notes
           if ($LASTEXITCODE -ne 0) { throw 'Creating the release failed.' }

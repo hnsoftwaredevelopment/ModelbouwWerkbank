@@ -1,0 +1,17 @@
+﻿[Files]
+; Laat Inno Setup bestaande bestanden bijwerken. Verwijder tijdens een upgrade
+; geen algemene bestandsmaskers: vooral het tijdelijk verwijderen van de .exe
+; kan bestaande pins in Start en de taakbalk ongeldig maken.
+; De configuratie uit de publish-map (localhost) gaat niet mee: zie hieronder (KAN-386).
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "\Resources\Config\modelbouwer.config,\Resources\Config\modelbouwer.config.*"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+; Een geïnstalleerde versie verbindt met de NAS. Alleen bij een eerste installatie; een bestaande configuratie
+; (bijvoorbeeld een ander adres) blijft bij een upgrade staan.
+Source: "{#NasConfigFile}"; DestDir: "{app}\Resources\Config"; DestName: "modelbouwer.config"; Flags: onlyifdoesntexist uninsneveruninstall
+
+[InstallDelete]
+; Snelkoppelingen van de oude installer, die nog Modelbuilder heette (KAN-386).
+Type: files; Name: "{autoprograms}\Modelbuilder.lnk"
+Type: files; Name: "{autodesktop}\Modelbuilder.lnk"
+; Testinstallers van KAN-386 zetten de snelkoppeling nog direct in het menu Start, niet in de map {group}.
+Type: files; Name: "{autoprograms}\{#ProductName}.lnk"
