@@ -13,7 +13,9 @@
 #>
 param(
     [string]$CounterFile = (Join-Path (Split-Path -Parent $PSScriptRoot) 'Builds\Test\build-counter.txt'),
-    [datetime]$Date = (Get-Date),
+    # For tests; by default today, read only once the counter is locked (a build that waited past midnight
+    # must not take a number of the previous day again)
+    [Nullable[datetime]]$Date,
     [int]$TimeoutSeconds = 30
 )
 
@@ -39,7 +41,8 @@ try {
     $last = $reader.ReadToEnd().Trim()
     $reader.Dispose()
 
-    $datePart = '{0}.{1}.{2}' -f $Date.Year, $Date.Month, $Date.Day
+    $day = if ($null -ne $Date) { $Date } else { Get-Date }
+    $datePart = '{0}.{1}.{2}' -f $day.Year, $day.Month, $day.Day
     $n = 1
     if ($last -match '^(\d+\.\d+\.\d+)\.(\d+)$' -and $Matches[1] -eq $datePart) { $n = [int]$Matches[2] + 1 }
     $version = "$datePart.$n"

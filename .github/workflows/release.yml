@@ -59,13 +59,19 @@ jobs:
         id: inno
         shell: pwsh
         run: |
-          # The runner image ships Inno Setup 6, and Chocolatey then reports "already installed". So the latest
-          # release comes from the official download link of jrsoftware.org, installed silently next to version 6.
+          # The runner image ships Inno Setup 6, and Chocolatey then reports "already installed". So a fixed
+          # Inno Setup 7 release comes from the official downloads (GitHub releases of jrsoftware/issrc, linked from
+          # jrsoftware.org/isdl.php), checked by SHA-256 and signature, installed silently next to version 6.
+          # For a newer Inno Setup: change the URL and the hash together.
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe'
+          $sha256 = '8A5A6711C3766A6E5FB74F280BA0E3551E719CE94538D901FDBD1F8F9920B3F0'
           $candidates = 'C:\Program Files\Inno Setup 7\ISCC.exe', 'C:\Program Files (x86)\Inno Setup 7\ISCC.exe'
           $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $iscc) {
             $setup = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
-            Invoke-WebRequest -Uri 'https://jrsoftware.org/download.php/is.exe' -OutFile $setup
+            Invoke-WebRequest -Uri $url -OutFile $setup
+            $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash
+            if ($hash -ne $sha256) { throw "The Inno Setup download has SHA-256 $hash, expected $sha256." }
             $signature = Get-AuthenticodeSignature $setup
             # Inno Setup is signed by Pyrsys B.V., the company of its maintainer
             if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '\bO=Pyrsys B\.V\.') {
