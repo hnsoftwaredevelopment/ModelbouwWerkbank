@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Modelbouwer.ViewModels;
 
 public partial class StockOrderProductDialogViewModel : ObservableObject
@@ -9,7 +11,8 @@ public partial class StockOrderProductDialogViewModel : ObservableObject
 		Model = model;
 	}
 
-	public bool TryConfirm( out string? errorMessage )
+	/// <summary>Checks the input; <paramref name="errorMessage"/> is set when this returns false.</summary>
+	public bool TryConfirm( [NotNullWhen( false )] out string? errorMessage )
 	{
 		if ( string.IsNullOrWhiteSpace( Model.SupplierProductName ) )
 		{

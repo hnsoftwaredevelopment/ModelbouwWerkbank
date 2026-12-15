@@ -19,7 +19,8 @@ public partial class ProductFromUrlWindow : Window
 		var (result, error) = _viewModel.CreateResult();
 		if ( result == null )
 		{
-			AppMessageBox.Show( this, error, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+			// CreateResult always gives the reason when there is no result
+			AppMessageBox.Show( this, error ?? string.Empty, Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
 			return;
 		}
 
