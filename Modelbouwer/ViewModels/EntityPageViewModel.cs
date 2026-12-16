@@ -378,6 +378,10 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 			CancelInlineEdit( typed );
 	}
 
+	ICommand IInlineEditSource.AddCommand => AddCommand;
+	ICommand IInlineEditSource.RenameCommand => RenameCommand;
+	ICommand IInlineEditSource.DeleteCommand => DeleteCommand;
+
 	/// <summary>
 	/// Enter in the name cell. An empty name cancels. A new item with the name of an existing one is not added: the
 	/// existing one is selected. A rename to an existing name keeps the cell open with a message. Otherwise the item is

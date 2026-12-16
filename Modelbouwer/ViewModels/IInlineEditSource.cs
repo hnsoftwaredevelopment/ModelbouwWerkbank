@@ -18,4 +18,10 @@ public interface IInlineEditSource
 
 	/// <summary>Escape: a new item disappears, a renamed item gets its old name back.</summary>
 	void CancelInlineEdit( object item );
+
+	// For the context menu of the list (KAN-392): the same commands as the toolbar
+
+	ICommand AddCommand { get; }
+	ICommand RenameCommand { get; }
+	ICommand DeleteCommand { get; }
 }

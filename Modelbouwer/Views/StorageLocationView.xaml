@@ -67,6 +67,7 @@
             x:Name="SfGridTree"
             helpers:GridColumns.Key="StorageLocations"
             helpers:InlineEdit.Column="StorageName"
+            helpers:InlineEdit.SubItemCommand="{Binding AddSubStorageLocationCommand}"
             AllowResizingColumns="True"
             hlp:TreeGridDragMove.IsEnabled="True"
             AllowFiltering="True"

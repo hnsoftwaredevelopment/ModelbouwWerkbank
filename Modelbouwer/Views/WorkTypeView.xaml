@@ -67,6 +67,7 @@
             x:Name="SfGridTree"
             helpers:GridColumns.Key="WorkTypes"
             helpers:InlineEdit.Column="WorktypeName"
+            helpers:InlineEdit.SubItemCommand="{Binding AddSubWorkTypeCommand}"
             AllowResizingColumns="True"
             hlp:TreeGridDragMove.IsEnabled="True"
             AllowFiltering="True"

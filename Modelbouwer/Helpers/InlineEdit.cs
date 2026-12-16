@@ -25,6 +25,16 @@ public static class InlineEdit
 	public static string? GetColumn( DependencyObject d ) => (string?)d.GetValue( ColumnProperty );
 	public static void SetColumn( DependencyObject d, string? value ) => d.SetValue( ColumnProperty, value );
 
+	/// <summary>
+	/// KAN-392: the command for "add sub item" in the context menu of a tree, such as AddSubCategoryCommand. Without it
+	/// the menu has a plain "Add" instead of "Add main item" and "Add sub item".
+	/// </summary>
+	public static readonly DependencyProperty SubItemCommandProperty = DependencyProperty.RegisterAttached(
+		"SubItemCommand", typeof( ICommand ), typeof( InlineEdit ), new PropertyMetadata( null ) );
+
+	public static ICommand? GetSubItemCommand( DependencyObject d ) => (ICommand?)d.GetValue( SubItemCommandProperty );
+	public static void SetSubItemCommand( DependencyObject d, ICommand? value ) => d.SetValue( SubItemCommandProperty, value );
+
 	private static readonly DependencyProperty StateProperty = DependencyProperty.RegisterAttached(
 		"State", typeof( EditState ), typeof( InlineEdit ), new PropertyMetadata( null ) );
 
@@ -94,10 +104,13 @@ public static class InlineEdit
 			_source = _list.DataContext as IInlineEditSource;
 			if ( _source != null )
 				_source.InlineEditRequested += OnEditRequested;
+			FillContextMenu();
 		}
 
 		private void HookKeys()
 		{
+			// The menu is filled before it is first shown: an empty menu does not open (Herbert's test: the trees had none)
+			FillContextMenu();
 			UnhookKeys();
 			_keyHost = VisualTreeHelper.GetParent( _list ) as UIElement;
 			if ( _keyHost != null )
@@ -111,6 +124,41 @@ public static class InlineEdit
 			_keyHost = null;
 		}
 
+		/// <summary>
+		/// KAN-392: right-click on a line. A tree with a sub item command offers "main item" and "sub item"; a flat list
+		/// a plain "add". The commands are those of the toolbar, so they are enabled and disabled the same way.
+		/// </summary>
+		protected ContextMenu ContextMenu { get; } = new();
+
+		/// <summary>Called when the list opens its menu, after the line under the mouse was selected.</summary>
+		protected void FillContextMenu()
+		{
+			var menu = ContextMenu;
+			menu.Items.Clear();
+			if ( _source == null )
+				return;
+
+			var subItem = GetSubItemCommand( _list );
+			if ( subItem != null )
+			{
+				menu.Items.Add( MenuItem( Lang.ContextMenuAddRoot, _source.AddCommand, "ToolBarAddRootIcon" ) );
+				menu.Items.Add( MenuItem( Lang.ContextMenuAddSub, subItem, "ToolBarAddSubIcon" ) );
+			}
+			else
+				menu.Items.Add( MenuItem( Lang.ContextMenuAddItem, _source.AddCommand, "ToolBarAddIcon" ) );
+
+			menu.Items.Add( MenuItem( Lang.ContextMenuRename, _source.RenameCommand, "ToolBarRenameIcon" ) );
+			menu.Items.Add( new Separator() );
+			menu.Items.Add( MenuItem( Lang.ContextMenuDelete, _source.DeleteCommand, "ToolBarDeleteIcon" ) );
+		}
+
+		private MenuItem MenuItem( string header, ICommand command, string iconStyle ) => new()
+		{
+			Header = header,
+			Command = command,
+			Icon = _list.TryFindResource( iconStyle ) is Style style ? new Image { Style = style, Width = 16, Height = 16 } : null
+		};
+
 		/// <summary>The view model asks to edit an item: a new one, or Rename.</summary>
 		private void OnEditRequested( object? sender, object item ) =>
 			// After the list has added the new row to its view
@@ -118,7 +166,6 @@ public static class InlineEdit
 
 		private void OpenEditor( object item )
 		{
-			Log( $"open: focus on {Describe( Keyboard.FocusedElement )}" );
 			if ( !ShowNameCell( item ) )
 				return;
 
@@ -128,9 +175,8 @@ public static class InlineEdit
 				if ( IsEditingNameCell )
 					return;
 
-				var focused = _list.Focus();
-				var begun = BeginEditNow();
-				Log( $"open: list focus {focused}, begin edit {begun}, editing {IsEditingNameCell}, focus on {Describe( Keyboard.FocusedElement )}" );
+				_list.Focus();
+				BeginEditNow();
 			}, DispatcherPriority.Loaded );
 		}
 
@@ -138,12 +184,8 @@ public static class InlineEdit
 		protected bool OnBeginEdit( string? column, object? record )
 		{
 			if ( column != ColumnName || _source == null || _committing )
-			{
-				Log( $"begin edit refused: column {column}, committing {_committing}" );
 				return false;
-			}
 
-			Log( "begin edit" );
 			if ( record != null )
 				_source.BeginInlineEdit( record );
 
@@ -158,16 +200,12 @@ public static class InlineEdit
 		private void FocusEditor( object? record )
 		{
 			if ( _editorFocused || !IsEditingNameCell )
-			{
-				Log( $"focus editor skipped: already {_editorFocused}, editing {IsEditingNameCell}" );
 				return;
-			}
 
 			var editor = Keyboard.FocusedElement is TextBox focused && IsInList( focused )
 				? focused
 				: record == null ? null : FindEditor( _list, record );
 			var gotFocus = editor != null && ( editor.IsKeyboardFocused || editor.Focus() );
-			Log( $"focus editor: found {editor != null}, focused {gotFocus}, focus on {Describe( Keyboard.FocusedElement )}" );
 			if ( editor == null || !gotFocus )
 				return;
 
@@ -210,7 +248,6 @@ public static class InlineEdit
 			var editor = Keyboard.FocusedElement as TextBox;
 			var inEditor = editor != null && IsInList( editor );
 			var editing = IsEditingNameCell;
-			Log( $"key {e.Key}: editing {editing}, focus in editor {inEditor}, text '{editor?.Text}'" );
 			if ( !editing && !inEditor )
 				return;
 
@@ -238,7 +275,6 @@ public static class InlineEdit
 		/// <summary>The edit ended by Enter or by leaving the cell: the view model keeps or refuses the name.</summary>
 		protected void OnEndEdit( object? record )
 		{
-			Log( $"end edit: cancelling {_cancelling}" );
 			if ( _cancelling || _source == null || record == null )
 				return;
 
@@ -262,35 +298,11 @@ public static class InlineEdit
 					_committing = false;
 				}
 
-				Log( $"commit: done {done}" );
 				if ( !done )
 					OpenEditor( record );
 				else if ( SelectedRecord is { } selected )
 					ScrollTo( selected );
 			}, DispatcherPriority.Background );
-		}
-
-		private static string Describe( object? element ) => element switch
-		{
-			null => "nothing",
-			TextBox box => $"TextBox '{box.Text}'",
-			FrameworkElement fe => $"{fe.GetType().Name} {fe.Name}",
-			_ => element.GetType().Name
-		};
-
-		/// <summary>Test versions only: what the inline editing did, for KAN-384 (Herbert's tests).</summary>
-		[Conditional( "DEBUG" )]
-		protected static void Log( string text )
-		{
-			try
-			{
-				var path = Path.Combine( Environment.GetFolderPath( Environment.SpecialFolder.LocalApplicationData ), "Modelbouwer", "inline-edit.log" );
-				Directory.CreateDirectory( Path.GetDirectoryName( path )! );
-				File.AppendAllText( path, $"{DateTime.Now:HH:mm:ss.fff} {text}{Environment.NewLine}" );
-			}
-			catch ( IOException )
-			{
-			}
 		}
 	}
 
@@ -310,6 +322,15 @@ public static class InlineEdit
 					e.Cancel = true;
 			};
 			grid.CurrentCellEndEdit += ( _, e ) => OnEndEdit( _grid.GetRecordAtRowIndex( e.RowColumnIndex.RowIndex ) );
+
+			// KAN-392: right-click selects the line under the mouse, then shows add, rename and delete
+			grid.RecordContextMenu = ContextMenu;
+			grid.GridContextMenuOpening += ( _, e ) =>
+			{
+				if ( e.ContextMenuInfo is GridRecordContextMenuInfo { Record: { } record } )
+					_grid.SelectedItem = record;
+				FillContextMenu();
+			};
 		}
 
 		private GridCurrentCellManager Manager => _grid.SelectionController.CurrentCellManager;
@@ -327,7 +348,6 @@ public static class InlineEdit
 		{
 			var column = _grid.Columns.FirstOrDefault( c => c.MappingName == ColumnName );
 			var rowIndex = column == null || _grid.View == null ? -1 : _grid.ResolveToRowIndex( item );
-			Log( $"open: row {rowIndex}" );
 			if ( rowIndex < 0 )
 				return false;
 
@@ -362,6 +382,44 @@ public static class InlineEdit
 					e.Cancel = true;
 			};
 			tree.CurrentCellEndEdit += ( _, e ) => OnEndEdit( _tree.GetNodeAtRowIndex( e.RowColumnIndex.RowIndex )?.Item );
+
+			// KAN-392: right-click selects the line under the mouse, then shows main item, sub item, rename and delete.
+			// The tree never opened its RecordContextMenu here (Herbert's test, the log showed no opening at all), so the
+			// mouse press selects the line and the release opens the menu at the mouse.
+			tree.PreviewMouseRightButtonDown += ( _, e ) =>
+			{
+				if ( RecordUnder( e.OriginalSource as DependencyObject ) is { } record )
+					_tree.SelectedItem = record;
+			};
+			tree.AddHandler( UIElement.MouseRightButtonUpEvent, new MouseButtonEventHandler( ( _, e ) =>
+			{
+				if ( RecordUnder( e.OriginalSource as DependencyObject ) == null )
+					return;
+
+				_tree.Dispatcher.BeginInvoke( () =>
+				{
+					if ( ContextMenu.IsOpen )
+						return;
+
+					FillContextMenu();
+					ContextMenu.PlacementTarget = _tree;
+					ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+					ContextMenu.IsOpen = true;
+				}, DispatcherPriority.Input );
+			} ), handledEventsToo: true );
+		}
+
+		/// <summary>The line of the tree under the mouse: the data item of the first cell found from the clicked element up.</summary>
+		private object? RecordUnder( DependencyObject? element )
+		{
+			for ( var current = element; current != null && !ReferenceEquals( current, _tree ); current = VisualTreeHelper.GetParent( current ) )
+			{
+				if ( current is FrameworkElement { DataContext: { } data } && !ReferenceEquals( data, _tree.DataContext )
+					&& _tree.ResolveToRowIndex( data ) >= 0 )
+					return data;
+			}
+
+			return null;
 		}
 
 		private TreeGridCurrentCellManager Manager => _tree.SelectionController.CurrentCellManager;
@@ -385,7 +443,6 @@ public static class InlineEdit
 			ExpandParentOf( item );
 
 			var rowIndex = _tree.ResolveToRowIndex( item );
-			Log( $"open: tree row {rowIndex}" );
 			if ( rowIndex < 0 )
 				return false;
 
