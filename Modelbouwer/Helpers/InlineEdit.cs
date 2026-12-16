@@ -5,14 +5,17 @@ using System.Windows.Threading;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
 using Syncfusion.UI.Xaml.ScrollAxis;
+using Syncfusion.UI.Xaml.TreeGrid;
+using Syncfusion.UI.Xaml.TreeGrid.Helpers;
 
 namespace Modelbouwer.Helpers;
 
 /// <summary>
 /// KAN-384: adds and renames items in the list itself. Set <c>helpers:InlineEdit.Column="BrandName"</c> on an
-/// SfDataGrid whose data context is an <see cref="IInlineEditSource"/>; the column needs an EditTemplate with a TextBox.
-/// Only that column can be edited: F2, a double click, the Rename button or a new item open it. Enter keeps the name,
-/// Escape cancels; the view model decides what happens (save, select an existing item, or keep the cell open).
+/// SfDataGrid or SfTreeGrid whose data context is an <see cref="IInlineEditSource"/>; the column needs an EditTemplate
+/// with a TextBox. Only that column can be edited: F2, a double click, the Rename button or a new item open it. Enter
+/// keeps the name, Escape cancels; the view model decides what happens (save, select an existing item, or keep the
+/// cell open).
 /// </summary>
 public static class InlineEdit
 {
@@ -23,46 +26,80 @@ public static class InlineEdit
 	public static void SetColumn( DependencyObject d, string? value ) => d.SetValue( ColumnProperty, value );
 
 	private static readonly DependencyProperty StateProperty = DependencyProperty.RegisterAttached(
-		"State", typeof( DataGridState ), typeof( InlineEdit ), new PropertyMetadata( null ) );
+		"State", typeof( EditState ), typeof( InlineEdit ), new PropertyMetadata( null ) );
 
 	private static void OnColumnChanged( DependencyObject d, DependencyPropertyChangedEventArgs e )
 	{
-		if ( d is not SfDataGrid grid || e.OldValue != null || e.NewValue is not string )
+		if ( e.OldValue != null || e.NewValue is not string )
 			return;
 
-		var state = new DataGridState( grid );
-		grid.SetValue( StateProperty, state );
+		EditState? state = d switch
+		{
+			SfDataGrid grid => new DataGridState( grid ),
+			SfTreeGrid tree => new TreeGridState( tree ),
+			_ => null
+		};
+		if ( state != null )
+			d.SetValue( StateProperty, state );
 	}
 
-	/// <summary>The inline editing of one grid.</summary>
-	private sealed class DataGridState
+	/// <summary>
+	/// What both lists share: the link to the view model, focusing the editor, Enter and Escape, and keeping or refusing
+	/// the name. The two lists only differ in how a row is found and how its cell is opened.
+	/// </summary>
+	private abstract class EditState
 	{
-		private readonly SfDataGrid _grid;
+		private readonly Control _list;
 		private IInlineEditSource? _source;
 		private bool _cancelling;
 		private bool _committing;
 
-		public DataGridState( SfDataGrid grid )
+		/// <summary>Set once the editor of the current edit has the focus; then the user may already be typing.</summary>
+		private bool _editorFocused;
+
+		// The lists handle Enter and Escape themselves before their own PreviewKeyDown handlers run (Herbert's test: the
+		// log showed no key at all, and Escape ended the edit as a save). The key passes the parent of the list first.
+		private UIElement? _keyHost;
+
+		protected EditState( Control list )
 		{
-			_grid = grid;
-			grid.AllowEditing = true;
-			grid.EditTrigger = EditTrigger.OnDoubleTap;
-			grid.CurrentCellBeginEdit += OnBeginEdit;
-			grid.CurrentCellEndEdit += OnEndEdit;
-			grid.DataContextChanged += ( _, _ ) => Attach();
-			grid.Loaded += ( _, _ ) => HookKeys();
-			grid.Unloaded += ( _, _ ) => UnhookKeys();
+			_list = list;
+			list.DataContextChanged += ( _, _ ) => Attach();
+			list.Loaded += ( _, _ ) => HookKeys();
+			list.Unloaded += ( _, _ ) => UnhookKeys();
 			Attach();
 		}
 
-		// The grid handles Enter and Escape itself before its own PreviewKeyDown handlers run (Herbert's test: the log
-		// showed no key at all, and Escape ended the edit as a save). The key passes the parent of the grid first.
-		private UIElement? _keyHost;
+		protected string? ColumnName => GetColumn( _list );
+
+		// ---- What each list does in its own way ----
+
+		/// <summary>Shows the row of the item and makes its name cell current; the edit itself starts a moment later.</summary>
+		protected abstract bool ShowNameCell( object item );
+
+		protected abstract bool IsEditingNameCell { get; }
+		protected abstract object? CurrentRecord { get; }
+		protected abstract object? SelectedRecord { get; }
+		protected abstract void EndEdit( bool commit );
+		protected abstract bool BeginEditNow();
+		protected abstract void ScrollTo( object item );
+
+		// ---- Shared ----
+
+		private void Attach()
+		{
+			if ( _source != null )
+				_source.InlineEditRequested -= OnEditRequested;
+
+			_source = _list.DataContext as IInlineEditSource;
+			if ( _source != null )
+				_source.InlineEditRequested += OnEditRequested;
+		}
 
 		private void HookKeys()
 		{
 			UnhookKeys();
-			_keyHost = VisualTreeHelper.GetParent( _grid ) as UIElement;
+			_keyHost = VisualTreeHelper.GetParent( _list ) as UIElement;
 			if ( _keyHost != null )
 				_keyHost.PreviewKeyDown += OnPreviewKeyDown;
 		}
@@ -74,116 +111,61 @@ public static class InlineEdit
 			_keyHost = null;
 		}
 
-		private string? ColumnName => GetColumn( _grid );
-
-		private void Attach()
-		{
-			if ( _source != null )
-				_source.InlineEditRequested -= OnEditRequested;
-
-			_source = _grid.DataContext as IInlineEditSource;
-			if ( _source != null )
-				_source.InlineEditRequested += OnEditRequested;
-		}
-
 		/// <summary>The view model asks to edit an item: a new one, or Rename.</summary>
 		private void OnEditRequested( object? sender, object item ) =>
-			// After the grid has added the new row to its view
-			_grid.Dispatcher.BeginInvoke( () => OpenEditor( item ), DispatcherPriority.Background );
+			// After the list has added the new row to its view
+			_list.Dispatcher.BeginInvoke( () => OpenEditor( item ), DispatcherPriority.Background );
 
 		private void OpenEditor( object item )
 		{
-			var column = _grid.Columns.FirstOrDefault( c => c.MappingName == ColumnName );
-			if ( column == null || _grid.View == null )
-			{
-				Log( "open: no column or view" );
+			Log( $"open: focus on {Describe( Keyboard.FocusedElement )}" );
+			if ( !ShowNameCell( item ) )
 				return;
-			}
-
-			var rowIndex = _grid.ResolveToRowIndex( item );
-			Log( $"open: row {rowIndex}, focus on {Describe( Keyboard.FocusedElement )}" );
-			if ( rowIndex < 0 )
-				return;
-
-			var cell = new RowColumnIndex( rowIndex, _grid.ResolveToScrollColumnIndex( _grid.Columns.IndexOf( column ) ) );
-			_grid.ScrollInView( cell );
-			_grid.SelectedItem = item;
-			_grid.MoveCurrentCell( cell );
-			_grid.Focus();
 
 			// After the scroll the row is drawn; only then can the cell open its editor
-			_grid.Dispatcher.BeginInvoke( () =>
+			_list.Dispatcher.BeginInvoke( () =>
 			{
-				var manager = _grid.SelectionController.CurrentCellManager;
-				if ( manager.CurrentCell?.IsEditing == true )
+				if ( IsEditingNameCell )
 					return;
 
-				var focused = _grid.Focus();
-				var begun = manager.BeginEdit();
-				Log( $"open: grid focus {focused}, begin edit {begun}, editing {manager.CurrentCell?.IsEditing}, focus on {Describe( Keyboard.FocusedElement )}" );
+				var focused = _list.Focus();
+				var begun = BeginEditNow();
+				Log( $"open: list focus {focused}, begin edit {begun}, editing {IsEditingNameCell}, focus on {Describe( Keyboard.FocusedElement )}" );
 			}, DispatcherPriority.Loaded );
 		}
 
-		private static string Describe( object? element ) => element switch
-		{
-			null => "nothing",
-			TextBox box => $"TextBox '{box.Text}'",
-			FrameworkElement fe => $"{fe.GetType().Name} {fe.Name}",
-			_ => element.GetType().Name
-		};
-
-		/// <summary>Test versions only: what the inline editing did, for KAN-384 (Herbert's tests).</summary>
-		[Conditional( "DEBUG" )]
-		private static void Log( string text )
-		{
-			try
-			{
-				var path = Path.Combine( Environment.GetFolderPath( Environment.SpecialFolder.LocalApplicationData ), "Modelbouwer", "inline-edit.log" );
-				Directory.CreateDirectory( Path.GetDirectoryName( path )! );
-				File.AppendAllText( path, $"{DateTime.Now:HH:mm:ss.fff} {text}{Environment.NewLine}" );
-			}
-			catch ( IOException )
-			{
-			}
-		}
-
 		/// <summary>Only the name column can be edited; the view model remembers the name to restore on Escape.</summary>
-		private void OnBeginEdit( object? sender, CurrentCellBeginEditEventArgs e )
+		protected bool OnBeginEdit( string? column, object? record )
 		{
-			if ( e.Column?.MappingName != ColumnName || _source == null || _committing )
+			if ( column != ColumnName || _source == null || _committing )
 			{
-				Log( $"begin edit refused: column {e.Column?.MappingName}, committing {_committing}" );
-				e.Cancel = true;
-				return;
+				Log( $"begin edit refused: column {column}, committing {_committing}" );
+				return false;
 			}
 
-			Log( $"begin edit: row {e.RowColumnIndex.RowIndex}" );
-
-			var record = _grid.GetRecordAtRowIndex( e.RowColumnIndex.RowIndex );
+			Log( "begin edit" );
 			if ( record != null )
 				_source.BeginInlineEdit( record );
 
-			// The editor in focus with the whole name selected, so typing replaces it. The first time the grid still
+			// The editor in focus with the whole name selected, so typing replaces it. The first time the list still
 			// builds the editor, and the focus can land too early (Herbert's test): a second try puts it there.
 			_editorFocused = false;
-			_grid.Dispatcher.BeginInvoke( () => FocusEditor( record ), DispatcherPriority.Input );
-			_grid.Dispatcher.BeginInvoke( () => FocusEditor( record ), DispatcherPriority.ContextIdle );
+			_list.Dispatcher.BeginInvoke( () => FocusEditor( record ), DispatcherPriority.Input );
+			_list.Dispatcher.BeginInvoke( () => FocusEditor( record ), DispatcherPriority.ContextIdle );
+			return true;
 		}
-
-		/// <summary>Set once the editor of the current edit has the focus; then the user may already be typing.</summary>
-		private bool _editorFocused;
 
 		private void FocusEditor( object? record )
 		{
-			if ( _editorFocused || _grid.SelectionController.CurrentCellManager.CurrentCell?.IsEditing != true )
+			if ( _editorFocused || !IsEditingNameCell )
 			{
-				Log( $"focus editor skipped: already {_editorFocused}, editing {_grid.SelectionController.CurrentCellManager.CurrentCell?.IsEditing}" );
+				Log( $"focus editor skipped: already {_editorFocused}, editing {IsEditingNameCell}" );
 				return;
 			}
 
-			var editor = Keyboard.FocusedElement is TextBox focused && IsInGrid( focused )
+			var editor = Keyboard.FocusedElement is TextBox focused && IsInList( focused )
 				? focused
-				: record == null ? null : FindEditor( _grid, record );
+				: record == null ? null : FindEditor( _list, record );
 			var gotFocus = editor != null && ( editor.IsKeyboardFocused || editor.Focus() );
 			Log( $"focus editor: found {editor != null}, focused {gotFocus}, focus on {Describe( Keyboard.FocusedElement )}" );
 			if ( editor == null || !gotFocus )
@@ -193,11 +175,11 @@ public static class InlineEdit
 			_editorFocused = true;
 		}
 
-		private bool IsInGrid( DependencyObject element )
+		private bool IsInList( DependencyObject element )
 		{
 			for ( var current = element; current != null; current = VisualTreeHelper.GetParent( current ) )
 			{
-				if ( ReferenceEquals( current, _grid ) )
+				if ( ReferenceEquals( current, _list ) )
 					return true;
 			}
 
@@ -222,52 +204,47 @@ public static class InlineEdit
 
 		private void OnPreviewKeyDown( object? sender, KeyEventArgs e )
 		{
-			if ( e.Key is not (Key.Escape or Key.Enter) || e.OriginalSource is not DependencyObject origin || !IsInGrid( origin ) )
+			if ( e.Key is not (Key.Escape or Key.Enter) || e.OriginalSource is not DependencyObject origin || !IsInList( origin ) )
 				return;
 
-			var manager = _grid.SelectionController.CurrentCellManager;
 			var editor = Keyboard.FocusedElement as TextBox;
-			var inEditor = editor != null && IsInGrid( editor );
-			var editing = manager.CurrentCell?.IsEditing == true && manager.CurrentCell.GridColumn?.MappingName == ColumnName;
+			var inEditor = editor != null && IsInList( editor );
+			var editing = IsEditingNameCell;
 			Log( $"key {e.Key}: editing {editing}, focus in editor {inEditor}, text '{editor?.Text}'" );
 			if ( !editing && !inEditor )
 				return;
 
 			e.Handled = true;
-			var record = ( inEditor ? editor!.DataContext : null ) ?? _grid.GetRecordAtRowIndex( manager.CurrentRowColumnIndex.RowIndex );
+			var record = ( inEditor ? editor!.DataContext : null ) ?? CurrentRecord;
 
 			if ( e.Key == Key.Escape )
 			{
-				// Cancelling until the grid has finished this edit: an end-edit the grid raises now or a moment later is
-				// never taken as Enter (Herbert's test: Escape after a refused name tried to save that name again).
+				// Cancelling until the list has finished this edit: an end-edit raised now or a moment later is never
+				// taken as Enter (Herbert's test: Escape after a refused name tried to save that name again).
 				_cancelling = true;
-				manager.EndEdit( false );
+				EndEdit( false );
 				if ( record != null && _source != null )
 					_source.CancelInlineEdit( record );
 
-				_grid.Dispatcher.BeginInvoke( () => _cancelling = false, DispatcherPriority.ContextIdle );
+				_list.Dispatcher.BeginInvoke( () => _cancelling = false, DispatcherPriority.ContextIdle );
 			}
 			else
 			{
 				// Keep the name; do not move to the next row
-				manager.EndEdit();
+				EndEdit( true );
 			}
 		}
 
 		/// <summary>The edit ended by Enter or by leaving the cell: the view model keeps or refuses the name.</summary>
-		private void OnEndEdit( object? sender, CurrentCellEndEditEventArgs e )
+		protected void OnEndEdit( object? record )
 		{
-			Log( $"end edit: cancelling {_cancelling}, row {e.RowColumnIndex.RowIndex}" );
-			if ( _cancelling || _source == null )
-				return;
-
-			var record = _grid.GetRecordAtRowIndex( e.RowColumnIndex.RowIndex );
-			if ( record == null )
+			Log( $"end edit: cancelling {_cancelling}" );
+			if ( _cancelling || _source == null || record == null )
 				return;
 
 			var source = _source;
-			// Outside the grid's own event: the save reloads the list, and a new row may be removed
-			_grid.Dispatcher.BeginInvoke( async () =>
+			// Outside the list's own event: the save reloads the list, and a new row may be removed
+			_list.Dispatcher.BeginInvoke( async () =>
 			{
 				_committing = true;
 				bool done;
@@ -288,9 +265,170 @@ public static class InlineEdit
 				Log( $"commit: done {done}" );
 				if ( !done )
 					OpenEditor( record );
-				else if ( _grid.SelectedItem is { } selected && _grid.ResolveToRowIndex( selected ) is var row and >= 0 )
-					_grid.ScrollInView( new RowColumnIndex( row, 0 ) );
+				else if ( SelectedRecord is { } selected )
+					ScrollTo( selected );
 			}, DispatcherPriority.Background );
+		}
+
+		private static string Describe( object? element ) => element switch
+		{
+			null => "nothing",
+			TextBox box => $"TextBox '{box.Text}'",
+			FrameworkElement fe => $"{fe.GetType().Name} {fe.Name}",
+			_ => element.GetType().Name
+		};
+
+		/// <summary>Test versions only: what the inline editing did, for KAN-384 (Herbert's tests).</summary>
+		[Conditional( "DEBUG" )]
+		protected static void Log( string text )
+		{
+			try
+			{
+				var path = Path.Combine( Environment.GetFolderPath( Environment.SpecialFolder.LocalApplicationData ), "Modelbouwer", "inline-edit.log" );
+				Directory.CreateDirectory( Path.GetDirectoryName( path )! );
+				File.AppendAllText( path, $"{DateTime.Now:HH:mm:ss.fff} {text}{Environment.NewLine}" );
+			}
+			catch ( IOException )
+			{
+			}
+		}
+	}
+
+	/// <summary>A flat list: brands, units, functions.</summary>
+	private sealed class DataGridState : EditState
+	{
+		private readonly SfDataGrid _grid;
+
+		public DataGridState( SfDataGrid grid ) : base( grid )
+		{
+			_grid = grid;
+			grid.AllowEditing = true;
+			grid.EditTrigger = EditTrigger.OnDoubleTap;
+			grid.CurrentCellBeginEdit += ( _, e ) =>
+			{
+				if ( !OnBeginEdit( e.Column?.MappingName, _grid.GetRecordAtRowIndex( e.RowColumnIndex.RowIndex ) ) )
+					e.Cancel = true;
+			};
+			grid.CurrentCellEndEdit += ( _, e ) => OnEndEdit( _grid.GetRecordAtRowIndex( e.RowColumnIndex.RowIndex ) );
+		}
+
+		private GridCurrentCellManager Manager => _grid.SelectionController.CurrentCellManager;
+
+		protected override bool IsEditingNameCell =>
+			Manager.CurrentCell?.IsEditing == true && Manager.CurrentCell.GridColumn?.MappingName == ColumnName;
+
+		protected override object? CurrentRecord => _grid.GetRecordAtRowIndex( Manager.CurrentRowColumnIndex.RowIndex );
+		protected override object? SelectedRecord => _grid.SelectedItem;
+
+		protected override void EndEdit( bool commit ) => Manager.EndEdit( commit );
+		protected override bool BeginEditNow() => Manager.BeginEdit();
+
+		protected override bool ShowNameCell( object item )
+		{
+			var column = _grid.Columns.FirstOrDefault( c => c.MappingName == ColumnName );
+			var rowIndex = column == null || _grid.View == null ? -1 : _grid.ResolveToRowIndex( item );
+			Log( $"open: row {rowIndex}" );
+			if ( rowIndex < 0 )
+				return false;
+
+			var cell = new RowColumnIndex( rowIndex, _grid.ResolveToScrollColumnIndex( _grid.Columns.IndexOf( column! ) ) );
+			_grid.ScrollInView( cell );
+			_grid.SelectedItem = item;
+			_grid.MoveCurrentCell( cell );
+			_grid.Focus();
+			return true;
+		}
+
+		protected override void ScrollTo( object item )
+		{
+			if ( _grid.ResolveToRowIndex( item ) is var row and >= 0 )
+				_grid.ScrollInView( new RowColumnIndex( row, 0 ) );
+		}
+	}
+
+	/// <summary>A tree: categories, storage locations, work types. A new sub item opens under its expanded parent.</summary>
+	private sealed class TreeGridState : EditState
+	{
+		private readonly SfTreeGrid _tree;
+
+		public TreeGridState( SfTreeGrid tree ) : base( tree )
+		{
+			_tree = tree;
+			tree.AllowEditing = true;
+			tree.EditTrigger = EditTrigger.OnDoubleTap;
+			tree.CurrentCellBeginEdit += ( _, e ) =>
+			{
+				if ( !OnBeginEdit( e.Column?.MappingName, _tree.GetNodeAtRowIndex( e.RowColumnIndex.RowIndex )?.Item ) )
+					e.Cancel = true;
+			};
+			tree.CurrentCellEndEdit += ( _, e ) => OnEndEdit( _tree.GetNodeAtRowIndex( e.RowColumnIndex.RowIndex )?.Item );
+		}
+
+		private TreeGridCurrentCellManager Manager => _tree.SelectionController.CurrentCellManager;
+
+		protected override bool IsEditingNameCell =>
+			Manager.CurrentCell?.IsEditing == true && Manager.CurrentCell.TreeGridColumn?.MappingName == ColumnName;
+
+		protected override object? CurrentRecord => _tree.GetNodeAtRowIndex( Manager.CurrentRowColumnIndex.RowIndex )?.Item;
+		protected override object? SelectedRecord => _tree.SelectedItem;
+
+		protected override void EndEdit( bool commit ) => Manager.EndEdit( commit );
+		protected override bool BeginEditNow() => Manager.BeginEdit();
+
+		protected override bool ShowNameCell( object item )
+		{
+			var column = _tree.Columns.FirstOrDefault( c => c.MappingName == ColumnName );
+			if ( column == null || _tree.View == null )
+				return false;
+
+			// A new sub item: its parent opens, so the new row is in view
+			ExpandParentOf( item );
+
+			var rowIndex = _tree.ResolveToRowIndex( item );
+			Log( $"open: tree row {rowIndex}" );
+			if ( rowIndex < 0 )
+				return false;
+
+			var cell = new RowColumnIndex( rowIndex, _tree.ResolveToScrollColumnIndex( _tree.Columns.IndexOf( column ) ) );
+			_tree.ScrollInView( cell );
+			_tree.SelectedItem = item;
+			_tree.MoveCurrentCell( cell );
+			_tree.Focus();
+			return true;
+		}
+
+		private void ExpandParentOf( object item )
+		{
+			foreach ( var node in AllNodes( _tree.View.Nodes ) )
+			{
+				if ( ContainsItem( node, item ) )
+				{
+					if ( !node.IsExpanded )
+						_tree.ExpandNode( node );
+					return;
+				}
+			}
+		}
+
+		/// <summary>The item is one of the node's children in the data, also when the node was never opened.</summary>
+		private static bool ContainsItem( TreeNode node, object item ) =>
+			node.Item is { } data && data.GetType().GetProperty( "Children" )?.GetValue( data ) is System.Collections.IEnumerable children
+			&& children.Cast<object>().Any( child => ReferenceEquals( child, item ) );
+
+		private static IEnumerable<TreeNode> AllNodes( IEnumerable<TreeNode> nodes )
+		{
+			foreach ( var node in nodes )
+			{
+				yield return node;
+				foreach ( var child in AllNodes( node.ChildNodes ) )
+					yield return child;
+			}
+		}
+
+		protected override void ScrollTo( object item )
+		{
+			if ( _tree.ResolveToRowIndex( item ) is var row and >= 0 )
+				_tree.ScrollInView( new RowColumnIndex( row, 0 ) );
 		}
 	}
 }

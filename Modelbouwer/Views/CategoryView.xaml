@@ -23,6 +23,7 @@
         ExcelExportClick="ButtonExcelExport"
         ImportClick="ButtonImport"
         NewButtonToolTip="{x:Static language:Language.toolbarButtonActionNewRoot}"
+        InlineEditing="True"
         PageTitle="{x:Static language:Language.navigation_Resources_SubItem_Category_Label}"
         SearchPlaceholder="{x:Static language:Language.SearchTreeTag}"
         ShowCount="False"
@@ -61,23 +62,11 @@
             </Button>
         </controls:MasterDataPage.NewToolbar>
 
-        <controls:MasterDataPage.Detail>
-            <StackPanel>
-                <StackPanel Style="{StaticResource App.Field}">
-                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataCategoryEntryFieldName}" />
-                    <TextBox
-                        AutomationProperties.Name="{x:Static language:Language.metadataCategoryEntryFieldName}"
-                        Style="{StaticResource App.TextBox}"
-                        Tag="{x:Static language:Language.metadataCategoryEntryFieldNameTag}"
-                        Text="{Binding SelectedItem.CategoryName, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        ToolTip="{x:Static language:Language.metadataCategoryEntryFieldNameTooltip}" />
-                </StackPanel>            </StackPanel>
-        </controls:MasterDataPage.Detail>
-
         <syncfusion:SfTreeGrid
             AllowSorting="True"
             x:Name="SfGridTree"
             helpers:GridColumns.Key="Categories"
+            helpers:InlineEdit.Column="CategoryName"
             AllowResizingColumns="True"
             hlp:TreeGridDragMove.IsEnabled="True"
             AllowFiltering="True"
@@ -97,9 +86,26 @@
             SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
             <syncfusion:SfTreeGrid.Columns>
-                <syncfusion:TreeGridTextColumn
-                    HeaderText="{x:Static language:Language.metadataCategoryDatagridHeaderName}"
-                    MappingName="CategoryName" />
+                <!-- KAN-384: the name is typed in the tree itself (+, new sub item, Rename, F2, double click) -->
+                <syncfusion:TreeGridTemplateColumn HeaderText="{x:Static language:Language.metadataCategoryDatagridHeaderName}" MappingName="CategoryName">
+                    <syncfusion:TreeGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Margin="4,0" VerticalAlignment="Center" Text="{Binding CategoryName}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </syncfusion:TreeGridTemplateColumn.CellTemplate>
+                    <syncfusion:TreeGridTemplateColumn.EditTemplate>
+                        <DataTemplate>
+                            <TextBox
+                                syncfusion:FocusManagerHelper.FocusedElement="True"
+                                AutomationProperties.Name="{x:Static language:Language.metadataCategoryEntryFieldName}"
+                                MaxLength="100"
+                                Style="{StaticResource App.TextBox}"
+                                Tag="{x:Static language:Language.metadataCategoryEntryFieldNameTag}"
+                                Text="{Binding CategoryName, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="{x:Static language:Language.metadataCategoryEntryFieldNameTooltip}" />
+                        </DataTemplate>
+                    </syncfusion:TreeGridTemplateColumn.EditTemplate>
+                </syncfusion:TreeGridTemplateColumn>
 
                 <syncfusion:TreeGridTextColumn
                     HeaderText="ID"

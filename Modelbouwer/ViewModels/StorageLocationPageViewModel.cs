@@ -50,7 +50,7 @@ public partial class StorageLocationPageViewModel : EntityPageViewModel<StorageL
 	{
 		_dataService = dataService;
 
-		AddSubStorageLocationCommand = new RelayCommand( AddSubStorageLocation, () => SelectedItem != null );
+		AddSubStorageLocationCommand = new RelayCommand( AddSubStorageLocation, () => SelectedItem is { StorageId: > 0 } );
 
 		ExpandCommand = new DelegateCommand<object>( ExpandExecute );
 		CollapseCommand = new DelegateCommand<object>( CollapseExecute );
@@ -176,19 +176,38 @@ public partial class StorageLocationPageViewModel : EntityPageViewModel<StorageL
 		AfterTreeRebuild?.Invoke();
 	}
 
+	/// <summary>A new storage location under the selected one, typed in the tree itself (KAN-384).</summary>
 	private void AddSubStorageLocation()
 	{
-		if ( SelectedItem == null )  // ✅ Changed to SelectedItem
+		if ( SelectedItem is not { StorageId: > 0 } parent )
 			return;
 
-		var newStorageLocation = new StorageLocationModel
-		{
-			StorageName = string.Empty,
-			ParentId = SelectedItem.StorageId  // ✅ Changed to SelectedItem
-		};
+		AddNewItem( () => new StorageLocationModel { StorageId = 0, StorageName = string.Empty, ParentId = parent.StorageId } );
+	}
 
-		SelectedItem.Children.Add( newStorageLocation );  // ✅ Changed to SelectedItem
-		SelectedItem = newStorageLocation;  // ✅ Changed to SelectedItem
+	// KAN-384: a storage location is only a name; added and renamed in the tree itself
+	protected override bool UsesInlineEdit => true;
+	protected override string? GetInlineName( StorageLocationModel item ) => item.StorageName;
+	protected override void SetInlineName( StorageLocationModel item, string? name ) => item.StorageName = name ?? string.Empty;
+
+	/// <summary>Names only have to differ under the same parent (StorageLocationService.NameExistsAsync).</summary>
+	protected override bool InSameNameGroup( StorageLocationModel item, StorageLocationModel other ) =>
+		( item.ParentId ?? 0 ) == ( other.ParentId ?? 0 );
+
+	protected override void ShowNewItem( StorageLocationModel item )
+	{
+		if ( item.ParentId is > 0 && Items.FirstOrDefault( s => s.StorageId == item.ParentId ) is { } parent )
+			parent.Children.Add( item );
+		else
+			StorageLocationTree.Add( item );
+	}
+
+	protected override void HideNewItem( StorageLocationModel item )
+	{
+		if ( item.ParentId is > 0 && Items.FirstOrDefault( s => s.StorageId == item.ParentId ) is { } parent )
+			parent.Children.Remove( item );
+		else
+			StorageLocationTree.Remove( item );
 	}
 
 	#region Filtering
@@ -197,7 +216,8 @@ public partial class StorageLocationPageViewModel : EntityPageViewModel<StorageL
 		if ( o is not StorageLocationModel storagelocation )
 			return false;
 
-		if ( string.IsNullOrWhiteSpace( SearchText ) )
+		// A new storage location being typed in the tree stays visible, whatever the search (KAN-384)
+		if ( string.IsNullOrWhiteSpace( SearchText ) || storagelocation.StorageId == 0 )
 			return true;
 
 		if ( storagelocation.StorageName?

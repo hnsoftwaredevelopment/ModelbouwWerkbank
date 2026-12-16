@@ -288,7 +288,14 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	// -----------------------------
 	// Default implementations
 	// -----------------------------
-	private void Add()
+	private void Add() => AddNewItem( CreateNewItem );
+
+	/// <summary>
+	/// Adds a new item and selects it; on a screen with <see cref="UsesInlineEdit"/> the list opens its name. While a new
+	/// item is not saved yet, that one is selected again instead of adding a second one. The tree screens use this for
+	/// "new sub item" as well (KAN-384).
+	/// </summary>
+	protected void AddNewItem( Func<T> create )
 	{
 		var existing = Items.FirstOrDefault(i => GetId(i) == 0);
 		if ( existing != null )
@@ -300,14 +307,27 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 		}
 
 		_selectionBeforeAdd = SelectedItem;
-		var item = CreateNewItem();
+		var item = create();
 		Items.Add( item );
+		ShowNewItem( item );
 		SelectedItem = item;
 
 		HasUnsavedChanges = true;
 		if ( UsesInlineEdit && item is not null )
 			InlineEditRequested?.Invoke( this, item );
 	}
+
+	/// <summary>Puts a new item where the list shows it; the tree screens place it under its parent (KAN-384).</summary>
+	protected virtual void ShowNewItem( T item ) { }
+
+	/// <summary>Takes a new item that is not saved away from where <see cref="ShowNewItem"/> put it.</summary>
+	protected virtual void HideNewItem( T item ) { }
+
+	/// <summary>
+	/// Two items whose names must differ. All items of a flat list; in the tree screens only items under the same parent,
+	/// as the database checks it (KAN-384).
+	/// </summary>
+	protected virtual bool InSameNameGroup( T item, T other ) => true;
 
 	// -----------------------------
 	// Adding and renaming in the list itself (KAN-384)
@@ -387,7 +407,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 			return true;
 		}
 
-		var duplicate = Items.FirstOrDefault( i => !ReferenceEquals( i, item )
+		var duplicate = Items.FirstOrDefault( i => !ReferenceEquals( i, item ) && InSameNameGroup( item, i )
 			&& string.Equals( GetInlineName( i )?.Trim(), name, StringComparison.CurrentCultureIgnoreCase ) );
 		if ( duplicate != null )
 		{
@@ -426,6 +446,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 
 	private void RemoveNewItem( T item )
 	{
+		HideNewItem( item );
 		Items.Remove( item );
 		var before = _selectionBeforeAdd;
 		SelectedItem = before != null && Items.Contains( before ) ? before : Items.FirstOrDefault();

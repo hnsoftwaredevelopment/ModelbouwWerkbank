@@ -46,7 +46,7 @@ public class InlineEditTests
 		return vm;
 	}
 
-	private static IInlineEditSource Inline( BrandPageViewModel vm ) => vm;
+	private static IInlineEditSource Inline( IInlineEditSource vm ) => vm;
 
 	[TestMethod]
 	public async Task Add_PutsAnEmptyLineInTheListAndOpensItsName()
@@ -190,11 +190,11 @@ public class InlineEditTests
 	}
 
 	[TestMethod]
-	public void OtherScreens_DoNotEditInTheList()
+	public void ScreensWithMoreThanAName_DoNotEditInTheList()
 	{
-		var service = new Mock<ICategoryService>();
-		service.Setup( s => s.GetAllCategorysAsync( It.IsAny<CancellationToken>() ) ).ReturnsAsync( [ ] );
-		var vm = new CategoryPageViewModel( service.Object, new Mock<IEntityValidator<CategoryModel>>().Object );
+		var service = new Mock<ICurrencyService>();
+		service.Setup( s => s.GetAllCurrenciesAsync( It.IsAny<CancellationToken>() ) ).ReturnsAsync( [ ] );
+		var vm = new CurrencyPageViewModel( service.Object, new Mock<IEntityValidator<CurrencyModel>>().Object );
 		var requests = 0;
 		( (IInlineEditSource)vm ).InlineEditRequested += ( _, _ ) => requests++;
 
@@ -202,6 +202,113 @@ public class InlineEditTests
 
 		Assert.AreEqual( 0, requests );
 		Assert.IsFalse( vm.RenameCommand.CanExecute( null ) );
+	}
+
+	// ---- The tree screens (KAN-391) ----
+
+	private async Task<CategoryPageViewModel> CreateTreeAsync()
+	{
+		var categories = new List<CategoryModel>
+		{
+			new() { CategoryId = 1, CategoryName = "Hout", ParentId = null },
+			new() { CategoryId = 2, CategoryName = "Balsa", ParentId = 1 },
+			new() { CategoryId = 3, CategoryName = "Lijm", ParentId = null }
+		};
+		var service = new Mock<ICategoryService>();
+		service.Setup( s => s.GetAllCategorysAsync( It.IsAny<CancellationToken>() ) )
+			.ReturnsAsync( () => categories.Select( c => new CategoryModel { CategoryId = c.CategoryId, CategoryName = c.CategoryName, ParentId = c.ParentId } ).ToList() );
+		service.Setup( s => s.InsertNewCategoryAsync( It.IsAny<Dictionary<string, object?>>(), It.IsAny<CancellationToken>() ) )
+			.ReturnsAsync( ( Dictionary<string, object?> p, CancellationToken _ ) =>
+			{
+				var name = (string?)p [ $"@{DBNames.CategoryFieldNameName}" ];
+				_inserted.Add( name );
+				var id = categories.Max( c => c.CategoryId ) + 1;
+				categories.Add( new CategoryModel { CategoryId = id, CategoryName = name ?? "", ParentId = (int?)p [ $"@{DBNames.CategoryFieldNameParentId}" ] } );
+				return id;
+			} );
+		var validator = new Mock<IEntityValidator<CategoryModel>>();
+		validator.Setup( v => v.ValidateAsync( It.IsAny<CategoryModel>(), It.IsAny<CancellationToken>() ) ).ReturnsAsync( new ValidationResult() );
+
+		var vm = new CategoryPageViewModel( service.Object, validator.Object ) { ShowMessage = ( text, _ ) => _messages.Add( text ) };
+		( (IInlineEditSource)vm ).InlineEditRequested += ( _, item ) => _editRequests.Add( item );
+		await WaitUntilAsync( () => vm.Items.Count == 3 && !vm.IsLoading );
+		return vm;
+	}
+
+	[TestMethod]
+	public async Task Tree_NewSubItem_AppearsUnderItsParent_AndEscapeTakesItAway()
+	{
+		var vm = await CreateTreeAsync();
+		var hout = vm.Items.Single( c => c.CategoryId == 1 );
+		vm.SelectedItem = hout;
+
+		vm.AddSubCategoryCommand.Execute( null );
+
+		var added = vm.Items.Single( c => c.CategoryId == 0 );
+		Assert.AreEqual( 1, added.ParentId );
+		CollectionAssert.Contains( hout.Children, added, "The new line is in the tree, under its parent." );
+		Assert.AreSame( added, _editRequests.Single() );
+
+		Inline( vm ).CancelInlineEdit( added );
+
+		CollectionAssert.DoesNotContain( hout.Children, added );
+		Assert.IsFalse( vm.Items.Contains( added ) );
+		Assert.AreSame( hout, vm.SelectedItem );
+	}
+
+	[TestMethod]
+	public async Task Tree_NewMainItem_AppearsAtTheTop_AndEnterSavesIt()
+	{
+		var vm = await CreateTreeAsync();
+
+		vm.AddCommand.Execute( null );
+		var added = vm.Items.Single( c => c.CategoryId == 0 );
+		CollectionAssert.Contains( vm.CategoryTree, added );
+		added.CategoryName = "Verf";
+
+		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( added ) );
+		Assert.AreEqual( "Verf", _inserted.Single() );
+		Assert.AreEqual( "Verf", vm.SelectedItem?.CategoryName );
+		Assert.IsTrue( vm.CategoryTree.Any( c => c.CategoryName == "Verf" ), "After the reload the tree holds the saved category." );
+	}
+
+	[TestMethod]
+	public async Task Tree_TheSameNameUnderAnotherParent_IsAllowed()
+	{
+		var vm = await CreateTreeAsync();
+		vm.SelectedItem = vm.Items.Single( c => c.CategoryId == 3 );
+		vm.AddSubCategoryCommand.Execute( null );
+		var added = vm.Items.Single( c => c.CategoryId == 0 );
+		added.CategoryName = "Balsa";
+
+		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( added ) );
+
+		Assert.AreEqual( "Balsa", _inserted.Single(), "Balsa under Lijm is another category than Balsa under Hout." );
+	}
+
+	[TestMethod]
+	public async Task Tree_TheSameNameUnderTheSameParent_SelectsTheExistingOne()
+	{
+		var vm = await CreateTreeAsync();
+		vm.SelectedItem = vm.Items.Single( c => c.CategoryId == 1 );
+		vm.AddSubCategoryCommand.Execute( null );
+		var added = vm.Items.Single( c => c.CategoryId == 0 );
+		added.CategoryName = "balsa";
+
+		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( added ) );
+
+		Assert.AreEqual( 0, _inserted.Count );
+		Assert.AreEqual( 2, vm.SelectedItem?.CategoryId );
+		CollectionAssert.DoesNotContain( vm.Items.Single( c => c.CategoryId == 1 ).Children, added );
+	}
+
+	[TestMethod]
+	public async Task Tree_NoSubItemUnderANewLine()
+	{
+		var vm = await CreateTreeAsync();
+		vm.AddCommand.Execute( null );
+
+		Assert.IsFalse( vm.AddSubCategoryCommand.CanExecute( null ), "A line that is not saved yet gets no sub items." );
 	}
 
 	private static async Task WaitUntilAsync( Func<bool> condition )
