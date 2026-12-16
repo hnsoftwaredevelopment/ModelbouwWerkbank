@@ -137,7 +137,8 @@ public class GridLayoutTests
 
 		await controller.ResetAsync();
 
-		Assert.IsTrue( grid.Layout.SameAs( Defaults ) );
+		Assert.IsTrue( grid.Layout.SameAs( controller.Defaults ) );
+		Assert.AreEqual( new GridSortState( "Code", false ), grid.Layout.Sort.Single(), "The standard layout is sorted on its first column (KAN-383)." );
 		var saved = GridLayoutSettings.FromJson( store.Saves.Last() );
 		Assert.IsNull( saved.Current, "The standard layout is stored as no layout." );
 		Assert.IsNull( saved.ActiveView );
@@ -154,7 +155,8 @@ public class GridLayoutTests
 
 		await controller.SelectViewAsync( "minimaal" );
 
-		Assert.IsTrue( grid.Layout.SameAs( settings.Views [ 0 ].Layout ) );
+		Assert.IsTrue( grid.Layout.Columns.SequenceEqual( settings.Views [ 0 ].Layout.Columns ) );
+		Assert.AreEqual( new GridSortState( "Name", false ), grid.Layout.Sort.Single(), "A view without sorting is sorted on its first visible column (KAN-383)." );
 		Assert.AreEqual( "Minimaal", GridLayoutSettings.FromJson( store.Saves.Last() ).ActiveView );
 		Assert.IsFalse( controller.IsViewModified );
 
@@ -382,6 +384,75 @@ public class GridLayoutTests
 
 		chooser.RestoreDefaultCommand.Execute( null );
 		Assert.IsTrue( chooser.BuildLayout().Columns.All( c => c.Width == null ), "The standard layout has no own widths." );
+	}
+
+	// ---- KAN-383: default sorting on the first visible column ----
+
+	[TestMethod]
+	public void DefaultSort_WithoutSorting_SortsAscendingOnTheFirstVisibleSortableColumn()
+	{
+		var layout = Layout( ("Code", false), ("Name", true), ("Brand", true) );
+
+		Assert.AreEqual( new GridSortState( "Name", false ), GridLayoutMerger.WithDefaultSort( layout, _ => true ).Sort.Single(),
+			"A hidden column is skipped." );
+		Assert.AreEqual( new GridSortState( "Brand", false ), GridLayoutMerger.WithDefaultSort( layout, n => n != "Name" ).Sort.Single(),
+			"A column that cannot be sorted is skipped." );
+		Assert.AreEqual( 0, layout.Sort.Count, "The layout passed in is not changed." );
+	}
+
+	[TestMethod]
+	public void DefaultSort_KeepsAnOwnSorting_AndCanFindNoColumn()
+	{
+		var own = Layout( ("Code", true), ("Name", true) );
+		own.Sort.Add( new GridSortState( "Name", true ) );
+		Assert.AreEqual( new GridSortState( "Name", true ), GridLayoutMerger.WithDefaultSort( own, _ => true ).Sort.Single(),
+			"Sorting from the XAML or from the user stays." );
+
+		Assert.AreEqual( 0, GridLayoutMerger.WithDefaultSort( Layout( ("Code", true) ), _ => false ).Sort.Count,
+			"Without a sortable column the list stays unsorted." );
+	}
+
+	[TestMethod]
+	public async Task Controller_DefaultSort_FirstUse_AndOldStoredLayoutWithoutSorting()
+	{
+		var (first, firstGrid, _) = Controller( null );
+		await first.LoadAsync();
+		Assert.AreEqual( new GridSortState( "Code", false ), firstGrid.Layout.Sort.Single(), "First use: sorted on the first column." );
+		Assert.IsFalse( first.IsModified, "The default sorting is part of the standard layout." );
+
+		// A layout stored before KAN-383 (the user moved a column, nothing sorted): sorted on its own first column
+		var old = new GridLayoutSettings { Current = Layout( ("Name", true), ("Code", true), ("Brand", false), ("Used", true) ) };
+		var (controller, grid, _) = Controller( old );
+		await controller.LoadAsync();
+		Assert.AreEqual( new GridSortState( "Name", false ), grid.Layout.Sort.Single() );
+	}
+
+	[TestMethod]
+	public async Task Controller_UserSorting_IsStoredAndComesBack()
+	{
+		var (controller, grid, store) = Controller( null );
+		await controller.LoadAsync();
+
+		grid.Layout = grid.Layout.Copy();
+		grid.Layout.Sort.Clear();
+		grid.Layout.Sort.Add( new GridSortState( "Used", true ) );
+		controller.OnGridChanged();
+		await store.Idle();
+
+		var (again, againGrid, _) = Controller( GridLayoutSettings.FromJson( store.Saves.Last() ) );
+		await again.LoadAsync();
+		Assert.AreEqual( new GridSortState( "Used", true ), againGrid.Layout.Sort.Single(), "The next time the list opens, it is sorted as last used." );
+	}
+
+	[TestMethod]
+	public async Task Controller_WithoutStore_StillShowsTheDefaultSorting()
+	{
+		var grid = new FakeGrid { Layout = Defaults.Copy() };
+		var controller = new GridLayoutController( "Products", grid, null, false );
+
+		await controller.LoadAsync();
+
+		Assert.AreEqual( new GridSortState( "Code", false ), grid.Layout.Sort.Single() );
 	}
 
 	private sealed class FakeColumn( string name ) : DependencyObject
