@@ -5532,6 +5532,9 @@ PowerShell:
   <data name="TimeRegistrationStatHours" xml:space="preserve">
     <value>Stunden</value>
   </data>
+  <data name="TimeRegistrationStatStartDate" xml:space="preserve">
+    <value>Startdatum</value>
+  </data>
   <data name="TimeRegistrationStatMaterials" xml:space="preserve">
     <value>Material</value>
   </data>

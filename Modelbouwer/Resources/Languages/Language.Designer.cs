@@ -16459,6 +16459,14 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to Startdatum.
+        /// </summary>
+        public static string TimeRegistrationStatStartDate {
+            get {
+                return ResourceManager.GetString("TimeRegistrationStatStartDate", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Materialen.
         /// </summary>
         public static string TimeRegistrationStatMaterials {

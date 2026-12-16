@@ -55,6 +55,12 @@ public static class DatabaseValueConverter
 			? DateOnly.MinValue
 			: DateOnly.FromDateTime( Convert.ToDateTime( value ) );
 
+	/// <summary>A date that may be empty: database NULL stays null instead of 01-01-0001 (CodeRabbit, PR #94).</summary>
+	public static DateOnly? GetNullableDateOnly( object value ) =>
+		value == null || value == DBNull.Value
+			? null
+			: DateOnly.FromDateTime( Convert.ToDateTime( value ) );
+
 	public static TimeOnly GetTimeOnly( object value ) =>
 		value == null || value == DBNull.Value
 		? TimeOnly.MinValue
