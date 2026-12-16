@@ -23,6 +23,7 @@
         ExcelExportClick="ButtonExcelExport"
         ImportClick="ButtonImport"
         NewButtonToolTip="{x:Static language:Language.toolbarButtonActionNewRoot}"
+        InlineEditing="True"
         PageTitle="{x:Static language:Language.navigation_Resources_SubItem_Worktype_Label}"
         SearchPlaceholder="{x:Static language:Language.SearchTreeTag}"
         ShowCount="False"
@@ -61,23 +62,12 @@
             </Button>
         </controls:MasterDataPage.NewToolbar>
 
-        <controls:MasterDataPage.Detail>
-            <StackPanel>
-                <StackPanel Style="{StaticResource App.Field}">
-                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataWorkTypeEntryFieldName}" />
-                    <TextBox
-                        AutomationProperties.Name="{x:Static language:Language.metadataWorkTypeEntryFieldName}"
-                        Style="{StaticResource App.TextBox}"
-                        Tag="{x:Static language:Language.metadataWorkTypeEntryFieldNameTag}"
-                        Text="{Binding SelectedItem.WorktypeName, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        ToolTip="{x:Static language:Language.metadataWorkTypeEntryFieldNameTooltip}" />
-                </StackPanel>            </StackPanel>
-        </controls:MasterDataPage.Detail>
-
         <syncfusion:SfTreeGrid
             AllowSorting="True"
             x:Name="SfGridTree"
             helpers:GridColumns.Key="WorkTypes"
+            helpers:InlineEdit.Column="WorktypeName"
+            helpers:InlineEdit.SubItemCommand="{Binding AddSubWorkTypeCommand}"
             AllowResizingColumns="True"
             hlp:TreeGridDragMove.IsEnabled="True"
             AllowFiltering="True"
@@ -97,9 +87,26 @@
             SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
             <syncfusion:SfTreeGrid.Columns>
-                <syncfusion:TreeGridTextColumn
-                    HeaderText="{x:Static language:Language.metadataWorkTypeEntryFieldName}"
-                    MappingName="WorktypeName" />
+                <!-- KAN-384: the name is typed in the tree itself (+, new sub item, Rename, F2, double click) -->
+                <syncfusion:TreeGridTemplateColumn HeaderText="{x:Static language:Language.metadataWorkTypeEntryFieldName}" MappingName="WorktypeName">
+                    <syncfusion:TreeGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Margin="4,0" VerticalAlignment="Center" Text="{Binding WorktypeName}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </syncfusion:TreeGridTemplateColumn.CellTemplate>
+                    <syncfusion:TreeGridTemplateColumn.EditTemplate>
+                        <DataTemplate>
+                            <TextBox
+                                syncfusion:FocusManagerHelper.FocusedElement="True"
+                                AutomationProperties.Name="{x:Static language:Language.metadataWorkTypeEntryFieldName}"
+                                MaxLength="150"
+                                Style="{StaticResource App.TextBox}"
+                                Tag="{x:Static language:Language.metadataWorkTypeEntryFieldNameTag}"
+                                Text="{Binding WorktypeName, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="{x:Static language:Language.metadataWorkTypeEntryFieldNameTooltip}" />
+                        </DataTemplate>
+                    </syncfusion:TreeGridTemplateColumn.EditTemplate>
+                </syncfusion:TreeGridTemplateColumn>
 
                 <syncfusion:TreeGridTextColumn
                     HeaderText="ID"

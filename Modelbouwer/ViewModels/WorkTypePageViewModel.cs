@@ -50,7 +50,7 @@ public partial class WorkTypePageViewModel : EntityPageViewModel<WorkTypeModel>
 	{
 		_dataService = dataService;
 
-		AddSubWorkTypeCommand = new RelayCommand( AddSubWorkType, () => SelectedItem != null );
+		AddSubWorkTypeCommand = new RelayCommand( AddSubWorkType, () => SelectedItem is { WorktypeId: > 0 } );
 
 		ExpandCommand = new DelegateCommand<object>( ExpandExecute );
 		CollapseCommand = new DelegateCommand<object>( CollapseExecute );
@@ -178,19 +178,40 @@ public partial class WorkTypePageViewModel : EntityPageViewModel<WorkTypeModel>
 		AfterTreeRebuild?.Invoke();
 	}
 
+	/// <summary>A new work type under the selected one, typed in the tree itself (KAN-384).</summary>
 	private void AddSubWorkType()
 	{
-		if ( SelectedItem == null )
+		if ( SelectedItem is not { WorktypeId: > 0 } parent )
 			return;
 
-		var newWorkType = new WorkTypeModel
-		{
-			WorktypeName = string.Empty,
-			ParentId = SelectedItem.WorktypeId
-		};
+		AddNewItem( () => new WorkTypeModel { WorktypeId = 0, WorktypeName = string.Empty, ParentId = parent.WorktypeId } );
+	}
 
-		SelectedItem.Children.Add( newWorkType );
-		SelectedItem = newWorkType;
+	// KAN-384: a work type is only a name; added and renamed in the tree itself
+	protected override bool UsesInlineEdit => true;
+	/// <summary>The duplicate found when adding is shown again when the search hides it (CodeRabbit, PR #93).</summary>
+	protected override bool IsShownBySearch( WorkTypeModel item ) => FilterRecords( item );
+	protected override string? GetInlineName( WorkTypeModel item ) => item.WorktypeName;
+	protected override void SetInlineName( WorkTypeModel item, string? name ) => item.WorktypeName = name ?? string.Empty;
+
+	/// <summary>Names only have to differ under the same parent (WorkTypeService.NameExistsAsync).</summary>
+	protected override bool InSameNameGroup( WorkTypeModel item, WorkTypeModel other ) =>
+		( item.ParentId ?? 0 ) == ( other.ParentId ?? 0 );
+
+	protected override void ShowNewItem( WorkTypeModel item )
+	{
+		if ( item.ParentId is > 0 && Items.FirstOrDefault( w => w.WorktypeId == item.ParentId ) is { } parent )
+			parent.Children.Add( item );
+		else
+			WorkTypeTree.Add( item );
+	}
+
+	protected override void HideNewItem( WorkTypeModel item )
+	{
+		if ( item.ParentId is > 0 && Items.FirstOrDefault( w => w.WorktypeId == item.ParentId ) is { } parent )
+			parent.Children.Remove( item );
+		else
+			WorkTypeTree.Remove( item );
 	}
 
 	#region Filtering
@@ -199,7 +220,8 @@ public partial class WorkTypePageViewModel : EntityPageViewModel<WorkTypeModel>
 		if ( o is not WorkTypeModel worktype )
 			return false;
 
-		if ( string.IsNullOrWhiteSpace( SearchText ) )
+		// A new work type being typed in the tree stays visible, whatever the search (KAN-384)
+		if ( string.IsNullOrWhiteSpace( SearchText ) || worktype.WorktypeId == 0 )
 			return true;
 
 		if ( worktype.WorktypeName?

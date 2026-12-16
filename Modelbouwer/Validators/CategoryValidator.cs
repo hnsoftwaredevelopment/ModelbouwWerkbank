@@ -21,7 +21,7 @@ public class CategoryValidator : IEntityValidator<CategoryModel>
 		{
 			result.Errors.Add( Lang.ExportValidationMessageNameRequirered );
 		}
-		else if ( category.CategoryName.Length > 100 )
+		else if ( category.CategoryName.Length > 55 ) // the database column (CodeRabbit, PR #93)
 		{
 			result.Errors.Add( Lang.ExportValidationMessageNameLength );
 		}

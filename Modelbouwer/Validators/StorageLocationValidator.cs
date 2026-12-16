@@ -17,7 +17,7 @@ public class StorageLocationValidator : IEntityValidator<StorageLocationModel>
 		{
 			result.Errors.Add( Lang.ExportValidationMessageNameRequirered );
 		}
-		else if ( storagelocation.StorageName.Length > 400 )
+		else if ( storagelocation.StorageName.Length > 150 ) // the database column (CodeRabbit, PR #93)
 		{
 			result.Errors.Add( Lang.ExportValidationMessageNameLength );
 		}

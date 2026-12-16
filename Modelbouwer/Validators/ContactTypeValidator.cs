@@ -21,7 +21,7 @@ namespace Modelbouwer.Validators
 			{
 				result.Errors.Add( Lang.ExportValidationMessageNameRequirered );
 			}
-			else if ( contacttype.ContactTypeName.Length > 100 )
+			else if ( contacttype.ContactTypeName.Length > 50 ) // the database column (CodeRabbit, PR #93)
 			{
 				result.Errors.Add( Lang.ExportValidationMessageNameLength );
 			}

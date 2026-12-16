@@ -5766,4 +5766,25 @@ PowerShell:
   <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
     <value>Name of the view, for example Short list. Save as view keeps it at once.</value>
   </data>
+  <data name="toolbarButtonActionRename" xml:space="preserve">
+    <value>Rename selected line (F2)</value>
+  </data>
+  <data name="InlineEditNameExists" xml:space="preserve">
+    <value>&apos;{0}&apos; already exists. Choose another name, or press Escape to cancel.</value>
+  </data>
+  <data name="ContextMenuAddItem" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="ContextMenuAddRoot" xml:space="preserve">
+    <value>Add main item</value>
+  </data>
+  <data name="ContextMenuAddSub" xml:space="preserve">
+    <value>Add sub item</value>
+  </data>
+  <data name="ContextMenuRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ContextMenuDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
 </root>

@@ -21,7 +21,7 @@ public class UnitValidator : IEntityValidator<UnitModel>
 		{
 			result.Errors.Add( Lang.ExportValidationMessageNameRequirered );
 		}
-		else if ( unit.UnitName.Length > 100 )
+		else if ( unit.UnitName.Length > 25 ) // the database column (CodeRabbit, PR #93)
 		{
 			result.Errors.Add( Lang.ExportValidationMessageNameLength );
 		}

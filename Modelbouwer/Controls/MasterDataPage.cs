@@ -53,6 +53,13 @@ public class MasterDataPage : ContentControl
 	public static readonly DependencyProperty WideDetailProperty = DependencyProperty.Register( nameof( WideDetail ), typeof( bool ), typeof( MasterDataPage ), new PropertyMetadata( false ) );
 	public bool WideDetail { get => (bool)GetValue( WideDetailProperty ); set => SetValue( WideDetailProperty, value ); }
 
+	/// <summary>
+	/// KAN-384: items of this screen only have a name; they are added and renamed in the list itself (see
+	/// <see cref="Helpers.InlineEdit"/>). Hides the detail card and shows a Rename button before Delete.
+	/// </summary>
+	public static readonly DependencyProperty InlineEditingProperty = DependencyProperty.Register( nameof( InlineEditing ), typeof( bool ), typeof( MasterDataPage ), new PropertyMetadata( false ) );
+	public bool InlineEditing { get => (bool)GetValue( InlineEditingProperty ); set => SetValue( InlineEditingProperty, value ); }
+
 	/// <summary>Command of the "new" button; the style sets it to the screen's AddCommand.</summary>
 	public static readonly DependencyProperty NewCommandProperty = DependencyProperty.Register( nameof( NewCommand ), typeof( ICommand ), typeof( MasterDataPage ) );
 	public ICommand? NewCommand { get => (ICommand?)GetValue( NewCommandProperty ); set => SetValue( NewCommandProperty, value ); }

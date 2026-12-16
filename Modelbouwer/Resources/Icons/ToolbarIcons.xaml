@@ -557,4 +557,38 @@
     </DrawingGroup>
     <DrawingImage x:Key="bulkedit" Drawing="{StaticResource bulkeditDrawingGroup}" />
     <!--#endregion-->
+
+    <!--#region Rename Icon (KAN-384): a text field with a cursor and a pencil -->
+    <DrawingGroup x:Key="renameDrawingGroup" ClipGeometry="M0,0 V20 H20 V0 H0 Z">
+        <DrawingGroup Transform="0.952,0,0,0.952,0,0">
+            <GeometryDrawing Brush="#FFFFFFFF" Geometry="M0.9,5.5 H16 V13.5 H0.9 Z">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF000080" Thickness="1.1" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M3.2,8.5 H7.5 M3.2,10.8 H6">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF000080" Thickness="1" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M9.5,7.5 V11.8 M8.5,7.5 H10.5 M8.5,11.8 H10.5">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF000080" Thickness="0.9" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#FFF5A623" Geometry="M18.6,9.2 L20.8,11.4 L13.2,19 L10.4,19.6 L11,16.8 Z">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF7A4A00" LineJoin="Round" Thickness="0.7" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Geometry="M17.2,10.6 L19.4,12.8">
+                <GeometryDrawing.Pen>
+                    <Pen Brush="#FF7A4A00" Thickness="0.7" />
+                </GeometryDrawing.Pen>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#FF3B2A12" Geometry="M11,16.8 L10.4,19.6 L13.2,19 Z" />
+        </DrawingGroup>
+    </DrawingGroup>
+    <DrawingImage x:Key="rename" Drawing="{StaticResource renameDrawingGroup}" />
+    <!--#endregion-->
 </ResourceDictionary>

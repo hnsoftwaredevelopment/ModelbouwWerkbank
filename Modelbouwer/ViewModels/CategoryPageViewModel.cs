@@ -50,7 +50,7 @@ public partial class CategoryPageViewModel : EntityPageViewModel<CategoryModel>
 	{
 		_dataService = dataService;
 
-		AddSubCategoryCommand = new RelayCommand( AddSubCategory, () => SelectedItem != null );
+		AddSubCategoryCommand = new RelayCommand( AddSubCategory, () => SelectedItem is { CategoryId: > 0 } );
 
 		ExpandCommand = new DelegateCommand<object>( ExpandExecute );
 		CollapseCommand = new DelegateCommand<object>( CollapseExecute );
@@ -180,19 +180,40 @@ public partial class CategoryPageViewModel : EntityPageViewModel<CategoryModel>
 		AfterTreeRebuild?.Invoke();
 	}
 
+	/// <summary>A new category under the selected one, typed in the tree itself (KAN-384).</summary>
 	private void AddSubCategory()
 	{
-		if ( SelectedItem == null )  // Changed from SelectedCategory
+		if ( SelectedItem is not { CategoryId: > 0 } parent )
 			return;
 
-		var newCategory = new CategoryModel
-		{
-			CategoryName = string.Empty,
-			ParentId = SelectedItem.CategoryId  // Changed from SelectedCategory
-		};
+		AddNewItem( () => new CategoryModel { CategoryId = 0, CategoryName = string.Empty, ParentId = parent.CategoryId } );
+	}
 
-		SelectedItem.Children.Add( newCategory );  // Changed from SelectedCategory
-		SelectedItem = newCategory;  // Changed from SelectedCategory
+	// KAN-384: a category is only a name; added and renamed in the tree itself
+	protected override bool UsesInlineEdit => true;
+	/// <summary>The duplicate found when adding is shown again when the search hides it (CodeRabbit, PR #93).</summary>
+	protected override bool IsShownBySearch( CategoryModel item ) => FilterRecords( item );
+	protected override string? GetInlineName( CategoryModel item ) => item.CategoryName;
+	protected override void SetInlineName( CategoryModel item, string? name ) => item.CategoryName = name ?? string.Empty;
+
+	/// <summary>Names only have to differ under the same parent (CategoryService.NameExistsAsync).</summary>
+	protected override bool InSameNameGroup( CategoryModel item, CategoryModel other ) =>
+		( item.ParentId ?? 0 ) == ( other.ParentId ?? 0 );
+
+	protected override void ShowNewItem( CategoryModel item )
+	{
+		if ( item.ParentId is > 0 && Items.FirstOrDefault( c => c.CategoryId == item.ParentId ) is { } parent )
+			parent.Children.Add( item );
+		else
+			CategoryTree.Add( item );
+	}
+
+	protected override void HideNewItem( CategoryModel item )
+	{
+		if ( item.ParentId is > 0 && Items.FirstOrDefault( c => c.CategoryId == item.ParentId ) is { } parent )
+			parent.Children.Remove( item );
+		else
+			CategoryTree.Remove( item );
 	}
 
 	#region Filtering
@@ -201,7 +222,8 @@ public partial class CategoryPageViewModel : EntityPageViewModel<CategoryModel>
 		if ( o is not CategoryModel category )
 			return false;
 
-		if ( string.IsNullOrWhiteSpace( SearchText ) )
+		// A new category being typed in the tree stays visible, whatever the search (KAN-384)
+		if ( string.IsNullOrWhiteSpace( SearchText ) || category.CategoryId == 0 )
 			return true;
 
 		if ( category.CategoryName?

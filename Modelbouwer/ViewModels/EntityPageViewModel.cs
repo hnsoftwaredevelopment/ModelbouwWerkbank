@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Modelbouwer.ViewModels;
 
-public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IExcelExportSource<T>, ILeaveGuard
+public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IExcelExportSource<T>, ILeaveGuard, IInlineEditSource
 {
 	protected readonly IEntityValidator<T> Validator;
 	private readonly IWhereUsedService? _whereUsedService;
@@ -88,7 +88,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	{
 		// Only a save that succeeded may leave: a refused save keeps the changes and shows why, so the user stays to
 		// correct them. Not read from HasUnsavedChanges, which a row selection during the save can reset (PR #74).
-		if ( await TrySaveAsync( CancellationToken.None ) )
+		if ( await TrySaveAsync( SelectedItem, CancellationToken.None ) )
 			continueLeaving();
 	}
 
@@ -237,6 +237,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	// Commands
 	// -----------------------------
 	public IRelayCommand AddCommand => _addCommand ??= new RelayCommand( Add );
+	public IRelayCommand RenameCommand => _renameCommand ??= new RelayCommand( Rename, CanRename );
 	public IAsyncRelayCommand DeleteCommand => _deleteCommand ??= new AsyncRelayCommand( DeleteCommandAsync, CanDelete );
 	public IAsyncRelayCommand SaveCommand => _saveCommand ??= new AsyncRelayCommand( SaveAsync, CanSave );
 	public IAsyncRelayCommand ReloadCommand => _reloadCommand ??= new AsyncRelayCommand( cancellationToken => ReloadAsync( cancellationToken ) );
@@ -244,6 +245,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	public IRelayCommand ClearSearchCommand => _clearSearchCommand ??= new RelayCommand( () => SearchText = string.Empty );
 
 	private IRelayCommand? _addCommand;
+	private IRelayCommand? _renameCommand;
 	private IAsyncRelayCommand? _deleteCommand;
 	private IAsyncRelayCommand? _saveCommand;
 	private IAsyncRelayCommand? _reloadCommand;
@@ -270,6 +272,11 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 			newNpc.PropertyChanged += Item_PropertyChanged;
 
 		HasUnsavedChanges = false;
+
+		// A name that was refused stays marked when the list selects its line again to open the cell (CodeRabbit, PR #93)
+		if ( newValue != null && _inlineOriginalNames.TryGetValue( newValue, out var original )
+			&& !string.Equals( GetInlineName( newValue ), original, StringComparison.Ordinal ) )
+			HasUnsavedChanges = true;
 	}
 
 	private void Item_PropertyChanged( object? sender, PropertyChangedEventArgs e )
@@ -286,42 +293,238 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	// -----------------------------
 	// Default implementations
 	// -----------------------------
-	private void Add()
+	private void Add() => AddNewItem( CreateNewItem );
+
+	/// <summary>
+	/// Adds a new item and selects it; on a screen with <see cref="UsesInlineEdit"/> the list opens its name. While a new
+	/// item is not saved yet, that one is selected again instead of adding a second one. The tree screens use this for
+	/// "new sub item" as well (KAN-384).
+	/// </summary>
+	protected void AddNewItem( Func<T> create )
 	{
 		var existing = Items.FirstOrDefault(i => GetId(i) == 0);
 		if ( existing != null )
 		{
 			SelectedItem = existing;
+			if ( UsesInlineEdit )
+				InlineEditRequested?.Invoke( this, existing );
 			return;
 		}
 
-		var item = CreateNewItem();
+		_selectionBeforeAdd = SelectedItem;
+		var item = create();
 		Items.Add( item );
+		ShowNewItem( item );
 		SelectedItem = item;
 
 		HasUnsavedChanges = true;
+		if ( UsesInlineEdit && item is not null )
+			InlineEditRequested?.Invoke( this, item );
 	}
 
-	private Task SaveAsync( CancellationToken cancellationToken ) => TrySaveAsync( cancellationToken );
+	/// <summary>Puts a new item where the list shows it; the tree screens place it under its parent (KAN-384).</summary>
+	protected virtual void ShowNewItem( T item ) { }
 
-	/// <summary>Validates and saves the selected item; true only when it was saved.</summary>
-	private async Task<bool> TrySaveAsync( CancellationToken cancellationToken )
+	/// <summary>Takes a new item that is not saved away from where <see cref="ShowNewItem"/> put it.</summary>
+	protected virtual void HideNewItem( T item ) { }
+
+	/// <summary>
+	/// Two items whose names must differ. All items of a flat list; in the tree screens only items under the same parent,
+	/// as the database checks it (KAN-384).
+	/// </summary>
+	protected virtual bool InSameNameGroup( T item, T other ) => true;
+
+	// -----------------------------
+	// Adding and renaming in the list itself (KAN-384)
+	// -----------------------------
+
+	/// <summary>True for a screen whose items only have a name: added and renamed in the list, without a detail panel.</summary>
+	protected virtual bool UsesInlineEdit => false;
+
+	/// <summary>The name of an item, edited in the list. Only used when <see cref="UsesInlineEdit"/> is true.</summary>
+	protected virtual string? GetInlineName( T item ) => null;
+
+	/// <summary>Sets the name of an item. Only used when <see cref="UsesInlineEdit"/> is true.</summary>
+	protected virtual void SetInlineName( T item, string? name ) { }
+
+	public event EventHandler<object>? InlineEditRequested;
+
+	/// <summary>
+	/// True when the search shows this item. A duplicate that the search hides is shown again before it is selected
+	/// (CodeRabbit, PR #93). The screens pass their own list filter.
+	/// </summary>
+	protected virtual bool IsShownBySearch( T item ) =>
+		string.IsNullOrWhiteSpace( SearchText )
+		|| GetInlineName( item )?.Contains( SearchText, StringComparison.CurrentCultureIgnoreCase ) == true;
+
+	private T? _selectionBeforeAdd;
+
+	// The name of each item from before its edit started. Per item, so a commit that runs late (the list asks for it
+	// on the background) still knows its own original after the next row has started an edit (CodeRabbit, PR #93).
+	private readonly Dictionary<object, string?> _inlineOriginalNames = new( ReferenceEqualityComparer.Instance );
+
+	private bool CanRename() => UsesInlineEdit && SelectedItem is { } item && GetId( item ) != 0 && !IsSaving;
+
+	private void Rename()
+	{
+		if ( CanRename() && SelectedItem is { } item )
+			InlineEditRequested?.Invoke( this, item );
+	}
+
+	void IInlineEditSource.BeginInlineEdit( object item )
+	{
+		if ( item is not T typed )
+			return;
+
+		// The cell opens again after a refused name: the name from before the first edit stays the one to restore
+		_inlineOriginalNames.TryAdd( typed, GetInlineName( typed ) );
+	}
+
+	Task<bool> IInlineEditSource.CommitInlineEditAsync( object item ) =>
+		item is T typed ? CommitInlineEditAsync( typed, CancellationToken.None ) : Task.FromResult( true );
+
+	void IInlineEditSource.CancelInlineEdit( object item )
+	{
+		if ( item is T typed )
+			CancelInlineEdit( typed );
+	}
+
+	ICommand IInlineEditSource.AddCommand => AddCommand;
+	ICommand IInlineEditSource.RenameCommand => RenameCommand;
+	ICommand IInlineEditSource.DeleteCommand => DeleteCommand;
+
+	/// <summary>
+	/// Enter in the name cell. An empty name cancels. A new item with the name of an existing one is not added: the
+	/// existing one is selected. A rename to an existing name keeps the cell open with a message. Otherwise the item is
+	/// saved as usual (validation, reload, the saved item selected). True when the edit is done.
+	/// </summary>
+	internal async Task<bool> CommitInlineEditAsync( T item, CancellationToken cancellationToken )
+	{
+		var isNew = GetId( item ) == 0;
+		var editing = _inlineOriginalNames.TryGetValue( item!, out var original );
+
+		// A late end-edit after Escape or after a finished edit: the item is no longer being edited
+		if ( !isNew && !editing && !HasUnsavedChanges )
+			return true;
+
+		var name = GetInlineName( item )?.Trim();
+
+		if ( string.IsNullOrEmpty( name ) )
+		{
+			CancelInlineEdit( item );
+			return true;
+		}
+
+		if ( !isNew && string.Equals( name, original?.Trim(), StringComparison.Ordinal ) )
+		{
+			// Only spaces added: the list shows the name as it is in the database again (CodeRabbit, PR #93)
+			if ( editing && !string.Equals( GetInlineName( item ), original, StringComparison.Ordinal ) )
+				SetInlineName( item, original );
+
+			EndInlineEdit( item );
+			HasUnsavedChanges = false;
+			return true;
+		}
+
+		var duplicate = Items.FirstOrDefault( i => !ReferenceEquals( i, item ) && InSameNameGroup( item, i )
+			&& string.Equals( GetInlineName( i )?.Trim(), name, StringComparison.CurrentCultureIgnoreCase ) );
+		if ( duplicate != null )
+		{
+			if ( isNew )
+			{
+				// Herbert (KAN-384): adding a name that exists cancels the new line and selects the existing one
+				RemoveNewItem( item );
+
+				// The existing one may be hidden by the search: show it before selecting it (CodeRabbit, PR #93)
+				if ( !IsShownBySearch( duplicate ) )
+					SearchText = string.Empty;
+
+				SelectedItem = duplicate;
+				return true;
+			}
+
+			ShowMessage( string.Format( CultureInfo.CurrentCulture, Lang.InlineEditNameExists, name ), MessageBoxImage.Information );
+			return false;
+		}
+
+		SetInlineName( item, name );
+		SelectedItem = item;
+		if ( !await TrySaveAsync( item, cancellationToken ) )
+		{
+			// Not saved: leaving the screen warns about it until Escape or a save that works (CodeRabbit, PR #93)
+			HasUnsavedChanges = true;
+			return false;
+		}
+
+		// A saved name the search does not match would vanish from the list: show it (Herbert's test, PR #93)
+		if ( SelectedItem is { } saved && !IsShownBySearch( saved ) )
+			SearchText = string.Empty;
+
+		EndInlineEdit( item );
+		return true;
+	}
+
+	/// <summary>Escape in the name cell: a new item disappears, a renamed item gets its old name back.</summary>
+	internal void CancelInlineEdit( T item )
+	{
+		if ( GetId( item ) == 0 )
+			RemoveNewItem( item );
+		else if ( _inlineOriginalNames.TryGetValue( item!, out var original ) )
+			SetInlineName( item, original );
+
+		EndInlineEdit( item );
+		HasUnsavedChanges = false;
+	}
+
+	private void RemoveNewItem( T item )
+	{
+		HideNewItem( item );
+		Items.Remove( item );
+		var before = _selectionBeforeAdd;
+		SelectedItem = before != null && Items.Contains( before ) ? before : Items.FirstOrDefault();
+		EndInlineEdit( item );
+		HasUnsavedChanges = false;
+	}
+
+	private void EndInlineEdit( T item )
+	{
+		_inlineOriginalNames.Remove( item! );
+		_selectionBeforeAdd = default;
+	}
+
+	private Task SaveAsync( CancellationToken cancellationToken ) => TrySaveAsync( SelectedItem, cancellationToken );
+
+	/// <summary>Validates and saves an item, normally the selected one; true only when it was saved.</summary>
+	private async Task<bool> TrySaveAsync( T? item, CancellationToken cancellationToken )
 	{
 		if ( IsSaving )
 			return false;
 
-		if ( SelectedItem == null )
+		if ( item == null )
 			return false;
 
 		// The selection can change or clear while the save runs; keep working on the item being saved.
-		var saving = SelectedItem;
+		var saving = item;
 
 		// Busy from the validation on (it can query the database), so a second save of a new item cannot slip in
 		// and insert it twice (CodeRabbit, PR #74)
 		IsSaving = true;
 		try
 		{
-			var validation = await Validator.ValidateAsync( saving, cancellationToken );
+			ValidationResult validation;
+			try
+			{
+				validation = await Validator.ValidateAsync( saving, cancellationToken );
+			}
+			catch ( Exception ex ) when ( ex is not OperationCanceledException )
+			{
+				// The validation asks the database whether the name exists; without a connection nothing was saved.
+				// Show it and keep the changes, so the name can be saved again (CodeRabbit, PR #93)
+				Debug.WriteLine( $"Validation failed: {ex}" );
+				ShowMessage( $"{Lang.generalSaveFailedMessage}\n\n{ex.Message}", MessageBoxImage.Error );
+				return false;
+			}
+
 			if ( !validation.IsValid )
 			{
 				ShowMessage( string.Join( "\n", validation.Errors ), MessageBoxImage.Error );
@@ -350,7 +553,17 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 
 			// The reload selects the first item; the item just saved stays selected instead (KAN-90).
 			var savedId = GetId( saving );
-			await ReloadAsync( cancellationToken );
+			try
+			{
+				await ReloadAsync( cancellationToken );
+			}
+			catch ( Exception ex ) when ( ex is not OperationCanceledException )
+			{
+				// Saved, only the list could not be read again: that is no failed save (CodeRabbit, PR #93)
+				Debug.WriteLine( $"Reload after save failed: {ex}" );
+				ShowMessage( $"{Lang.ProductBulkEditReloadFailed}\n\n{ex.Message}", MessageBoxImage.Warning );
+			}
+
 			if ( savedId != 0 && Items.FirstOrDefault( i => GetId( i ) == savedId ) is { } saved )
 				SelectedItem = saved;
 		}
@@ -373,11 +586,13 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	private void NotifySaveCommandsCanExecuteChanged()
 	{
 		_saveCommand?.NotifyCanExecuteChanged();
+		_renameCommand?.NotifyCanExecuteChanged();
 	}
 
 	private void NotifyDeleteCommandsCanExecuteChanged()
 	{
 		_deleteCommand?.NotifyCanExecuteChanged();
+		_renameCommand?.NotifyCanExecuteChanged();
 	}
 
 	protected Task ReloadAsync() => ReloadAsync( CancellationToken.None );
