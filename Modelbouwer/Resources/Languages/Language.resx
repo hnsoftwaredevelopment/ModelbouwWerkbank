@@ -5766,4 +5766,25 @@ PowerShell:
   <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
     <value>Naam van de weergave, bijvoorbeeld Minimale lijst. Opslaan als weergave bewaart hem meteen.</value>
   </data>
+  <data name="toolbarButtonActionRename" xml:space="preserve">
+    <value>Geselecteerde regel hernoemen (F2)</value>
+  </data>
+  <data name="InlineEditNameExists" xml:space="preserve">
+    <value>&apos;{0}&apos; bestaat al. Kies een andere naam, of druk op Escape om te annuleren.</value>
+  </data>
+  <data name="ContextMenuAddItem" xml:space="preserve">
+    <value>Toevoegen</value>
+  </data>
+  <data name="ContextMenuAddRoot" xml:space="preserve">
+    <value>Hoofditem toevoegen</value>
+  </data>
+  <data name="ContextMenuAddSub" xml:space="preserve">
+    <value>Subitem toevoegen</value>
+  </data>
+  <data name="ContextMenuRename" xml:space="preserve">
+    <value>Hernoemen</value>
+  </data>
+  <data name="ContextMenuDelete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
 </root>

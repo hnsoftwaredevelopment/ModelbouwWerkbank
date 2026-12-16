@@ -5766,4 +5766,25 @@ PowerShell:
   <data name="ColumnChooserViewNameTooltip" xml:space="preserve">
     <value>Name der Ansicht, zum Beispiel Kurze Liste. Als Ansicht speichern speichert sie sofort.</value>
   </data>
+  <data name="toolbarButtonActionRename" xml:space="preserve">
+    <value>Ausgewählte Zeile umbenennen (F2)</value>
+  </data>
+  <data name="InlineEditNameExists" xml:space="preserve">
+    <value>&apos;{0}&apos; ist bereits vorhanden. Wählen Sie einen anderen Namen oder drücken Sie Escape zum Abbrechen.</value>
+  </data>
+  <data name="ContextMenuAddItem" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="ContextMenuAddRoot" xml:space="preserve">
+    <value>Hauptelement hinzufügen</value>
+  </data>
+  <data name="ContextMenuAddSub" xml:space="preserve">
+    <value>Unterelement hinzufügen</value>
+  </data>
+  <data name="ContextMenuRename" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="ContextMenuDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
 </root>

@@ -23,25 +23,15 @@
         DetailTitle="{Binding SelectedBrand.BrandName}"
         ExcelExportClick="ButtonExcelExport"
         ImportClick="ButtonImport"
+        InlineEditing="True"
         PageTitle="{x:Static language:Language.navigation_Resources_SubItem_Brand_Label}"
         Subtitle="{x:Static language:Language.metadataBrandHeaderSubtitle}">
 
-        <controls:MasterDataPage.Detail>
-            <StackPanel>
-                <StackPanel Style="{StaticResource App.Field}">
-                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataBrandEntryFieldName}" />
-                    <TextBox
-                        AutomationProperties.Name="{x:Static language:Language.metadataBrandEntryFieldName}"
-                        Style="{StaticResource App.TextBox}"
-                        Tag="{x:Static language:Language.metadataBrandEntryFieldNameTag}"
-                        Text="{Binding SelectedBrand.BrandName, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        ToolTip="{x:Static language:Language.metadataBrandEntryFieldNameTooltip}" />
-                </StackPanel>            </StackPanel>
-        </controls:MasterDataPage.Detail>
-
+        <!-- KAN-384: a brand is only a name; added (+) and renamed (F2, double click) in the list itself -->
         <syncfusion:SfDataGrid
             x:Name="SfDataGrid"
             helpers:GridColumns.Key="Brands"
+            helpers:InlineEdit.Column="BrandName"
             AllowResizingColumns="True"
             AllowDraggingColumns="True"
             AllowGrouping="True"
@@ -75,6 +65,18 @@
                                 Text="{Binding BrandName}" />
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
+                    <syncfusion:GridTemplateColumn.EditTemplate>
+                        <DataTemplate>
+                            <TextBox
+                                syncfusion:FocusManagerHelper.FocusedElement="True"
+                                AutomationProperties.Name="{x:Static language:Language.metadataBrandEntryFieldName}"
+                                MaxLength="100"
+                                Style="{StaticResource App.TextBox}"
+                                Tag="{x:Static language:Language.metadataBrandEntryFieldNameTag}"
+                                Text="{Binding BrandName, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="{x:Static language:Language.metadataBrandEntryFieldNameTooltip}" />
+                        </DataTemplate>
+                    </syncfusion:GridTemplateColumn.EditTemplate>
                 </syncfusion:GridTemplateColumn>
 
                 <!-- Used (KAN-149) -->

@@ -17082,5 +17082,68 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("ColumnChooserViewNameTooltip", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Geselecteerde regel hernoemen (F2).
+        /// </summary>
+        public static string toolbarButtonActionRename {
+            get {
+                return ResourceManager.GetString("toolbarButtonActionRename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to &apos;{0}&apos; bestaat al. Kies een andere naam, of druk op Escape om te annuleren..
+        /// </summary>
+        public static string InlineEditNameExists {
+            get {
+                return ResourceManager.GetString("InlineEditNameExists", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Toevoegen.
+        /// </summary>
+        public static string ContextMenuAddItem {
+            get {
+                return ResourceManager.GetString("ContextMenuAddItem", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hoofditem toevoegen.
+        /// </summary>
+        public static string ContextMenuAddRoot {
+            get {
+                return ResourceManager.GetString("ContextMenuAddRoot", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Subitem toevoegen.
+        /// </summary>
+        public static string ContextMenuAddSub {
+            get {
+                return ResourceManager.GetString("ContextMenuAddSub", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hernoemen.
+        /// </summary>
+        public static string ContextMenuRename {
+            get {
+                return ResourceManager.GetString("ContextMenuRename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Verwijderen.
+        /// </summary>
+        public static string ContextMenuDelete {
+            get {
+                return ResourceManager.GetString("ContextMenuDelete", resourceCulture);
+            }
+        }
     }
 }

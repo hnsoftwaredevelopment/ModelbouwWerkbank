@@ -59,7 +59,8 @@ public partial class BrandPageViewModel : EntityPageViewModel<BrandModel>
 		if ( obj is not BrandModel brand )
 			return false;
 
-		if ( string.IsNullOrWhiteSpace( SearchText ) )
+		// A new brand being typed in the list stays visible, whatever the search (KAN-384)
+		if ( string.IsNullOrWhiteSpace( SearchText ) || brand.BrandId == 0 )
 			return true;
 
 		return brand.BrandName?.Contains( SearchText, StringComparison.CurrentCultureIgnoreCase ) == true;
@@ -105,6 +106,11 @@ public partial class BrandPageViewModel : EntityPageViewModel<BrandModel>
 	protected override bool ShowsUsageCount => true;
 
 	protected override string GetDisplayName( BrandModel item ) => item.BrandName ?? string.Empty;
+
+	// KAN-384: a brand is only a name; added and renamed in the list
+	protected override bool UsesInlineEdit => true;
+	protected override string? GetInlineName( BrandModel item ) => item.BrandName;
+	protected override void SetInlineName( BrandModel item, string? name ) => item.BrandName = name ?? string.Empty;
 	protected override void SetId( BrandModel item, int id ) => item.BrandId = id;
 
 	protected override BrandModel CreateNewItem() => new()

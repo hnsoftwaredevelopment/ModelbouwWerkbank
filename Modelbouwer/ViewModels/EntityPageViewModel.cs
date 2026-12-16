@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Modelbouwer.ViewModels;
 
-public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IExcelExportSource<T>, ILeaveGuard
+public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IExcelExportSource<T>, ILeaveGuard, IInlineEditSource
 {
 	protected readonly IEntityValidator<T> Validator;
 	private readonly IWhereUsedService? _whereUsedService;
@@ -237,6 +237,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	// Commands
 	// -----------------------------
 	public IRelayCommand AddCommand => _addCommand ??= new RelayCommand( Add );
+	public IRelayCommand RenameCommand => _renameCommand ??= new RelayCommand( Rename, CanRename );
 	public IAsyncRelayCommand DeleteCommand => _deleteCommand ??= new AsyncRelayCommand( DeleteCommandAsync, CanDelete );
 	public IAsyncRelayCommand SaveCommand => _saveCommand ??= new AsyncRelayCommand( SaveAsync, CanSave );
 	public IAsyncRelayCommand ReloadCommand => _reloadCommand ??= new AsyncRelayCommand( cancellationToken => ReloadAsync( cancellationToken ) );
@@ -244,6 +245,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	public IRelayCommand ClearSearchCommand => _clearSearchCommand ??= new RelayCommand( () => SearchText = string.Empty );
 
 	private IRelayCommand? _addCommand;
+	private IRelayCommand? _renameCommand;
 	private IAsyncRelayCommand? _deleteCommand;
 	private IAsyncRelayCommand? _saveCommand;
 	private IAsyncRelayCommand? _reloadCommand;
@@ -292,14 +294,150 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 		if ( existing != null )
 		{
 			SelectedItem = existing;
+			if ( UsesInlineEdit )
+				InlineEditRequested?.Invoke( this, existing );
 			return;
 		}
 
+		_selectionBeforeAdd = SelectedItem;
 		var item = CreateNewItem();
 		Items.Add( item );
 		SelectedItem = item;
 
 		HasUnsavedChanges = true;
+		if ( UsesInlineEdit && item is not null )
+			InlineEditRequested?.Invoke( this, item );
+	}
+
+	// -----------------------------
+	// Adding and renaming in the list itself (KAN-384)
+	// -----------------------------
+
+	/// <summary>True for a screen whose items only have a name: added and renamed in the list, without a detail panel.</summary>
+	protected virtual bool UsesInlineEdit => false;
+
+	/// <summary>The name of an item, edited in the list. Only used when <see cref="UsesInlineEdit"/> is true.</summary>
+	protected virtual string? GetInlineName( T item ) => null;
+
+	/// <summary>Sets the name of an item. Only used when <see cref="UsesInlineEdit"/> is true.</summary>
+	protected virtual void SetInlineName( T item, string? name ) { }
+
+	public event EventHandler<object>? InlineEditRequested;
+
+	private T? _selectionBeforeAdd;
+	private T? _inlineItem;
+	private string? _inlineOriginalName;
+
+	private bool CanRename() => UsesInlineEdit && SelectedItem is { } item && GetId( item ) != 0 && !IsSaving;
+
+	private void Rename()
+	{
+		if ( CanRename() && SelectedItem is { } item )
+			InlineEditRequested?.Invoke( this, item );
+	}
+
+	void IInlineEditSource.BeginInlineEdit( object item )
+	{
+		if ( item is not T typed )
+			return;
+
+		// The cell opens again after a refused name: the name from before the first edit stays the one to restore
+		if ( ReferenceEquals( typed, _inlineItem ) )
+			return;
+
+		_inlineItem = typed;
+		_inlineOriginalName = GetInlineName( typed );
+	}
+
+	Task<bool> IInlineEditSource.CommitInlineEditAsync( object item ) =>
+		item is T typed ? CommitInlineEditAsync( typed, CancellationToken.None ) : Task.FromResult( true );
+
+	void IInlineEditSource.CancelInlineEdit( object item )
+	{
+		if ( item is T typed )
+			CancelInlineEdit( typed );
+	}
+
+	/// <summary>
+	/// Enter in the name cell. An empty name cancels. A new item with the name of an existing one is not added: the
+	/// existing one is selected. A rename to an existing name keeps the cell open with a message. Otherwise the item is
+	/// saved as usual (validation, reload, the saved item selected). True when the edit is done.
+	/// </summary>
+	internal async Task<bool> CommitInlineEditAsync( T item, CancellationToken cancellationToken )
+	{
+		var isNew = GetId( item ) == 0;
+
+		// A late end-edit after Escape: the item is no longer being edited and has its old name back
+		if ( !isNew && !ReferenceEquals( item, _inlineItem ) && !HasUnsavedChanges )
+			return true;
+
+		var name = GetInlineName( item )?.Trim();
+		var original = ReferenceEquals( item, _inlineItem ) ? _inlineOriginalName : null;
+
+		if ( string.IsNullOrEmpty( name ) )
+		{
+			CancelInlineEdit( item );
+			return true;
+		}
+
+		if ( !isNew && string.Equals( name, original?.Trim(), StringComparison.Ordinal ) )
+		{
+			EndInlineEdit();
+			HasUnsavedChanges = false;
+			return true;
+		}
+
+		var duplicate = Items.FirstOrDefault( i => !ReferenceEquals( i, item )
+			&& string.Equals( GetInlineName( i )?.Trim(), name, StringComparison.CurrentCultureIgnoreCase ) );
+		if ( duplicate != null )
+		{
+			if ( isNew )
+			{
+				// Herbert (KAN-384): adding a name that exists cancels the new line and selects the existing one
+				RemoveNewItem( item );
+				SelectedItem = duplicate;
+				return true;
+			}
+
+			ShowMessage( string.Format( CultureInfo.CurrentCulture, Lang.InlineEditNameExists, name ), MessageBoxImage.Information );
+			return false;
+		}
+
+		SetInlineName( item, name );
+		SelectedItem = item;
+		if ( !await TrySaveAsync( cancellationToken ) )
+			return false;
+
+		EndInlineEdit();
+		return true;
+	}
+
+	/// <summary>Escape in the name cell: a new item disappears, a renamed item gets its old name back.</summary>
+	internal void CancelInlineEdit( T item )
+	{
+		if ( GetId( item ) == 0 )
+			RemoveNewItem( item );
+		else if ( ReferenceEquals( item, _inlineItem ) )
+			SetInlineName( item, _inlineOriginalName );
+
+		EndInlineEdit();
+		HasUnsavedChanges = false;
+	}
+
+	private void RemoveNewItem( T item )
+	{
+		Items.Remove( item );
+		var before = _selectionBeforeAdd;
+		SelectedItem = before != null && Items.Contains( before ) ? before : Items.FirstOrDefault();
+		EndInlineEdit();
+		HasUnsavedChanges = false;
+	}
+
+	private void EndInlineEdit()
+	{
+		_inlineItem = default;
+		_inlineOriginalName = null;
+		_selectionBeforeAdd = default;
 	}
 
 	private Task SaveAsync( CancellationToken cancellationToken ) => TrySaveAsync( cancellationToken );
@@ -373,11 +511,13 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	private void NotifySaveCommandsCanExecuteChanged()
 	{
 		_saveCommand?.NotifyCanExecuteChanged();
+		_renameCommand?.NotifyCanExecuteChanged();
 	}
 
 	private void NotifyDeleteCommandsCanExecuteChanged()
 	{
 		_deleteCommand?.NotifyCanExecuteChanged();
+		_renameCommand?.NotifyCanExecuteChanged();
 	}
 
 	protected Task ReloadAsync() => ReloadAsync( CancellationToken.None );

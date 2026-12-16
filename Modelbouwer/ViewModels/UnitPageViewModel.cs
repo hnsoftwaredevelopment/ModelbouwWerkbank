@@ -59,7 +59,8 @@ public partial class UnitPageViewModel : EntityPageViewModel<UnitModel>
 		if ( obj is not UnitModel unit )
 			return false;
 
-		if ( string.IsNullOrWhiteSpace( SearchText ) )
+		// A new unit being typed in the list stays visible, whatever the search (KAN-384)
+		if ( string.IsNullOrWhiteSpace( SearchText ) || unit.UnitId == 0 )
 			return true;
 
 		return unit.UnitName?.Contains( SearchText, StringComparison.CurrentCultureIgnoreCase ) == true;
@@ -105,6 +106,11 @@ public partial class UnitPageViewModel : EntityPageViewModel<UnitModel>
 	protected override bool ShowsUsageCount => true;
 
 	protected override string GetDisplayName( UnitModel item ) => item.UnitName ?? string.Empty;
+
+	// KAN-384: a unit is only a name; added and renamed in the list
+	protected override bool UsesInlineEdit => true;
+	protected override string? GetInlineName( UnitModel item ) => item.UnitName;
+	protected override void SetInlineName( UnitModel item, string? name ) => item.UnitName = name ?? string.Empty;
 	protected override void SetId( UnitModel item, int id ) => item.UnitId = id;
 
 	protected override UnitModel CreateNewItem() => new()
