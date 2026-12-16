@@ -59,7 +59,8 @@ public partial class ContactTypePageViewModel : EntityPageViewModel<ContactTypeM
 		if ( obj is not ContactTypeModel contacttype )
 			return false;
 
-		if ( string.IsNullOrWhiteSpace( SearchText ) )
+		// A new function being typed in the list stays visible, whatever the search (KAN-384)
+		if ( string.IsNullOrWhiteSpace( SearchText ) || contacttype.ContactTypeId == 0 )
 			return true;
 
 		return contacttype.ContactTypeName?.Contains( SearchText, StringComparison.CurrentCultureIgnoreCase ) == true;
@@ -105,6 +106,11 @@ public partial class ContactTypePageViewModel : EntityPageViewModel<ContactTypeM
 	protected override bool ShowsUsageCount => true;
 
 	protected override string GetDisplayName( ContactTypeModel item ) => item.ContactTypeName ?? string.Empty;
+
+	// KAN-384: a function (contact type) is only a name; added and renamed in the list
+	protected override bool UsesInlineEdit => true;
+	protected override string? GetInlineName( ContactTypeModel item ) => item.ContactTypeName;
+	protected override void SetInlineName( ContactTypeModel item, string? name ) => item.ContactTypeName = name ?? string.Empty;
 	protected override void SetId( ContactTypeModel item, int id ) => item.ContactTypeId = id;
 
 	protected override ContactTypeModel CreateNewItem() => new()

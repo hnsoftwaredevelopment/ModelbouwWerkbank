@@ -23,25 +23,15 @@
         DetailTitle="{Binding SelectedContactType.ContactTypeName}"
         ExcelExportClick="ButtonExcelExport"
         ImportClick="ButtonImport"
+        InlineEditing="True"
         PageTitle="{x:Static language:Language.navigation_Resources_SubItem_ContactType_Label}"
         Subtitle="{x:Static language:Language.metadataContactTypeHeaderSubtitle}">
 
-        <controls:MasterDataPage.Detail>
-            <StackPanel>
-                <StackPanel Style="{StaticResource App.Field}">
-                    <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.metadataContactTypeEntryFieldName}" />
-                    <TextBox
-                        AutomationProperties.Name="{x:Static language:Language.metadataContactTypeEntryFieldName}"
-                        Style="{StaticResource App.TextBox}"
-                        Tag="{x:Static language:Language.metadataContactTypeEntryFieldNameTag}"
-                        Text="{Binding SelectedContactType.ContactTypeName, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        ToolTip="{x:Static language:Language.metadataContactTypeEntryFieldNameTooltip}" />
-                </StackPanel>            </StackPanel>
-        </controls:MasterDataPage.Detail>
-
+        <!-- KAN-384: a function is only a name; added (+) and renamed (F2, double click) in the list itself -->
         <syncfusion:SfDataGrid
             x:Name="SfDataGrid"
             helpers:GridColumns.Key="ContactTypes"
+            helpers:InlineEdit.Column="ContactTypeName"
             AllowResizingColumns="True"
             AllowDraggingColumns="True"
             AllowGrouping="True"
@@ -75,6 +65,18 @@
                                 Text="{Binding ContactTypeName}" />
                         </DataTemplate>
                     </syncfusion:GridTemplateColumn.CellTemplate>
+                    <syncfusion:GridTemplateColumn.EditTemplate>
+                        <DataTemplate>
+                            <TextBox
+                                syncfusion:FocusManagerHelper.FocusedElement="True"
+                                AutomationProperties.Name="{x:Static language:Language.metadataContactTypeEntryFieldName}"
+                                MaxLength="100"
+                                Style="{StaticResource App.TextBox}"
+                                Tag="{x:Static language:Language.metadataContactTypeEntryFieldNameTag}"
+                                Text="{Binding ContactTypeName, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                ToolTip="{x:Static language:Language.metadataContactTypeEntryFieldNameTooltip}" />
+                        </DataTemplate>
+                    </syncfusion:GridTemplateColumn.EditTemplate>
                 </syncfusion:GridTemplateColumn>
 
                 <!-- Used (KAN-149) -->
