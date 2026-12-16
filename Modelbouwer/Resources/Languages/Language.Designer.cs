@@ -17153,5 +17153,58 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("ContextMenuDelete", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to De NAS is op dit moment niet bereikbaar. Je blijft werken met de lokale testdatabase..
+        /// </summary>
+        public static string DatabaseNasNotReachableNow {
+            get {
+                return ResourceManager.GetString("DatabaseNasNotReachableNow", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Gekozen database niet bereikbaar.
+        /// </summary>
+        public static string DatabaseFallbackTitle {
+            get {
+                return ResourceManager.GetString("DatabaseFallbackTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to De gekozen database, {0}, is niet bereikbaar. {1} is wel bereikbaar.  Automatisch starten: de keuze gaat terug naar Automatisch. De app gebruikt dan de NAS als die bereikbaar is, anders de lokale database.  Starten met {1}: deze database wordt je vaste keuze. Je kunt dat later wijzigen in Instellingen..
+        /// </summary>
+        public static string DatabaseFallbackMessage {
+            get {
+                return ResourceManager.GetString("DatabaseFallbackMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Automatisch starten.
+        /// </summary>
+        public static string DatabaseFallbackAutomatic {
+            get {
+                return ResourceManager.GetString("DatabaseFallbackAutomatic", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Starten met {0}.
+        /// </summary>
+        public static string DatabaseFallbackUseAlternative {
+            get {
+                return ResourceManager.GetString("DatabaseFallbackUseAlternative", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Afsluiten.
+        /// </summary>
+        public static string DatabaseFallbackClose {
+            get {
+                return ResourceManager.GetString("DatabaseFallbackClose", resourceCulture);
+            }
+        }
     }
 }

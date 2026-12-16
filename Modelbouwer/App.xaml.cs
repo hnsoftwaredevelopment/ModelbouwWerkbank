@@ -150,6 +150,11 @@ public partial class App : Application
 		DatabaseSelector.SelectAsync( DatabaseChoiceStore.Load(), DatabaseSelector.IsDevelopmentBuild, DBConnect.ReadVariable,
 			IpHelper.GetExternalIP, () => IpHelper.GetIP(), DatabaseSelector.CanConnectAsync );
 
+	/// <summary>KAN-400: can a development version on the test database reach the NAS right now?</summary>
+	public static Task<bool> CanReachNasAsync() =>
+		DatabaseSelector.CanReachProductionAsync( DBConnect.ReadVariable, IpHelper.GetExternalIP, () => IpHelper.GetIP(),
+			DatabaseSelector.CanConnectAsync );
+
 	/// <summary>
 	/// Development version (KAN-382): keeps the database choice and starts the app again, so every screen and service
 	/// works with the other database from the start.
@@ -162,10 +167,44 @@ public partial class App : Application
 		Current.Shutdown();
 	}
 
+	/// <summary>KAN-402: start automatically, start with the other database, or close.</summary>
+	private static DatabaseFallbackAnswer AskDatabaseFallback( DatabaseSelection selection )
+	{
+		var alternative = DatabaseSelector.DisplayName( selection.Alternative! );
+		var useAlternative = string.Format( Lang.DatabaseFallbackUseAlternative, alternative );
+		var hint = $"{Lang.DialogButtonYes}: {Lang.DatabaseFallbackAutomatic}\n{Lang.DialogButtonNo}: {useAlternative}\n{Lang.DialogButtonCancel}: {Lang.DatabaseFallbackClose}";
+
+		return AppMessageBox.ShowChoice( DatabaseSelector.FallbackQuestion( selection ), Lang.DatabaseFallbackTitle,
+			MessageBoxImage.Warning, Lang.DatabaseFallbackAutomatic, useAlternative, Lang.DatabaseFallbackClose, hint ) switch
+		{
+			MessageBoxResult.Yes => DatabaseFallbackAnswer.Automatic,
+			MessageBoxResult.No => DatabaseFallbackAnswer.UseAlternative,
+			_ => DatabaseFallbackAnswer.Close
+		};
+	}
+
 	protected override async void OnStartup( StartupEventArgs e )
 	{
 		// KAN-379: the NAS for an installed version; a development version falls back to the local test server
 		var selection = await SelectDatabaseAsync();
+
+		// KAN-402: the chosen database is gone but the other one can be reached: ask, instead of only stopping
+		if ( selection.Connection == null && selection.Alternative != null )
+		{
+			// The question is the only window: closing it must not end the application before the choice is handled
+			var shutdownMode = ShutdownMode;
+			ShutdownMode = ShutdownMode.OnExplicitShutdown;
+			var connection = DatabaseSelector.ApplyFallback( selection, AskDatabaseFallback( selection ), DatabaseChoiceStore.Save );
+			if ( connection == null )
+			{
+				Shutdown( -1 );
+				return;
+			}
+
+			selection = new DatabaseSelection( connection, null );
+			ShutdownMode = shutdownMode;
+		}
+
 		if ( selection.Connection == null )
 		{
 			// The message is the only window: closing it must not end the application with code 0 before

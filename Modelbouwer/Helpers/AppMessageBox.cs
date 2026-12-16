@@ -49,6 +49,47 @@ public static class AppMessageBox
 		return window.Result;
 	}
 
+	/// <summary>
+	/// KAN-402: a message with three answers of its own, mapped on Yes, No and Cancel; Esc or closing gives Cancel.
+	/// Without the themed dialog the Windows message box asks the same with Yes, No and Cancel, and the message names
+	/// the answers in <paramref name="nativeHint"/>.
+	/// </summary>
+	public static MessageBoxResult ShowChoice( string messageBoxText, string caption, MessageBoxImage icon,
+		string yesText, string noText, string cancelText, string nativeHint )
+	{
+		var app = Application.Current;
+		if ( app == null || app.TryFindResource( "App.Dialog" ) is not Style )
+			return Native( null, $"{messageBoxText}\n\n{nativeHint}", caption, MessageBoxButton.YesNoCancel, icon );
+
+		if ( !app.Dispatcher.CheckAccess() )
+			return app.Dispatcher.Invoke( () => ShowChoice( messageBoxText, caption, icon, yesText, noText, cancelText, nativeHint ) );
+
+		MessageWindow window;
+		try
+		{
+			window = new MessageWindow( messageBoxText, caption,
+			[
+				new( yesText, MessageBoxResult.Yes, true, true, false ),
+				new( noText, MessageBoxResult.No, false, false, false ),
+				new( cancelText, MessageBoxResult.Cancel, false, false, true )
+			], MessageBoxResult.Cancel, icon );
+		}
+		catch ( Exception ex )
+		{
+			Debug.WriteLine( $"Themed message could not be made: {ex}" );
+			return Native( null, $"{messageBoxText}\n\n{nativeHint}", caption, MessageBoxButton.YesNoCancel, icon );
+		}
+
+		var parent = ActiveWindow( app );
+		if ( parent != null )
+			window.Owner = parent;
+		else
+			window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
+		window.ShowDialog();
+		return window.Result;
+	}
+
 	/// <summary>The window the message belongs to: the active one (a dialog), else the main window when it is shown.</summary>
 	private static Window? ActiveWindow( Application app )
 	{

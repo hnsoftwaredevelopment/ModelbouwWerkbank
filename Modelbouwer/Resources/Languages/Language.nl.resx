@@ -5790,4 +5790,26 @@ PowerShell:
   <data name="ContextMenuDelete" xml:space="preserve">
     <value>Verwijderen</value>
   </data>
+  <data name="DatabaseNasNotReachableNow" xml:space="preserve">
+    <value>De NAS is op dit moment niet bereikbaar. Je blijft werken met de lokale testdatabase.</value>
+  </data>
+  <data name="DatabaseFallbackTitle" xml:space="preserve">
+    <value>Gekozen database niet bereikbaar</value>
+  </data>
+  <data name="DatabaseFallbackMessage" xml:space="preserve">
+    <value>De gekozen database, {0}, is niet bereikbaar. {1} is wel bereikbaar.
+
+Automatisch starten: de keuze gaat terug naar Automatisch. De app gebruikt dan de NAS als die bereikbaar is, anders de lokale database.
+
+Starten met {1}: deze database wordt je vaste keuze. Je kunt dat later wijzigen in Instellingen.</value>
+  </data>
+  <data name="DatabaseFallbackAutomatic" xml:space="preserve">
+    <value>Automatisch starten</value>
+  </data>
+  <data name="DatabaseFallbackUseAlternative" xml:space="preserve">
+    <value>Starten met {0}</value>
+  </data>
+  <data name="DatabaseFallbackClose" xml:space="preserve">
+    <value>Afsluiten</value>
+  </data>
 </root>
