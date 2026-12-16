@@ -109,6 +109,8 @@ public partial class BrandPageViewModel : EntityPageViewModel<BrandModel>
 
 	// KAN-384: a brand is only a name; added and renamed in the list
 	protected override bool UsesInlineEdit => true;
+	/// <summary>The duplicate found when adding is shown again when the search hides it (CodeRabbit, PR #93).</summary>
+	protected override bool IsShownBySearch( BrandModel item ) => FilterBrand( item );
 	protected override string? GetInlineName( BrandModel item ) => item.BrandName;
 	protected override void SetInlineName( BrandModel item, string? name ) => item.BrandName = name ?? string.Empty;
 	protected override void SetId( BrandModel item, int id ) => item.BrandId = id;

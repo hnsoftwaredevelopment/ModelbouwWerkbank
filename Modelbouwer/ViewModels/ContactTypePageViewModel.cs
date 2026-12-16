@@ -109,6 +109,8 @@ public partial class ContactTypePageViewModel : EntityPageViewModel<ContactTypeM
 
 	// KAN-384: a function (contact type) is only a name; added and renamed in the list
 	protected override bool UsesInlineEdit => true;
+	/// <summary>The duplicate found when adding is shown again when the search hides it (CodeRabbit, PR #93).</summary>
+	protected override bool IsShownBySearch( ContactTypeModel item ) => FilterContactType( item );
 	protected override string? GetInlineName( ContactTypeModel item ) => item.ContactTypeName;
 	protected override void SetInlineName( ContactTypeModel item, string? name ) => item.ContactTypeName = name ?? string.Empty;
 	protected override void SetId( ContactTypeModel item, int id ) => item.ContactTypeId = id;

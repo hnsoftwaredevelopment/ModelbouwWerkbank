@@ -11,6 +11,8 @@ public class InlineEditTests
 	private readonly List<string?> _updated = [ ];
 	private readonly List<string> _messages = [ ];
 	private readonly List<object> _editRequests = [ ];
+	private bool _updateFails;
+	private bool _validationFails;
 
 	private static string NameKey => $"@{DBNames.BrandFieldNameName}";
 
@@ -33,12 +35,18 @@ public class InlineEditTests
 		service.Setup( s => s.UpdateBrandAsync( It.IsAny<Dictionary<string, object?>>(), It.IsAny<CancellationToken>() ) )
 			.Returns( ( Dictionary<string, object?> p, CancellationToken _ ) =>
 			{
+				if ( _updateFails )
+					throw new InvalidOperationException( "The database refused the update." );
+
 				_updated.Add( (string?)p [ NameKey ] );
 				return Task.CompletedTask;
 			} );
 
 		var validator = new Mock<IEntityValidator<BrandModel>>();
-		validator.Setup( v => v.ValidateAsync( It.IsAny<BrandModel>(), It.IsAny<CancellationToken>() ) ).ReturnsAsync( new ValidationResult() );
+		validator.Setup( v => v.ValidateAsync( It.IsAny<BrandModel>(), It.IsAny<CancellationToken>() ) )
+			.Returns( () => _validationFails
+				? Task.FromException<ValidationResult>( new InvalidOperationException( "No connection." ) )
+				: Task.FromResult( new ValidationResult() ) );
 
 		var vm = new BrandPageViewModel( service.Object, validator.Object ) { ShowMessage = ( text, _ ) => _messages.Add( text ) };
 		( (IInlineEditSource)vm ).InlineEditRequested += ( _, item ) => _editRequests.Add( item );
@@ -176,6 +184,153 @@ public class InlineEditTests
 
 		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( revell ) );
 		Assert.AreEqual( 0, _updated.Count );
+	}
+
+	// ---- CodeRabbit, PR #93 ----
+
+	[TestMethod]
+	public async Task Rename_ThatIsSavedAfterTheNextRowStartedItsEdit_IsStillSaved()
+	{
+		var vm = await CreateAsync();
+		var revell = vm.Items.Single( b => b.BrandId == 1 );
+		var tamiya = vm.Items.Single( b => b.BrandId == 2 );
+		vm.SelectedItem = revell;
+		Inline( vm ).BeginInlineEdit( revell );
+		revell.BrandName = "Revell Germany";
+
+		// A click on the next row: the selection moves and that row starts its edit before Revell is committed
+		vm.SelectedItem = tamiya;
+		Inline( vm ).BeginInlineEdit( tamiya );
+
+		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( revell ) );
+		Assert.AreEqual( "Revell Germany", _updated.Single() );
+	}
+
+	[TestMethod]
+	public async Task Rename_WithOnlySpacesAdded_ShowsTheNameAsSavedAgain()
+	{
+		var vm = await CreateAsync();
+		var revell = vm.Items.Single( b => b.BrandId == 1 );
+		vm.SelectedItem = revell;
+		Inline( vm ).BeginInlineEdit( revell );
+		revell.BrandName = " Revell ";
+
+		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( revell ) );
+
+		Assert.AreEqual( "Revell", revell.BrandName );
+		Assert.AreEqual( 0, _updated.Count );
+		Assert.IsFalse( vm.HasUnsavedChanges );
+	}
+
+	[TestMethod]
+	public async Task NewNameThatExists_ButIsHiddenBySearch_ClearsTheSearch()
+	{
+		var vm = await CreateAsync();
+		vm.SearchText = "Rev";
+		vm.AddCommand.Execute( null );
+		var added = vm.Items.Single( b => b.BrandId == 0 );
+		added.BrandName = "Tamiya";
+
+		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( added ) );
+
+		Assert.AreEqual( string.Empty, vm.SearchText, "Tamiya is selected, so the search no longer hides it." );
+		Assert.AreEqual( 2, vm.SelectedItem?.BrandId );
+	}
+
+	[TestMethod]
+	public async Task NewName_ThatTheSearchDoesNotMatch_ClearsTheSearchAfterSaving()
+	{
+		var vm = await CreateAsync();
+		vm.SearchText = "Rev";
+		vm.AddCommand.Execute( null );
+		var added = vm.Items.Single( b => b.BrandId == 0 );
+		Inline( vm ).BeginInlineEdit( added );
+		added.BrandName = "Airfix";
+
+		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( added ) );
+
+		Assert.AreEqual( string.Empty, vm.SearchText, "The saved Airfix stays in sight instead of vanishing behind the search." );
+		Assert.AreEqual( "Airfix", vm.SelectedItem?.BrandName );
+	}
+
+	[TestMethod]
+	public async Task NewName_ThatTheSearchMatches_KeepsTheSearch()
+	{
+		var vm = await CreateAsync();
+		vm.SearchText = "Rev";
+		vm.AddCommand.Execute( null );
+		var added = vm.Items.Single( b => b.BrandId == 0 );
+		Inline( vm ).BeginInlineEdit( added );
+		added.BrandName = "Revell Germany";
+
+		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( added ) );
+
+		Assert.AreEqual( "Rev", vm.SearchText );
+	}
+
+	[TestMethod]
+	public async Task Tree_NewSubItem_ThatTheSearchDoesNotMatch_ClearsTheSearchAfterSaving()
+	{
+		var vm = await CreateTreeAsync();
+		vm.SearchText = "Bal";
+		vm.SelectedItem = vm.Items.Single( c => c.CategoryId == 1 );
+		vm.AddSubCategoryCommand.Execute( null );
+		var added = vm.Items.Single( c => c.CategoryId == 0 );
+		added.CategoryName = "Multiplex";
+
+		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( added ) );
+
+		Assert.AreEqual( string.Empty, vm.SearchText );
+		Assert.AreEqual( "Multiplex", vm.SelectedItem?.CategoryName );
+	}
+
+	[TestMethod]
+	public async Task NewNameThatExists_AndIsShown_KeepsTheSearch()
+	{
+		var vm = await CreateAsync();
+		vm.SearchText = "Tam";
+		vm.AddCommand.Execute( null );
+		var added = vm.Items.Single( b => b.BrandId == 0 );
+		added.BrandName = "Tamiya";
+
+		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( added ) );
+
+		Assert.AreEqual( "Tam", vm.SearchText );
+	}
+
+	[TestMethod]
+	public async Task Rename_ThatTheDatabaseRefuses_KeepsTheCellOpenAndTheChangeMarked()
+	{
+		var vm = await CreateAsync();
+		var revell = vm.Items.Single( b => b.BrandId == 1 );
+		var tamiya = vm.Items.Single( b => b.BrandId == 2 );
+		vm.SelectedItem = revell;
+		Inline( vm ).BeginInlineEdit( revell );
+		revell.BrandName = "Revell Germany";
+		vm.SelectedItem = tamiya;
+		_updateFails = true;
+
+		Assert.IsFalse( await Inline( vm ).CommitInlineEditAsync( revell ) );
+
+		Assert.IsTrue( vm.HasUnsavedChanges, "Leaving the screen warns that the name is not saved." );
+		Assert.AreEqual( 1, _messages.Count );
+	}
+
+	[TestMethod]
+	public async Task NewName_WhenTheValidationCannotReachTheDatabase_KeepsTheCellOpenWithAMessage()
+	{
+		var vm = await CreateAsync();
+		vm.AddCommand.Execute( null );
+		var added = vm.Items.Single( b => b.BrandId == 0 );
+		added.BrandName = "Airfix";
+		_validationFails = true;
+
+		Assert.IsFalse( await Inline( vm ).CommitInlineEditAsync( added ) );
+
+		Assert.IsTrue( vm.Items.Contains( added ), "The new line stays, so it can be saved again." );
+		Assert.AreEqual( 0, _inserted.Count );
+		Assert.AreEqual( 1, _messages.Count );
+		Assert.IsTrue( vm.HasUnsavedChanges );
 	}
 
 	[TestMethod]

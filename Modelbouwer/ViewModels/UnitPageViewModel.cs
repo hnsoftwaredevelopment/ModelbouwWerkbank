@@ -109,6 +109,8 @@ public partial class UnitPageViewModel : EntityPageViewModel<UnitModel>
 
 	// KAN-384: a unit is only a name; added and renamed in the list
 	protected override bool UsesInlineEdit => true;
+	/// <summary>The duplicate found when adding is shown again when the search hides it (CodeRabbit, PR #93).</summary>
+	protected override bool IsShownBySearch( UnitModel item ) => FilterUnit( item );
 	protected override string? GetInlineName( UnitModel item ) => item.UnitName;
 	protected override void SetInlineName( UnitModel item, string? name ) => item.UnitName = name ?? string.Empty;
 	protected override void SetId( UnitModel item, int id ) => item.UnitId = id;

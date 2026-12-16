@@ -191,6 +191,8 @@ public partial class CategoryPageViewModel : EntityPageViewModel<CategoryModel>
 
 	// KAN-384: a category is only a name; added and renamed in the tree itself
 	protected override bool UsesInlineEdit => true;
+	/// <summary>The duplicate found when adding is shown again when the search hides it (CodeRabbit, PR #93).</summary>
+	protected override bool IsShownBySearch( CategoryModel item ) => FilterRecords( item );
 	protected override string? GetInlineName( CategoryModel item ) => item.CategoryName;
 	protected override void SetInlineName( CategoryModel item, string? name ) => item.CategoryName = name ?? string.Empty;
 

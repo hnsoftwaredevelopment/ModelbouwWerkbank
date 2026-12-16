@@ -99,7 +99,7 @@
                             <TextBox
                                 syncfusion:FocusManagerHelper.FocusedElement="True"
                                 AutomationProperties.Name="{x:Static language:Language.metadataWorkTypeEntryFieldName}"
-                                MaxLength="100"
+                                MaxLength="150"
                                 Style="{StaticResource App.TextBox}"
                                 Tag="{x:Static language:Language.metadataWorkTypeEntryFieldNameTag}"
                                 Text="{Binding WorktypeName, TargetNullValue='', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

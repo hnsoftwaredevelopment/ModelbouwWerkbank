@@ -189,6 +189,8 @@ public partial class WorkTypePageViewModel : EntityPageViewModel<WorkTypeModel>
 
 	// KAN-384: a work type is only a name; added and renamed in the tree itself
 	protected override bool UsesInlineEdit => true;
+	/// <summary>The duplicate found when adding is shown again when the search hides it (CodeRabbit, PR #93).</summary>
+	protected override bool IsShownBySearch( WorkTypeModel item ) => FilterRecords( item );
 	protected override string? GetInlineName( WorkTypeModel item ) => item.WorktypeName;
 	protected override void SetInlineName( WorkTypeModel item, string? name ) => item.WorktypeName = name ?? string.Empty;
 

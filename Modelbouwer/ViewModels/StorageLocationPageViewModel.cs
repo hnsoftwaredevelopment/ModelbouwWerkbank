@@ -187,6 +187,8 @@ public partial class StorageLocationPageViewModel : EntityPageViewModel<StorageL
 
 	// KAN-384: a storage location is only a name; added and renamed in the tree itself
 	protected override bool UsesInlineEdit => true;
+	/// <summary>The duplicate found when adding is shown again when the search hides it (CodeRabbit, PR #93).</summary>
+	protected override bool IsShownBySearch( StorageLocationModel item ) => FilterRecords( item );
 	protected override string? GetInlineName( StorageLocationModel item ) => item.StorageName;
 	protected override void SetInlineName( StorageLocationModel item, string? name ) => item.StorageName = name ?? string.Empty;
 
