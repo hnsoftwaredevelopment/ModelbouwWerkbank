@@ -21,7 +21,7 @@ public class WorkTypeValidator : IEntityValidator<WorkTypeModel>
 		{
 			result.Errors.Add( Lang.ExportValidationMessageNameRequirered );
 		}
-		else if ( worktype.WorktypeName.Length > 100 )
+		else if ( worktype.WorktypeName.Length > 150 ) // the database column (CodeRabbit, PR #93)
 		{
 			result.Errors.Add( Lang.ExportValidationMessageNameLength );
 		}

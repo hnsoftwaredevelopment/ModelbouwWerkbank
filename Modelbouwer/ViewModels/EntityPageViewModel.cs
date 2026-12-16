@@ -272,6 +272,11 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 			newNpc.PropertyChanged += Item_PropertyChanged;
 
 		HasUnsavedChanges = false;
+
+		// A name that was refused stays marked when the list selects its line again to open the cell (CodeRabbit, PR #93)
+		if ( newValue != null && _inlineOriginalNames.TryGetValue( newValue, out var original )
+			&& !string.Equals( GetInlineName( newValue ), original, StringComparison.Ordinal ) )
+			HasUnsavedChanges = true;
 	}
 
 	private void Item_PropertyChanged( object? sender, PropertyChangedEventArgs e )

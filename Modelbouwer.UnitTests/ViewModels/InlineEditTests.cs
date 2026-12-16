@@ -39,6 +39,8 @@ public class InlineEditTests
 					throw new InvalidOperationException( "The database refused the update." );
 
 				_updated.Add( (string?)p [ NameKey ] );
+				var row = _database.Single( b => b.BrandId == (int)p [ $"@{DBNames.BrandFieldNameId}" ]! );
+				row.BrandName = (string?)p [ NameKey ] ?? "";
 				return Task.CompletedTask;
 			} );
 
@@ -204,6 +206,31 @@ public class InlineEditTests
 
 		Assert.IsTrue( await Inline( vm ).CommitInlineEditAsync( revell ) );
 		Assert.AreEqual( "Revell Germany", _updated.Single() );
+		Assert.AreEqual( 1, vm.SelectedItem?.BrandId, "Revell itself was renamed, not the row selected after it." );
+		Assert.AreEqual( "Revell Germany", vm.SelectedItem?.BrandName );
+		Assert.AreEqual( "Tamiya", vm.Items.Single( b => b.BrandId == 2 ).BrandName );
+	}
+
+	[TestMethod]
+	public async Task RefusedRename_KeepsItsWarning_WhenTheListSelectsTheLineAgain()
+	{
+		var vm = await CreateAsync();
+		var revell = vm.Items.Single( b => b.BrandId == 1 );
+		var tamiya = vm.Items.Single( b => b.BrandId == 2 );
+		vm.SelectedItem = revell;
+		Inline( vm ).BeginInlineEdit( revell );
+		revell.BrandName = "Revell Germany";
+		vm.SelectedItem = tamiya;
+		_updateFails = true;
+
+		Assert.IsFalse( await Inline( vm ).CommitInlineEditAsync( revell ) );
+
+		// The list opens the cell of Revell again, which selects that line
+		vm.SelectedItem = tamiya;
+		vm.SelectedItem = revell;
+		Inline( vm ).BeginInlineEdit( revell );
+
+		Assert.IsTrue( vm.HasUnsavedChanges, "Leaving the screen still warns that the name is not saved." );
 	}
 
 	[TestMethod]
