@@ -16,6 +16,7 @@
 
     <UserControl.Resources>
         <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <converters:ByteToImageConverter x:Key="ByteToImageConverter" />
 
         <!-- Grids in the tabs -->
         <Style x:Key="TimeGrid" TargetType="syncfusion:SfDataGrid">
@@ -78,6 +79,23 @@
             <Border Padding="20,14" Style="{StaticResource App.Card}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal">
+                        <!-- KAN-401: start date of the selected project; hidden when the project has none -->
+                        <StackPanel Margin="28,0,0,0">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedProject.ProjectStartDate}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedProject}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Style="{StaticResource StatLabel}" Text="{x:Static language:Language.TimeRegistrationStatStartDate}" />
+                            <TextBlock Style="{StaticResource StatValue}" Text="{Binding SelectedProject.ProjectStartDate, Mode=OneWay, StringFormat={}{0:d}}" />
+                        </StackPanel>
                         <StackPanel Margin="28,0,0,0">
                             <TextBlock Style="{StaticResource StatLabel}" Text="{x:Static language:Language.TimeRegistrationStatHours}" />
                             <TextBlock Style="{StaticResource StatValue}" Text="{Binding TotalWorkedHours, Mode=OneWay, StringFormat={}{0:N2}}" />
@@ -91,6 +109,39 @@
                             <TextBlock Style="{StaticResource StatValue}" Foreground="{DynamicResource App.Accent}" Text="{Binding ProjectTotalCostsDisplay, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
+                    <!-- KAN-401: picture of the selected project, turned as set in Projects; hidden without a picture -->
+                    <Border Width="96"
+                            Height="72"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource App.Surface}"
+                            BorderBrush="{DynamicResource App.Border}"
+                            BorderThickness="1"
+                            ClipToBounds="True"
+                            CornerRadius="{DynamicResource App.Radius}"
+                            DockPanel.Dock="Left">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedProject.ProjectImage}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding SelectedProject}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Image Margin="2"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Source="{Binding SelectedProject.ProjectImage, Converter={StaticResource ByteToImageConverter}}"
+                               Stretch="Uniform"
+                               ToolTip="{Binding SelectedProject.ProjectName}">
+                            <Image.LayoutTransform>
+                                <RotateTransform Angle="{Binding SelectedProject.ProjectImageRotationAngle}" />
+                            </Image.LayoutTransform>
+                        </Image>
+                    </Border>
                     <StackPanel>
                         <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.TimeRegistrationSelectProjectLabel}" />
                         <StackPanel Orientation="Horizontal">
