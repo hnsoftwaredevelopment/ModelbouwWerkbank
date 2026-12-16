@@ -13,6 +13,16 @@ public partial class MessageWindow : Window
 	public MessageBoxResult Result { get; private set; }
 
 	public MessageWindow( string message, string caption, MessageBoxButton button, MessageBoxImage icon )
+		: this( message, caption, Buttons( button ), CloseResult( button ), icon )
+	{
+	}
+
+	/// <summary>
+	/// A message with buttons of its own (KAN-402), for a choice that Yes, No and Cancel do not name well.
+	/// <paramref name="closeResult"/> is the answer when the window is closed without a button.
+	/// </summary>
+	internal MessageWindow( string message, string caption, IReadOnlyList<ButtonSpec> buttons, MessageBoxResult closeResult,
+		MessageBoxImage icon )
 	{
 		InitializeComponent();
 		Title = caption;
@@ -21,9 +31,9 @@ public partial class MessageWindow : Window
 		MessageText.Text = message;
 
 		// Closing the window (title bar or Esc) gives the answer that does nothing
-		Result = CloseResult( button );
+		Result = closeResult;
 		ShowIcon( icon );
-		foreach ( var spec in Buttons( button ) )
+		foreach ( var spec in buttons )
 			AddButton( spec );
 	}
 

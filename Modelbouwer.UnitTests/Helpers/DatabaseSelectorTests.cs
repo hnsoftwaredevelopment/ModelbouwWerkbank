@@ -19,6 +19,36 @@ public class DatabaseSelectorTests
 		DatabaseSelector.SelectAsync( choice, development, name => variables.TryGetValue( name, out var v ) ? v : null,
 			() => Nas, () => Nas, c => Task.FromResult( reachable.Contains( c.Target ) ) );
 
+	// ---- KAN-400: the switch to the NAS is only offered when the NAS can be reached ----
+
+	private static Task<bool> CanReachNas( IDictionary<string, string> variables, bool reachable, List<DatabaseConnection>? tried = null ) =>
+		DatabaseSelector.CanReachProductionAsync( name => variables.TryGetValue( name, out var v ) ? v : null, () => Nas, () => Nas,
+			c => { tried?.Add( c ); return Task.FromResult( reachable ); } );
+
+	[TestMethod]
+	public async Task CanReachNas_ChecksTheNasWithTheProductionSettings()
+	{
+		var tried = new List<DatabaseConnection>();
+
+		Assert.IsTrue( await CanReachNas( Both, reachable: true, tried ) );
+
+		var connection = tried.Single();
+		Assert.AreEqual( DatabaseTarget.Production, connection.Target );
+		Assert.AreEqual( Nas, connection.Server );
+		StringAssert.Contains( connection.ConnectionString, "prod-secret" );
+	}
+
+	[TestMethod]
+	public async Task CanReachNas_NotReachable_OrNoProductionSettings_OffersNoSwitch()
+	{
+		Assert.IsFalse( await CanReachNas( Both, reachable: false ), "Herbert's case: no NAS from where he works." );
+
+		var tried = new List<DatabaseConnection>();
+		var onlyTest = new Dictionary<string, string> { [ DBConnect.PasswordVariable ] = "test-secret" };
+		Assert.IsFalse( await CanReachNas( onlyTest, reachable: true, tried ) );
+		Assert.AreEqual( 0, tried.Count, "Without production settings nothing is tried." );
+	}
+
 	[TestMethod]
 	public async Task Development_Automatic_UsesTheNasWhenItCanBeReached()
 	{
@@ -74,6 +104,91 @@ public class DatabaseSelectorTests
 
 		Assert.IsNull( selection.Connection );
 		Assert.AreEqual( string.Format( Lang.DatabaseNasUnreachable, Nas ), selection.Problem );
+	}
+
+	// ---- KAN-402: the chosen database is gone, the other one can be reached ----
+
+	[TestMethod]
+	public async Task Development_ChosenProductionGone_OffersTheLocalDatabase()
+	{
+		var selection = await Select( DatabaseChoice.Production, true, Both, DatabaseTarget.Test );
+
+		Assert.AreEqual( DatabaseTarget.Production, selection.Unreachable?.Target );
+		Assert.AreEqual( DatabaseTarget.Test, selection.Alternative?.Target, "Herbert's case: NAS chosen, only the local database there." );
+	}
+
+	[TestMethod]
+	public async Task Development_ChosenTestGone_OffersTheNas()
+	{
+		var selection = await Select( DatabaseChoice.Test, true, Both, DatabaseTarget.Production );
+
+		Assert.IsNull( selection.Connection );
+		Assert.AreEqual( DatabaseTarget.Production, selection.Alternative?.Target );
+	}
+
+	[TestMethod]
+	public async Task Development_ChosenGone_AndNoOtherDatabase_OffersNothing()
+	{
+		Assert.IsNull( ( await Select( DatabaseChoice.Production, true, Both ) ).Alternative );
+
+		var onlyProduction = new Dictionary<string, string> { [ DatabaseSelector.ProdPasswordVariable ] = "prod-secret" };
+		Assert.IsNull( ( await Select( DatabaseChoice.Production, true, onlyProduction, DatabaseTarget.Test ) ).Alternative,
+			"Without settings for the local database there is nothing to offer." );
+	}
+
+	[TestMethod]
+	public async Task Installed_NasGone_OffersNoOtherDatabase()
+	{
+		var selection = await Select( DatabaseChoice.Automatic, false, Both, DatabaseTarget.Test );
+
+		Assert.IsNull( selection.Alternative, "An installed version only works with the NAS." );
+	}
+
+	[TestMethod]
+	public async Task Fallback_Automatic_SavesAutomatic_AndStartsWithTheOtherDatabase()
+	{
+		var selection = await Select( DatabaseChoice.Production, true, Both, DatabaseTarget.Test );
+		var saved = new List<DatabaseChoice>();
+
+		var connection = DatabaseSelector.ApplyFallback( selection, DatabaseFallbackAnswer.Automatic, saved.Add );
+
+		Assert.AreSame( selection.Alternative, connection );
+		CollectionAssert.AreEqual( new[] { DatabaseChoice.Automatic }, saved );
+	}
+
+	[TestMethod]
+	public async Task Fallback_UseAlternative_KeepsTheOtherDatabaseAsTheChoice()
+	{
+		var saved = new List<DatabaseChoice>();
+
+		var toTest = DatabaseSelector.ApplyFallback( await Select( DatabaseChoice.Production, true, Both, DatabaseTarget.Test ),
+			DatabaseFallbackAnswer.UseAlternative, saved.Add );
+		var toNas = DatabaseSelector.ApplyFallback( await Select( DatabaseChoice.Test, true, Both, DatabaseTarget.Production ),
+			DatabaseFallbackAnswer.UseAlternative, saved.Add );
+
+		Assert.AreEqual( DatabaseTarget.Test, toTest?.Target );
+		Assert.AreEqual( DatabaseTarget.Production, toNas?.Target );
+		CollectionAssert.AreEqual( new[] { DatabaseChoice.Test, DatabaseChoice.Production }, saved );
+	}
+
+	[TestMethod]
+	public async Task Fallback_Close_SavesNothing_AndDoesNotStart()
+	{
+		var saved = new List<DatabaseChoice>();
+
+		Assert.IsNull( DatabaseSelector.ApplyFallback( await Select( DatabaseChoice.Production, true, Both, DatabaseTarget.Test ),
+			DatabaseFallbackAnswer.Close, saved.Add ) );
+		Assert.AreEqual( 0, saved.Count );
+	}
+
+	[TestMethod]
+	public async Task FallbackQuestion_NamesBothDatabases_WithoutTheAddressOfTheNas()
+	{
+		var question = DatabaseSelector.FallbackQuestion( await Select( DatabaseChoice.Production, true, Both, DatabaseTarget.Test ) );
+
+		StringAssert.Contains( question, "(NAS)" );
+		StringAssert.Contains( question, DatabaseSelector.LocalServer );
+		Assert.IsFalse( question.Contains( Nas ), "The address of the NAS stays out of sight." );
 	}
 
 	[TestMethod]

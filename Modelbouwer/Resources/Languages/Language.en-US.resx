@@ -5787,4 +5787,26 @@ PowerShell:
   <data name="ContextMenuDelete" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="DatabaseNasNotReachableNow" xml:space="preserve">
+    <value>The NAS cannot be reached right now. You keep working with the local test database.</value>
+  </data>
+  <data name="DatabaseFallbackTitle" xml:space="preserve">
+    <value>Chosen database not reachable</value>
+  </data>
+  <data name="DatabaseFallbackMessage" xml:space="preserve">
+    <value>The chosen database, {0}, cannot be reached. {1} can be reached.
+
+Start automatically: the choice goes back to Automatic. The app then uses the NAS when it can be reached, otherwise the local database.
+
+Start with {1}: this database becomes your fixed choice. You can change that later in Settings.</value>
+  </data>
+  <data name="DatabaseFallbackAutomatic" xml:space="preserve">
+    <value>Start automatically</value>
+  </data>
+  <data name="DatabaseFallbackUseAlternative" xml:space="preserve">
+    <value>Start with {0}</value>
+  </data>
+  <data name="DatabaseFallbackClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
 </root>

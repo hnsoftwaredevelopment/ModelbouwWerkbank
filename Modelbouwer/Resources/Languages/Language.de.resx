@@ -5787,4 +5787,26 @@ PowerShell:
   <data name="ContextMenuDelete" xml:space="preserve">
     <value>Löschen</value>
   </data>
+  <data name="DatabaseNasNotReachableNow" xml:space="preserve">
+    <value>Das NAS ist gerade nicht erreichbar. Sie arbeiten weiter mit der lokalen Testdatenbank.</value>
+  </data>
+  <data name="DatabaseFallbackTitle" xml:space="preserve">
+    <value>Gewählte Datenbank nicht erreichbar</value>
+  </data>
+  <data name="DatabaseFallbackMessage" xml:space="preserve">
+    <value>Die gewählte Datenbank, {0}, ist nicht erreichbar. {1} ist erreichbar.
+
+Automatisch starten: Die Auswahl wird wieder auf Automatisch gesetzt. Die App verwendet dann das NAS, wenn es erreichbar ist, sonst die lokale Datenbank.
+
+Mit {1} starten: Diese Datenbank wird Ihre feste Auswahl. Sie können das später in den Einstellungen ändern.</value>
+  </data>
+  <data name="DatabaseFallbackAutomatic" xml:space="preserve">
+    <value>Automatisch starten</value>
+  </data>
+  <data name="DatabaseFallbackUseAlternative" xml:space="preserve">
+    <value>Mit {0} starten</value>
+  </data>
+  <data name="DatabaseFallbackClose" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
 </root>
