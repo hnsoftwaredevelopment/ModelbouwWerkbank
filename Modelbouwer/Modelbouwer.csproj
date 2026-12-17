@@ -106,4 +106,9 @@
     <InternalsVisibleTo Include="Modelbouwer.UnitTests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- KAN-420: schema of a new database, read by DatabaseCreator -->
+    <EmbeddedResource Include="Resources\Database\CreateDatabase.sql" LogicalName="Modelbouwer.Resources.Database.CreateDatabase.sql" />
+  </ItemGroup>
+
 </Project>

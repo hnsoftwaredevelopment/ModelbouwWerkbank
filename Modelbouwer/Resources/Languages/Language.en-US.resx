@@ -5812,4 +5812,73 @@ Start with {1}: this database becomes your fixed choice. You can change that lat
   <data name="DatabaseFallbackClose" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Set up the database</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>ModelbouwWerkbank keeps your data in a database on a database server. Fill in how the app reaches that server. These settings apply to everyone who uses this computer.</value>
+  </data>
+  <data name="SetupStartupProblem" xml:space="preserve">
+    <value>The app could not connect to the database on {0}. Check the settings below.</value>
+  </data>
+  <data name="SetupLanguageLabel" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SetupLanguageHint" xml:space="preserve">
+    <value>Also the language of the start data in a new database, such as countries, units and contact types.</value>
+  </data>
+  <data name="SetupServerLabel" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="SetupPortLabel" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="SetupUserLabel" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="SetupPasswordLabel" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="SetupTestButton" xml:space="preserve">
+    <value>Test connection</value>
+  </data>
+  <data name="SetupStartButton" xml:space="preserve">
+    <value>Save and start</value>
+  </data>
+  <data name="SetupTesting" xml:space="preserve">
+    <value>Connecting...</value>
+  </data>
+  <data name="SetupCreating" xml:space="preserve">
+    <value>Creating the database...</value>
+  </data>
+  <data name="SetupDatabaseExists" xml:space="preserve">
+    <value>Connected. The database already exists; the app will use it.</value>
+  </data>
+  <data name="SetupDatabaseMissing" xml:space="preserve">
+    <value>Connected. There is no database yet; it will be created with start data in the chosen language.</value>
+  </data>
+  <data name="SetupAccessDenied" xml:space="preserve">
+    <value>The server refuses this user or password.</value>
+  </data>
+  <data name="SetupServerUnreachable" xml:space="preserve">
+    <value>The server {0} cannot be reached. Check the name and the port, and whether the database server is running.</value>
+  </data>
+  <data name="SetupConnectionFailed" xml:space="preserve">
+    <value>Connecting failed: {0}</value>
+  </data>
+  <data name="SetupServerRequired" xml:space="preserve">
+    <value>Fill in a server.</value>
+  </data>
+  <data name="SetupPortInvalid" xml:space="preserve">
+    <value>Fill in a port number between 1 and 65535.</value>
+  </data>
+  <data name="SetupPasswordRequired" xml:space="preserve">
+    <value>Fill in a password.</value>
+  </data>
+  <data name="SetupCreateFailed" xml:space="preserve">
+    <value>Creating the database failed: {0}</value>
+  </data>
+  <data name="SetupSaveFailed" xml:space="preserve">
+    <value>The settings could not be saved: {0}</value>
+  </data>
 </root>

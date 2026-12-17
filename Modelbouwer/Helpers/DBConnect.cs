@@ -15,7 +15,7 @@ public static class DBConnect
 	public const uint DefaultPort = 3306;
 
 	private static readonly Lazy<string> _connectionString =
-		new( () => Build( ReadVariable, () => IpHelper.GetIP() ) );
+		new( () => Build( ReadSetting, () => IpHelper.GetIP() ) );
 
 	/// <summary>
 	/// Connection string for the modelbuilder database: the database chosen at start-up (KAN-379), otherwise built
@@ -32,7 +32,7 @@ public static class DBConnect
 	/// <summary>
 	/// True when a database password is available on this machine.
 	/// </summary>
-	public static bool IsPasswordConfigured => !string.IsNullOrWhiteSpace( ReadVariable( PasswordVariable ) );
+	public static bool IsPasswordConfigured => !string.IsNullOrWhiteSpace( ReadSetting( PasswordVariable ) );
 
 	/// <summary>
 	/// Builds a connection string. The server comes from <see cref="ServerVariable"/> when set,
@@ -54,6 +54,24 @@ public static class DBConnect
 		};
 
 		return builder.ConnectionString;
+	}
+
+	/// <summary>
+	/// A database setting (KAN-421): the MODELBOUWER_DB_* variables when a password variable is set, as before;
+	/// otherwise the settings saved for this computer by the setup window. The two sources are never mixed, so a
+	/// saved server never ends up next to a password from a variable. Other names are always read as variables.
+	/// </summary>
+	public static string? ReadSetting( string name ) =>
+		ReadSetting( name, ReadVariable, DatabaseCredentialStore.Load );
+
+	internal static string? ReadSetting( string name, Func<string, string?> readVariable, Func<StoredDatabaseConnection?> loadStored )
+	{
+		if ( name is not (PasswordVariable or UserVariable or ServerVariable or PortVariable)
+			|| !string.IsNullOrWhiteSpace( readVariable( PasswordVariable ) ) )
+			return readVariable( name );
+
+		var stored = loadStored();
+		return stored == null ? readVariable( name ) : DatabaseCredentialStore.Value( name, stored );
 	}
 
 	/// <summary>

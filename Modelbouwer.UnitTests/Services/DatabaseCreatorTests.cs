@@ -1,0 +1,129 @@
+using MySql.Data.MySqlClient;
+
+namespace Modelbouwer.UnitTests.Services;
+
+[TestClass]
+public class DatabaseCreatorTests
+{
+	/// <summary>
+	/// Server for the test that really creates a database, for example localhost. Not set means that test is skipped,
+	/// so a test run never creates anything on a server by accident. Password and user come from the usual variables.
+	/// </summary>
+	private const string CreateTestServerVariable = "MODELBOUWER_DB_CREATE_TEST_SERVER";
+
+	private static readonly string [] Tables =
+	[
+		"currency", "country", "brand", "unit", "category", "storage", "contacttype", "supplier", "suppliercontact",
+		"product", "productsupplier", "project", "worktype", "time", "productusage", "supplyorder", "supplyorderline",
+		"stocklog", "settings"
+	];
+
+	[TestMethod]
+	public void SchemaScript_IsPartOfTheApp()
+	{
+		Assert.IsFalse( string.IsNullOrWhiteSpace( DatabaseCreator.LoadSchemaScript() ) );
+	}
+
+	[TestMethod]
+	public void SchemaScript_CreatesEveryTableViewAndRoutine()
+	{
+		var statements = SqlScriptSplitter.Split( DatabaseCreator.LoadSchemaScript() );
+
+		foreach ( var table in Tables )
+			Assert.AreEqual( 1, statements.Count( s => StartsWithCreate( s, $"CREATE TABLE `{table}`" ) ), table );
+
+		foreach ( var other in new [] { "VIEW `view_supplyorder`", "VIEW `view_time`", "FUNCTION `GetCategoryPath`",
+			"FUNCTION `GetStockLocationPath`", "PROCEDURE `GetProductsByProject`", "PROCEDURE `GetProjectEndDate`" } )
+			Assert.AreEqual( 1, statements.Count( s => s.Contains( other, StringComparison.Ordinal ) ), other );
+
+		Assert.AreEqual( Tables.Length + 6, statements.Count );
+	}
+
+	[TestMethod]
+	public void SchemaScript_RunsOnAnyServerAndUnderAnyName()
+	{
+		var script = DatabaseCreator.LoadSchemaScript();
+
+		// MariaDB executes MySQL version comments, a definer ties objects to one account, a start value copies our
+		// own counters, and a database name in front of a table breaks a database with another name.
+		StringAssert.DoesNotMatch( script, new System.Text.RegularExpressions.Regex( @"/\*!" ) );
+		StringAssert.DoesNotMatch( script, new System.Text.RegularExpressions.Regex( "DEFINER", System.Text.RegularExpressions.RegexOptions.IgnoreCase ) );
+		StringAssert.DoesNotMatch( script, new System.Text.RegularExpressions.Regex( @"AUTO_INCREMENT\s*=" ) );
+		StringAssert.DoesNotMatch( script, new System.Text.RegularExpressions.Regex( @"modelbuilder\s*\.", System.Text.RegularExpressions.RegexOptions.IgnoreCase ) );
+	}
+
+	[TestMethod]
+	public void SchemaScript_ViewsRunWithTheRightsOfTheUser()
+	{
+		var views = SqlScriptSplitter.Split( DatabaseCreator.LoadSchemaScript() ).Where( s => s.Contains( " VIEW ", StringComparison.Ordinal ) ).ToList();
+
+		Assert.AreEqual( 2, views.Count );
+		Assert.IsTrue( views.All( v => v.Contains( "SQL SECURITY INVOKER", StringComparison.Ordinal ) ) );
+	}
+
+	[TestMethod]
+	public async Task Create_InvalidDatabaseName_IsRefusedBeforeConnecting()
+	{
+		await Assert.ThrowsExactlyAsync<ArgumentException>( () => DatabaseCreator.CreateAsync( "Server=nowhere", "bad name; DROP", "NL" ) );
+	}
+
+	[TestMethod]
+	public async Task Create_OnARealServer_CreatesAWorkingDatabase()
+	{
+		var server = Environment.GetEnvironmentVariable( CreateTestServerVariable );
+		if ( string.IsNullOrWhiteSpace( server ) )
+			Assert.Inconclusive( $"Set {CreateTestServerVariable} to run this test against a server." );
+
+		// Without a database: on a new server modelbuilder does not exist yet
+		var connectionString = new MySqlConnectionStringBuilder( DBConnect.Build( DBConnect.ReadVariable, () => server ) )
+		{
+			Server = server,
+			Database = string.Empty
+		}.ConnectionString;
+		var name = "mbw_create_test_" + Guid.NewGuid().ToString( "N" ) [ ..12 ];
+
+		try
+		{
+			Assert.AreEqual( DatabaseCreateResult.Created, await DatabaseCreator.CreateAsync( connectionString, name, "DE" ) );
+			Assert.AreEqual( DatabaseCreateResult.AlreadyExists, await DatabaseCreator.CreateAsync( connectionString, name, "NL" ) );
+
+			using var connection = new MySqlConnection( new MySqlConnectionStringBuilder( connectionString ) { Database = name }.ConnectionString );
+			await connection.OpenAsync();
+
+			Assert.AreEqual( "Werkstatt", await ScalarAsync( connection, "SELECT Name FROM storage WHERE Id = 1" ) );
+			Assert.AreEqual( "<keine>", await ScalarAsync( connection, "SELECT Name FROM contacttype WHERE Id = 1" ) );
+			Assert.AreEqual( "€", await ScalarAsync( connection, "SELECT Symbol FROM currency WHERE Id = 1" ) );
+			Assert.AreEqual( "Stück", await ScalarAsync( connection, "SELECT Name FROM unit WHERE Name = 'Stück'" ) );
+			Assert.AreEqual( "DE", await ScalarAsync( connection, "SELECT `Value` FROM settings WHERE `Key` = 'Language'" ) );
+			Assert.AreEqual( "0", await ScalarAsync( connection, "SELECT COUNT(*) FROM brand" ) );
+
+			// The column defaults point at the start rows.
+			await ScalarAsync( connection, "INSERT INTO supplier (Code, Name) VALUES ('S1', 'Test')" );
+			await ScalarAsync( connection, "INSERT INTO suppliercontact (Supplier_Id, Name) VALUES (LAST_INSERT_ID(), 'Contact')" );
+			await ScalarAsync( connection, "INSERT INTO product (Code, Name) VALUES ('P1', 'Product')" );
+			Assert.AreEqual( "Deutschland", await ScalarAsync( connection, "SELECT c.Name FROM supplier s JOIN country c ON c.Id = s.Country_Id" ) );
+
+			// Views and routines work in a database with another name than modelbuilder.
+			await ScalarAsync( connection, "SELECT COUNT(*) FROM view_supplyorder" );
+			await ScalarAsync( connection, "SELECT COUNT(*) FROM view_time" );
+			Assert.AreEqual( "Werkstatt", await ScalarAsync( connection, "SELECT GetStockLocationPath(1)" ) );
+			await ScalarAsync( connection, "CALL GetProductsByProject(1)" );
+		}
+		finally
+		{
+			using var cleanup = new MySqlConnection( connectionString );
+			await cleanup.OpenAsync();
+			using var drop = new MySqlCommand( $"DROP DATABASE IF EXISTS `{name}`", cleanup );
+			await drop.ExecuteNonQueryAsync();
+		}
+	}
+
+	private static bool StartsWithCreate( string statement, string create ) =>
+		statement.Split( '\n' ).Any( line => line.StartsWith( create, StringComparison.Ordinal ) );
+
+	private static async Task<string?> ScalarAsync( MySqlConnection connection, string sql )
+	{
+		using var command = new MySqlCommand( sql, connection );
+		return ( await command.ExecuteScalarAsync() )?.ToString();
+	}
+}

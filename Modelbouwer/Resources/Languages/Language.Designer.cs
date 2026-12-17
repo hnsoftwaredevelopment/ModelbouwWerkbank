@@ -17206,5 +17206,189 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("DatabaseFallbackClose", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Database instellen.
+        /// </summary>
+        public static string SetupTitle {
+            get {
+                return ResourceManager.GetString("SetupTitle", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to ModelbouwWerkbank bewaart je gegevens in een database op een databaseserver. Vul in hoe de app die server bereikt. Deze instellingen gelden voor iedereen die deze pc gebruikt..
+        /// </summary>
+        public static string SetupIntro {
+            get {
+                return ResourceManager.GetString("SetupIntro", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De app kon geen verbinding maken met de database: {0}.
+        /// </summary>
+        public static string SetupStartupProblem {
+            get {
+                return ResourceManager.GetString("SetupStartupProblem", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Taal.
+        /// </summary>
+        public static string SetupLanguageLabel {
+            get {
+                return ResourceManager.GetString("SetupLanguageLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Ook de taal van de startgegevens in een nieuwe database, zoals landen, eenheden en contacttypes..
+        /// </summary>
+        public static string SetupLanguageHint {
+            get {
+                return ResourceManager.GetString("SetupLanguageHint", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Server.
+        /// </summary>
+        public static string SetupServerLabel {
+            get {
+                return ResourceManager.GetString("SetupServerLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Poort.
+        /// </summary>
+        public static string SetupPortLabel {
+            get {
+                return ResourceManager.GetString("SetupPortLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Gebruiker.
+        /// </summary>
+        public static string SetupUserLabel {
+            get {
+                return ResourceManager.GetString("SetupUserLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Wachtwoord.
+        /// </summary>
+        public static string SetupPasswordLabel {
+            get {
+                return ResourceManager.GetString("SetupPasswordLabel", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verbinding testen.
+        /// </summary>
+        public static string SetupTestButton {
+            get {
+                return ResourceManager.GetString("SetupTestButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Opslaan en starten.
+        /// </summary>
+        public static string SetupStartButton {
+            get {
+                return ResourceManager.GetString("SetupStartButton", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verbinding maken....
+        /// </summary>
+        public static string SetupTesting {
+            get {
+                return ResourceManager.GetString("SetupTesting", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Database aanmaken....
+        /// </summary>
+        public static string SetupCreating {
+            get {
+                return ResourceManager.GetString("SetupCreating", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verbonden. De database bestaat al; de app gaat ermee verder..
+        /// </summary>
+        public static string SetupDatabaseExists {
+            get {
+                return ResourceManager.GetString("SetupDatabaseExists", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verbonden. Er is nog geen database; die wordt aangemaakt met startgegevens in de gekozen taal..
+        /// </summary>
+        public static string SetupDatabaseMissing {
+            get {
+                return ResourceManager.GetString("SetupDatabaseMissing", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De server weigert deze gebruiker of dit wachtwoord..
+        /// </summary>
+        public static string SetupAccessDenied {
+            get {
+                return ResourceManager.GetString("SetupAccessDenied", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De server {0} is niet bereikbaar. Controleer de naam en de poort, en of de databaseserver draait..
+        /// </summary>
+        public static string SetupServerUnreachable {
+            get {
+                return ResourceManager.GetString("SetupServerUnreachable", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Verbinden is mislukt: {0}.
+        /// </summary>
+        public static string SetupConnectionFailed {
+            get {
+                return ResourceManager.GetString("SetupConnectionFailed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Vul een server in..
+        /// </summary>
+        public static string SetupServerRequired {
+            get {
+                return ResourceManager.GetString("SetupServerRequired", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Vul een poortnummer in tussen 1 en 65535..
+        /// </summary>
+        public static string SetupPortInvalid {
+            get {
+                return ResourceManager.GetString("SetupPortInvalid", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Vul een wachtwoord in..
+        /// </summary>
+        public static string SetupPasswordRequired {
+            get {
+                return ResourceManager.GetString("SetupPasswordRequired", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Het aanmaken van de database is mislukt: {0}.
+        /// </summary>
+        public static string SetupCreateFailed {
+            get {
+                return ResourceManager.GetString("SetupCreateFailed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De instellingen konden niet worden opgeslagen: {0}.
+        /// </summary>
+        public static string SetupSaveFailed {
+            get {
+                return ResourceManager.GetString("SetupSaveFailed", resourceCulture);
+            }
+        }
     }
 }

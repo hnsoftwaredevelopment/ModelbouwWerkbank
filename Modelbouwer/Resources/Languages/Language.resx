@@ -5812,4 +5812,73 @@ Starten met {1}: deze database wordt je vaste keuze. Je kunt dat later wijzigen 
   <data name="DatabaseFallbackClose" xml:space="preserve">
     <value>Afsluiten</value>
   </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Database instellen</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>ModelbouwWerkbank bewaart je gegevens in een database op een databaseserver. Vul in hoe de app die server bereikt. Deze instellingen gelden voor iedereen die deze pc gebruikt.</value>
+  </data>
+  <data name="SetupStartupProblem" xml:space="preserve">
+    <value>De app kon geen verbinding maken met de database op {0}. Controleer de instellingen hieronder.</value>
+  </data>
+  <data name="SetupLanguageLabel" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="SetupLanguageHint" xml:space="preserve">
+    <value>Ook de taal van de startgegevens in een nieuwe database, zoals landen, eenheden en contacttypes.</value>
+  </data>
+  <data name="SetupServerLabel" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="SetupPortLabel" xml:space="preserve">
+    <value>Poort</value>
+  </data>
+  <data name="SetupUserLabel" xml:space="preserve">
+    <value>Gebruiker</value>
+  </data>
+  <data name="SetupPasswordLabel" xml:space="preserve">
+    <value>Wachtwoord</value>
+  </data>
+  <data name="SetupTestButton" xml:space="preserve">
+    <value>Verbinding testen</value>
+  </data>
+  <data name="SetupStartButton" xml:space="preserve">
+    <value>Opslaan en starten</value>
+  </data>
+  <data name="SetupTesting" xml:space="preserve">
+    <value>Verbinding maken...</value>
+  </data>
+  <data name="SetupCreating" xml:space="preserve">
+    <value>Database aanmaken...</value>
+  </data>
+  <data name="SetupDatabaseExists" xml:space="preserve">
+    <value>Verbonden. De database bestaat al; de app gaat ermee verder.</value>
+  </data>
+  <data name="SetupDatabaseMissing" xml:space="preserve">
+    <value>Verbonden. Er is nog geen database; die wordt aangemaakt met startgegevens in de gekozen taal.</value>
+  </data>
+  <data name="SetupAccessDenied" xml:space="preserve">
+    <value>De server weigert deze gebruiker of dit wachtwoord.</value>
+  </data>
+  <data name="SetupServerUnreachable" xml:space="preserve">
+    <value>De server {0} is niet bereikbaar. Controleer de naam en de poort, en of de databaseserver draait.</value>
+  </data>
+  <data name="SetupConnectionFailed" xml:space="preserve">
+    <value>Verbinden is mislukt: {0}</value>
+  </data>
+  <data name="SetupServerRequired" xml:space="preserve">
+    <value>Vul een server in.</value>
+  </data>
+  <data name="SetupPortInvalid" xml:space="preserve">
+    <value>Vul een poortnummer in tussen 1 en 65535.</value>
+  </data>
+  <data name="SetupPasswordRequired" xml:space="preserve">
+    <value>Vul een wachtwoord in.</value>
+  </data>
+  <data name="SetupCreateFailed" xml:space="preserve">
+    <value>Het aanmaken van de database is mislukt: {0}</value>
+  </data>
+  <data name="SetupSaveFailed" xml:space="preserve">
+    <value>De instellingen konden niet worden opgeslagen: {0}</value>
+  </data>
 </root>
