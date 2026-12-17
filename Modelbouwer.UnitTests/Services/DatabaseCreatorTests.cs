@@ -40,6 +40,12 @@ public class DatabaseCreatorTests
 	}
 
 	[TestMethod]
+	public void SchemaTables_AreTheTablesOfTheScript()
+	{
+		CollectionAssert.AreEquivalent( Tables, DatabaseCreator.SchemaTables.ToArray() );
+	}
+
+	[TestMethod]
 	public void SchemaScript_RunsOnAnyServerAndUnderAnyName()
 	{
 		var script = DatabaseCreator.LoadSchemaScript();
@@ -108,6 +114,13 @@ public class DatabaseCreatorTests
 			await ScalarAsync( connection, "SELECT COUNT(*) FROM view_time" );
 			Assert.AreEqual( "Werkstatt", await ScalarAsync( connection, "SELECT GetStockLocationPath(1)" ) );
 			await ScalarAsync( connection, "CALL GetProductsByProject(1)" );
+
+			// A complete database is recognised; one with a table missing is not (PR #96 review)
+			Assert.IsTrue( ( await DatabaseCreator.CheckServerAsync( connectionString, name ) ).DatabaseComplete );
+			await ScalarAsync( connection, "DROP TABLE stocklog" );
+			var incomplete = await DatabaseCreator.CheckServerAsync( connectionString, name );
+			Assert.IsTrue( incomplete.DatabaseExists );
+			Assert.IsFalse( incomplete.DatabaseComplete );
 		}
 		finally
 		{

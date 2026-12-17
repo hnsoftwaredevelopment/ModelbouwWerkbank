@@ -55,9 +55,18 @@ public static class DatabaseCredentialStore
 		var data = ProtectedData.Protect( JsonSerializer.SerializeToUtf8Bytes( connection with { Server = connection.Server.Trim(), User = connection.User.Trim() } ),
 			Entropy, DataProtectionScope.LocalMachine );
 
-		var temporary = FilePath + ".new";
-		File.WriteAllBytes( temporary, data );
-		File.Move( temporary, FilePath, overwrite: true );
+		// A name of its own per save, so two setup windows at the same time never move each other's file (PR #96 review)
+		var temporary = $"{FilePath}.{Guid.NewGuid():N}.tmp";
+		try
+		{
+			File.WriteAllBytes( temporary, data );
+			File.Move( temporary, FilePath, overwrite: true );
+		}
+		finally
+		{
+			if ( File.Exists( temporary ) )
+				File.Delete( temporary );
+		}
 	}
 
 	/// <summary>Removes the saved settings.</summary>

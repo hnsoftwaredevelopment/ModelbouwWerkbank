@@ -17390,5 +17390,13 @@ namespace Modelbouwer.Resources.Languages {
                 return ResourceManager.GetString("SetupSaveFailed", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Verbonden, maar de database {0} is onvolledig: er ontbreken tabellen. Laat de database herstellen of verwijder hem, dan maakt de app een nieuwe aan..
+        /// </summary>
+        public static string SetupDatabaseIncomplete {
+            get {
+                return ResourceManager.GetString("SetupDatabaseIncomplete", resourceCulture);
+            }
+        }
     }
 }

@@ -28,8 +28,11 @@ public enum ServerCheckProblem
 	Other
 }
 
-/// <summary>Outcome of <see cref="DatabaseCreator.CheckServerAsync"/>.</summary>
-public sealed record ServerCheckResult( ServerCheckProblem Problem, bool DatabaseExists, string? Detail = null );
+/// <summary>
+/// Outcome of <see cref="DatabaseCreator.CheckServerAsync"/>. <see cref="DatabaseComplete"/> is false when the
+/// database exists but misses tables of the schema, for example after a creation that broke off (PR #96 review).
+/// </summary>
+public sealed record ServerCheckResult( ServerCheckProblem Problem, bool DatabaseExists, string? Detail = null, bool DatabaseComplete = true );
 
 /// <summary>
 /// Creates a new, empty ModelbouwWerkbank database with its tables, views, functions, procedures and start data
@@ -160,7 +163,11 @@ public static partial class DatabaseCreator
 		{
 			using var connection = new MySqlConnection( builder.ConnectionString );
 			await connection.OpenAsync( cancellationToken );
-			return new ServerCheckResult( ServerCheckProblem.None, await ExistsAsync( connection, databaseName, cancellationToken ) );
+			if ( !await ExistsAsync( connection, databaseName, cancellationToken ) )
+				return new ServerCheckResult( ServerCheckProblem.None, DatabaseExists: false );
+
+			var missing = await MissingTablesAsync( connection, databaseName, cancellationToken );
+			return new ServerCheckResult( ServerCheckProblem.None, DatabaseExists: true, DatabaseComplete: missing.Count == 0 );
 		}
 		catch ( MySqlException ex ) when ( ex.Number == 1045 )
 		{
@@ -178,6 +185,32 @@ public static partial class DatabaseCreator
 		{
 			return new ServerCheckResult( ServerCheckProblem.Other, false, ex.Message );
 		}
+	}
+
+	/// <summary>The tables the schema script creates, in its order.</summary>
+	public static IReadOnlyList<string> SchemaTables => _schemaTables.Value;
+
+	private static readonly Lazy<IReadOnlyList<string>> _schemaTables = new( () =>
+		CreateTablePattern().Matches( LoadSchemaScript() ).Select( m => m.Groups [ 1 ].Value ).ToList() );
+
+	[GeneratedRegex( @"^CREATE TABLE `([^`]+)`", RegexOptions.Multiline )]
+	private static partial Regex CreateTablePattern();
+
+	/// <summary>The tables of <see cref="SchemaTables"/> that <paramref name="databaseName"/> does not have.</summary>
+	internal static async Task<IReadOnlyList<string>> MissingTablesAsync( MySqlConnection connection, string databaseName, CancellationToken cancellationToken )
+	{
+		using var command = new MySqlCommand(
+			"SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = @name AND TABLE_TYPE = 'BASE TABLE'", connection );
+		command.Parameters.AddWithValue( "@name", databaseName );
+
+		var present = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
+		using ( var reader = await command.ExecuteReaderAsync( cancellationToken ) )
+		{
+			while ( await reader.ReadAsync( cancellationToken ) )
+				present.Add( reader.GetString( 0 ) );
+		}
+
+		return SchemaTables.Where( table => !present.Contains( table ) ).ToList();
 	}
 
 	private static async Task<bool> ExistsAsync( MySqlConnection connection, string databaseName, CancellationToken cancellationToken )

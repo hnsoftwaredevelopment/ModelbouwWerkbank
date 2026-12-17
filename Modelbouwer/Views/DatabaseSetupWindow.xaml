@@ -46,6 +46,7 @@
 
             <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{Binding Texts.LanguageLabel}" />
             <ComboBox Width="200"
+                      IsEnabled="{Binding IsEditable}"
                       MinHeight="30"
                       HorizontalAlignment="Left"
                       DisplayMemberPath="Name"
@@ -65,19 +66,20 @@
                 <StackPanel>
                     <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{Binding Texts.ServerLabel}" />
                     <TextBox x:Name="ServerBox"
+                             IsEnabled="{Binding IsEditable}"
                              Style="{DynamicResource App.TextBox}"
                              Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
                     <TextBlock Style="{DynamicResource App.FieldLabel}" Text="{Binding Texts.PortLabel}" />
-                    <TextBox Style="{DynamicResource App.TextBox}" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox IsEnabled="{Binding IsEditable}" Style="{DynamicResource App.TextBox}" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
             </Grid>
 
             <TextBlock Margin="0,12,0,0"
                        Style="{DynamicResource App.FieldLabel}"
                        Text="{Binding Texts.UserLabel}" />
-            <TextBox Style="{DynamicResource App.TextBox}" Text="{Binding User, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox IsEnabled="{Binding IsEditable}" Style="{DynamicResource App.TextBox}" Text="{Binding User, UpdateSourceTrigger=PropertyChanged}" />
 
             <TextBlock Margin="0,12,0,0"
                        Style="{DynamicResource App.FieldLabel}"
@@ -89,6 +91,7 @@
                     BorderThickness="1"
                     CornerRadius="{DynamicResource App.Radius}">
                 <PasswordBox x:Name="PasswordBox"
+                             IsEnabled="{Binding IsEditable}"
                              Padding="10,0"
                              VerticalAlignment="Stretch"
                              VerticalContentAlignment="Center"

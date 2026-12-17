@@ -147,12 +147,12 @@ public partial class App : Application
 	}
 
 	private static Task<DatabaseSelection> SelectDatabaseAsync() =>
-		DatabaseSelector.SelectAsync( DatabaseChoiceStore.Load(), DatabaseSelector.IsDevelopmentBuild, DBConnect.ReadSetting,
+		DatabaseSelector.SelectAsync( DatabaseChoiceStore.Load(), DatabaseSelector.IsDevelopmentBuild, DBConnect.SettingsSnapshot(),
 			IpHelper.GetExternalIP, () => IpHelper.GetIP(), DatabaseSelector.CanConnectAsync );
 
 	/// <summary>KAN-400: can a development version on the test database reach the NAS right now?</summary>
 	public static Task<bool> CanReachNasAsync() =>
-		DatabaseSelector.CanReachProductionAsync( DBConnect.ReadSetting, IpHelper.GetExternalIP, () => IpHelper.GetIP(),
+		DatabaseSelector.CanReachProductionAsync( DBConnect.SettingsSnapshot(), IpHelper.GetExternalIP, () => IpHelper.GetIP(),
 			DatabaseSelector.CanConnectAsync );
 
 	/// <summary>

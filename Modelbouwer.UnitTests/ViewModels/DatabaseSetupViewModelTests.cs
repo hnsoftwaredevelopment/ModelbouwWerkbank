@@ -13,14 +13,22 @@ public class DatabaseSetupViewModelTests
 		public List<StoredDatabaseConnection> Saved { get; } = [];
 		public List<string> Languages { get; } = [];
 		public Exception? CreateFails { get; set; }
+		public ServerCheckResult? AfterCreate { get; set; } = new( ServerCheckProblem.None, DatabaseExists: true );
+		public Action? DuringCreate { get; set; }
 
 		public DatabaseSetupViewModel Make( string? unreachableServer = null, bool development = false, string? language = "NL", StoredDatabaseConnection? current = null )
 		{
 			var vm = new DatabaseSetupViewModel( unreachableServer, development, language, current )
 			{
-				CheckServer = ( _, _, _ ) => { Checks++; return Task.FromResult( Check ); },
+				// After a creation the server reports the database as made, unless a test says otherwise
+				CheckServer = ( _, _, _ ) =>
+				{
+					Checks++;
+					return Task.FromResult( Created.Count > 0 && AfterCreate != null ? AfterCreate : Check );
+				},
 				CreateDatabase = ( cs, db, lang, _ ) =>
 				{
+					DuringCreate?.Invoke();
 					if ( CreateFails != null )
 						throw CreateFails;
 					Created.Add( (cs, db, lang) );
@@ -187,6 +195,62 @@ public class DatabaseSetupViewModelTests
 		Assert.IsNull( vm.Result );
 		Assert.AreEqual( string.Format( Lang.SetupCreateFailed, "disk full" ), vm.StatusMessage );
 		Assert.IsFalse( vm.IsBusy );
+	}
+
+	// PR #96 review
+
+	[TestMethod]
+	public async Task Start_IncompleteDatabase_IsRefused()
+	{
+		var fake = new Fake { Check = new( ServerCheckProblem.None, DatabaseExists: true, DatabaseComplete: false ) };
+		var vm = fake.Make();
+		vm.UseSecret( "secret" );
+
+		await vm.StartCommand.ExecuteAsync( null );
+
+		Assert.AreEqual( 0, fake.Created.Count );
+		Assert.AreEqual( 0, fake.Saved.Count );
+		Assert.IsNull( vm.Result );
+		Assert.IsTrue( vm.StatusIsError );
+		Assert.AreEqual( string.Format( Lang.SetupDatabaseIncomplete, DBNames.Database ), vm.StatusMessage );
+	}
+
+	[TestMethod]
+	public async Task Start_CreatedDatabaseIsIncomplete_SavesNothing()
+	{
+		var fake = new Fake { AfterCreate = new( ServerCheckProblem.None, DatabaseExists: true, DatabaseComplete: false ) };
+		var vm = fake.Make();
+		vm.UseSecret( "secret" );
+
+		await vm.StartCommand.ExecuteAsync( null );
+
+		Assert.AreEqual( 1, fake.Created.Count );
+		Assert.AreEqual( 0, fake.Saved.Count );
+		Assert.IsNull( vm.Result );
+		Assert.AreEqual( string.Format( Lang.SetupDatabaseIncomplete, DBNames.Database ), vm.StatusMessage );
+	}
+
+	[TestMethod]
+	public async Task Start_FieldsChangedDuringCreation_SavesWhatWasCreated()
+	{
+		var fake = new Fake();
+		var vm = fake.Make();
+		vm.Server = "server-a";
+		vm.UseSecret( "secret" );
+		var editableDuringCreate = true;
+		fake.DuringCreate = () =>
+		{
+			editableDuringCreate = vm.IsEditable;
+			vm.Server = "server-b";
+		};
+
+		await vm.StartCommand.ExecuteAsync( null );
+
+		Assert.IsFalse( editableDuringCreate, "The fields are locked while the database is made." );
+		Assert.AreEqual( "server-a", fake.Saved.Single().Server );
+		Assert.AreEqual( "server-a", vm.Result?.Server );
+		Assert.AreEqual( "server-a", new MySqlConnectionStringBuilder( vm.Result!.ConnectionString ).Server );
+		Assert.IsTrue( vm.IsEditable );
 	}
 
 	[TestMethod]

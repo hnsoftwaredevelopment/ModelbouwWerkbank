@@ -58,7 +58,20 @@ public class DatabaseCredentialStoreTests
 		DatabaseCredentialStore.Save( new StoredDatabaseConnection( "second", 3306, "root", "b" ) );
 
 		Assert.AreEqual( "second", DatabaseCredentialStore.Load()?.Server );
-		Assert.IsFalse( File.Exists( DatabaseCredentialStore.FilePath + ".new" ) );
+		Assert.AreEqual( 0, Directory.GetFiles( _folder, "*.tmp" ).Length, "No temporary file stays behind." );
+	}
+
+	[TestMethod]
+	public void SettingsSnapshot_ReadsTheSavedSettingsOnce()
+	{
+		var loads = 0;
+		var read = DBConnect.SettingsSnapshot( _ => null, () => { loads++; return Saved; } );
+
+		Assert.AreEqual( "saved-server", read( DBConnect.ServerVariable ) );
+		Assert.AreEqual( "3310", read( DBConnect.PortVariable ) );
+		Assert.AreEqual( "saved-user", read( DBConnect.UserVariable ) );
+		Assert.AreEqual( "saved-secret", read( DBConnect.PasswordVariable ) );
+		Assert.AreEqual( 1, loads );
 	}
 
 	[TestMethod]

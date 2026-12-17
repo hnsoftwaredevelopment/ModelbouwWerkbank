@@ -15,7 +15,7 @@ public static class DBConnect
 	public const uint DefaultPort = 3306;
 
 	private static readonly Lazy<string> _connectionString =
-		new( () => Build( ReadSetting, () => IpHelper.GetIP() ) );
+		new( () => Build( SettingsSnapshot(), () => IpHelper.GetIP() ) );
 
 	/// <summary>
 	/// Connection string for the modelbuilder database: the database chosen at start-up (KAN-379), otherwise built
@@ -63,6 +63,19 @@ public static class DBConnect
 	/// </summary>
 	public static string? ReadSetting( string name ) =>
 		ReadSetting( name, ReadVariable, DatabaseCredentialStore.Load );
+
+	/// <summary>
+	/// <see cref="ReadSetting(string)"/> for one choice of a connection: the saved settings are read at most once, so
+	/// server, port, user and password always come from the same version of the file (PR #96 review).
+	/// </summary>
+	public static Func<string, string?> SettingsSnapshot() =>
+		SettingsSnapshot( ReadVariable, DatabaseCredentialStore.Load );
+
+	internal static Func<string, string?> SettingsSnapshot( Func<string, string?> readVariable, Func<StoredDatabaseConnection?> loadStored )
+	{
+		var stored = new Lazy<StoredDatabaseConnection?>( loadStored );
+		return name => ReadSetting( name, readVariable, () => stored.Value );
+	}
 
 	internal static string? ReadSetting( string name, Func<string, string?> readVariable, Func<StoredDatabaseConnection?> loadStored )
 	{
