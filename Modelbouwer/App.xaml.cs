@@ -147,12 +147,12 @@ public partial class App : Application
 	}
 
 	private static Task<DatabaseSelection> SelectDatabaseAsync() =>
-		DatabaseSelector.SelectAsync( DatabaseChoiceStore.Load(), DatabaseSelector.IsDevelopmentBuild, DBConnect.ReadVariable,
+		DatabaseSelector.SelectAsync( DatabaseChoiceStore.Load(), DatabaseSelector.IsDevelopmentBuild, DBConnect.SettingsSnapshot(),
 			IpHelper.GetExternalIP, () => IpHelper.GetIP(), DatabaseSelector.CanConnectAsync );
 
 	/// <summary>KAN-400: can a development version on the test database reach the NAS right now?</summary>
 	public static Task<bool> CanReachNasAsync() =>
-		DatabaseSelector.CanReachProductionAsync( DBConnect.ReadVariable, IpHelper.GetExternalIP, () => IpHelper.GetIP(),
+		DatabaseSelector.CanReachProductionAsync( DBConnect.SettingsSnapshot(), IpHelper.GetExternalIP, () => IpHelper.GetIP(),
 			DatabaseSelector.CanConnectAsync );
 
 	/// <summary>
@@ -183,10 +183,37 @@ public partial class App : Application
 		};
 	}
 
+	/// <summary>Start argument that opens the database setup window (KAN-422).</summary>
+	public const string SetupArgument = "--setup";
+
 	protected override async void OnStartup( StartupEventArgs e )
 	{
+		// KAN-422: --setup opens the setup window in any version, so it can be tried next to an existing database
+		var setupRequested = e.Args.Any( a => string.Equals( a, SetupArgument, StringComparison.OrdinalIgnoreCase ) );
+
 		// KAN-379: the NAS for an installed version; a development version falls back to the local test server
-		var selection = await SelectDatabaseAsync();
+		var selection = setupRequested ? new DatabaseSelection( null, null ) : await SelectDatabaseAsync();
+
+		// KAN-422: an installed version without working settings of its own asks for them, instead of only stopping.
+		// With the password variable set (the developer's machines) the old message stays: the variables win anyway.
+		var useVariables = !string.IsNullOrWhiteSpace( DBConnect.ReadVariable( DBConnect.PasswordVariable ) );
+		if ( setupRequested || ( !DatabaseSelector.IsDevelopmentBuild && selection.Connection == null && !useVariables ) )
+		{
+			var shutdownMode = ShutdownMode;
+			ShutdownMode = ShutdownMode.OnExplicitShutdown;
+			ThemeService.Apply( AppTheme.Light );
+
+			var saved = setupRequested ? null : DatabaseCredentialStore.Load();
+			var connection = DatabaseSetupWindow.Ask( saved?.Server, DatabaseSelector.IsDevelopmentBuild );
+			if ( connection == null )
+			{
+				Shutdown( 0 );
+				return;
+			}
+
+			selection = new DatabaseSelection( connection, null );
+			ShutdownMode = shutdownMode;
+		}
 
 		// KAN-402: the chosen database is gone but the other one can be reached: ask, instead of only stopping
 		if ( selection.Connection == null && selection.Alternative != null )

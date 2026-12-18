@@ -16,3 +16,8 @@ Type: files; Name: "{autoprograms}\Modelbuilder.lnk"
 Type: files; Name: "{autodesktop}\Modelbuilder.lnk"
 ; Testinstallers van KAN-386 zetten de snelkoppeling nog direct in het menu Start, niet in de map {group}.
 Type: files; Name: "{autoprograms}\{#ProductName}.lnk"
+
+[Dirs]
+; KAN-421: de database-instellingen van het instelvenster staan versleuteld in ProgramData, voor alle gebruikers
+; van deze pc. Gebruikers mogen ze wijzigen; bij verwijderen van de app blijven ze staan, net als de database.
+Name: "{commonappdata}\Modelbouwer"; Permissions: users-modify; Flags: uninsneveruninstall

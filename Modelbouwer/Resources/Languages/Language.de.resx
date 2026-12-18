@@ -5224,4 +5224,76 @@ Mit {1} starten: Diese Datenbank wird Ihre feste Auswahl. Sie können das späte
   <data name="DatabaseFallbackClose" xml:space="preserve">
     <value>Beenden</value>
   </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Datenbank einrichten</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>ModelbouwWerkbank speichert deine Daten in einer Datenbank auf einem Datenbankserver. Gib an, wie die App diesen Server erreicht. Diese Einstellungen gelten für alle, die diesen Computer benutzen.</value>
+  </data>
+  <data name="SetupStartupProblem" xml:space="preserve">
+    <value>Die App konnte keine Verbindung zur Datenbank auf {0} herstellen. Prüfe die Einstellungen unten.</value>
+  </data>
+  <data name="SetupLanguageLabel" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="SetupLanguageHint" xml:space="preserve">
+    <value>Auch die Sprache der Startdaten in einer neuen Datenbank, zum Beispiel Länder, Einheiten und Kontaktarten.</value>
+  </data>
+  <data name="SetupServerLabel" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="SetupPortLabel" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="SetupUserLabel" xml:space="preserve">
+    <value>Benutzer</value>
+  </data>
+  <data name="SetupPasswordLabel" xml:space="preserve">
+    <value>Passwort</value>
+  </data>
+  <data name="SetupTestButton" xml:space="preserve">
+    <value>Verbindung testen</value>
+  </data>
+  <data name="SetupStartButton" xml:space="preserve">
+    <value>Speichern und starten</value>
+  </data>
+  <data name="SetupTesting" xml:space="preserve">
+    <value>Verbindung wird hergestellt...</value>
+  </data>
+  <data name="SetupCreating" xml:space="preserve">
+    <value>Datenbank wird angelegt...</value>
+  </data>
+  <data name="SetupDatabaseExists" xml:space="preserve">
+    <value>Verbunden. Die Datenbank existiert bereits; die App verwendet sie.</value>
+  </data>
+  <data name="SetupDatabaseMissing" xml:space="preserve">
+    <value>Verbunden. Es gibt noch keine Datenbank; sie wird mit Startdaten in der gewählten Sprache angelegt.</value>
+  </data>
+  <data name="SetupAccessDenied" xml:space="preserve">
+    <value>Der Server lehnt diesen Benutzer oder dieses Passwort ab.</value>
+  </data>
+  <data name="SetupServerUnreachable" xml:space="preserve">
+    <value>Der Server {0} ist nicht erreichbar. Prüfe den Namen und den Port und ob der Datenbankserver läuft.</value>
+  </data>
+  <data name="SetupConnectionFailed" xml:space="preserve">
+    <value>Die Verbindung ist fehlgeschlagen: {0}</value>
+  </data>
+  <data name="SetupServerRequired" xml:space="preserve">
+    <value>Gib einen Server ein.</value>
+  </data>
+  <data name="SetupPortInvalid" xml:space="preserve">
+    <value>Gib eine Portnummer zwischen 1 und 65535 ein.</value>
+  </data>
+  <data name="SetupPasswordRequired" xml:space="preserve">
+    <value>Gib ein Passwort ein.</value>
+  </data>
+  <data name="SetupCreateFailed" xml:space="preserve">
+    <value>Das Anlegen der Datenbank ist fehlgeschlagen: {0}</value>
+  </data>
+  <data name="SetupSaveFailed" xml:space="preserve">
+    <value>Die Einstellungen konnten nicht gespeichert werden: {0}</value>
+  </data>
+  <data name="SetupDatabaseIncomplete" xml:space="preserve">
+    <value>Verbunden, aber die Datenbank {0} ist unvollständig: es fehlen Teile oder Startdaten. Lass die Datenbank reparieren. Lösche sie nur, wenn noch keine Daten von dir darin stehen: das Löschen entfernt alles, was sie enthält.</value>
+  </data>
 </root>
