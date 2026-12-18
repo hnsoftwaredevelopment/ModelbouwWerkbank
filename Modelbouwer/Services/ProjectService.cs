@@ -100,7 +100,7 @@ public class ProjectService : IProjectService
 				ProjectCode = DatabaseValueConverter.GetString( reader [ $"{DBNames.ProjectFieldNameCode}" ] ),
 				ProjectName = DatabaseValueConverter.GetString( reader [ $"{DBNames.ProjectFieldNameName}" ] ),
 				ProjectStartDate = DatabaseValueConverter.GetNullableDateOnly( reader [ $"{DBNames.ProjectFieldNameStartDate}" ] ),
-				ProjectEndDate = DatabaseValueConverter.GetDateOnly( reader [ $"{DBNames.ProjectFieldNameEndDate}" ] ),
+				ProjectEndDate = DatabaseValueConverter.GetNullableDateOnly( reader [ $"{DBNames.ProjectFieldNameEndDate}" ] ),
 				ProjectExpectedTime = DatabaseValueConverter.GetInt( reader [ $"{DBNames.ProjectFieldNameExpectedTime}" ] ),
 				ProjectClosed = DatabaseValueConverter.GetSByte( reader [ $"{DBNames.ProjectFieldNameClosed}" ] ) == 1,
 				ProjectImage = DatabaseValueConverter.GetBytes( reader [ $"{DBNames.ProjectFieldNameImage}" ] ),

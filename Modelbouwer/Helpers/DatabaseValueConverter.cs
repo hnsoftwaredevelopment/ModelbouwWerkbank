@@ -55,11 +55,18 @@ public static class DatabaseValueConverter
 			? DateOnly.MinValue
 			: DateOnly.FromDateTime( Convert.ToDateTime( value ) );
 
-	/// <summary>A date that may be empty: database NULL stays null instead of 01-01-0001 (CodeRabbit, PR #94).</summary>
-	public static DateOnly? GetNullableDateOnly( object value ) =>
-		value == null || value == DBNull.Value
-			? null
-			: DateOnly.FromDateTime( Convert.ToDateTime( value ) );
+	/// <summary>
+	/// A date that may be empty: database NULL stays null instead of 01-01-0001 (CodeRabbit, PR #94). A stored
+	/// 0001-01-01 is the empty date an older version wrote back, so it is empty as well (KAN-404).
+	/// </summary>
+	public static DateOnly? GetNullableDateOnly( object value )
+	{
+		if ( value == null || value == DBNull.Value )
+			return null;
+
+		var date = DateOnly.FromDateTime( Convert.ToDateTime( value ) );
+		return date == DateOnly.MinValue ? null : date;
+	}
 
 	public static TimeOnly GetTimeOnly( object value ) =>
 		value == null || value == DBNull.Value

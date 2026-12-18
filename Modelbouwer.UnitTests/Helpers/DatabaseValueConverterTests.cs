@@ -11,6 +11,13 @@ public class DatabaseValueConverterTests
 		Assert.IsNull( DatabaseValueConverter.GetNullableDateOnly( null! ) );
 	}
 
+	// KAN-404: an older version wrote the empty end date back as 0001-01-01
+	[TestMethod]
+	public void GetNullableDateOnly_TheFirstOfJanuaryOfYearOne_IsEmpty()
+	{
+		Assert.IsNull( DatabaseValueConverter.GetNullableDateOnly( new DateTime( 1, 1, 1 ) ) );
+	}
+
 	[TestMethod]
 	public void GetNullableDateOnly_ADate_KeepsTheDay()
 	{
