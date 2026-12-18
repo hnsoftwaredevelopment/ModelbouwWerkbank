@@ -158,6 +158,10 @@ public static partial class DatabaseCreator
 	/// </summary>
 	public static async Task<ServerCheckResult> CheckServerAsync( string serverConnectionString, string databaseName, CancellationToken cancellationToken = default )
 	{
+		ArgumentNullException.ThrowIfNull( databaseName );
+		if ( !DatabaseNamePattern().IsMatch( databaseName ) )
+			throw new ArgumentException( "A database name may only hold letters, digits and underscores.", nameof( databaseName ) );
+
 		var builder = new MySqlConnectionStringBuilder( WithoutDatabase( serverConnectionString ) ) { ConnectionTimeout = 5 };
 		try
 		{
@@ -166,7 +170,7 @@ public static partial class DatabaseCreator
 			if ( !await ExistsAsync( connection, databaseName, cancellationToken ) )
 				return new ServerCheckResult( ServerCheckProblem.None, DatabaseExists: false );
 
-			var missing = await MissingTablesAsync( connection, databaseName, cancellationToken );
+			var missing = await MissingPartsAsync( connection, databaseName, cancellationToken );
 			return new ServerCheckResult( ServerCheckProblem.None, DatabaseExists: true, DatabaseComplete: missing.Count == 0 );
 		}
 		catch ( MySqlException ex ) when ( ex.Number == 1045 )
@@ -196,21 +200,66 @@ public static partial class DatabaseCreator
 	[GeneratedRegex( @"^CREATE TABLE `([^`]+)`", RegexOptions.Multiline )]
 	private static partial Regex CreateTablePattern();
 
-	/// <summary>The tables of <see cref="SchemaTables"/> that <paramref name="databaseName"/> does not have.</summary>
-	internal static async Task<IReadOnlyList<string>> MissingTablesAsync( MySqlConnection connection, string databaseName, CancellationToken cancellationToken )
-	{
-		using var command = new MySqlCommand(
-			"SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = @name AND TABLE_TYPE = 'BASE TABLE'", connection );
-		command.Parameters.AddWithValue( "@name", databaseName );
+	/// <summary>The views the schema script creates.</summary>
+	public static IReadOnlyList<string> SchemaViews => _schemaViews.Value;
 
-		var present = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
-		using ( var reader = await command.ExecuteReaderAsync( cancellationToken ) )
+	private static readonly Lazy<IReadOnlyList<string>> _schemaViews = new( () =>
+		CreateViewPattern().Matches( LoadSchemaScript() ).Select( m => m.Groups [ 1 ].Value ).ToList() );
+
+	[GeneratedRegex( @"^CREATE\s+(?:SQL SECURITY \w+\s+)?VIEW `([^`]+)`", RegexOptions.Multiline )]
+	private static partial Regex CreateViewPattern();
+
+	/// <summary>The functions and procedures the schema script creates.</summary>
+	public static IReadOnlyList<string> SchemaRoutines => _schemaRoutines.Value;
+
+	private static readonly Lazy<IReadOnlyList<string>> _schemaRoutines = new( () =>
+		CreateRoutinePattern().Matches( LoadSchemaScript() ).Select( m => m.Groups [ 1 ].Value ).ToList() );
+
+	[GeneratedRegex( @"^CREATE (?:FUNCTION|PROCEDURE) `([^`]+)`", RegexOptions.Multiline )]
+	private static partial Regex CreateRoutinePattern();
+
+	/// <summary>The tables whose row with Id 1 other tables use as their default (see <see cref="DatabaseSeed"/>).</summary>
+	public static readonly IReadOnlyList<string> RequiredStartRows = ["currency", "country", "contacttype", "storage"];
+
+	/// <summary>
+	/// What <paramref name="databaseName"/> misses of a complete database: tables, views, functions and procedures of
+	/// the schema, and the start rows the column defaults point at. Empty for a complete database. A creation that broke
+	/// off at any step, also after the last table, leaves something on this list (PR #96 review).
+	/// </summary>
+	internal static async Task<IReadOnlyList<string>> MissingPartsAsync( MySqlConnection connection, string databaseName, CancellationToken cancellationToken )
+	{
+		var tables = await NamesAsync( connection,
+			"SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = @name AND TABLE_TYPE = 'BASE TABLE'", databaseName, cancellationToken );
+		var views = await NamesAsync( connection,
+			"SELECT TABLE_NAME FROM information_schema.VIEWS WHERE TABLE_SCHEMA = @name", databaseName, cancellationToken );
+		var routines = await NamesAsync( connection,
+			"SELECT ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = @name", databaseName, cancellationToken );
+
+		var missing = SchemaTables.Where( t => !tables.Contains( t ) ).Select( t => $"table {t}" )
+			.Concat( SchemaViews.Where( v => !views.Contains( v ) ).Select( v => $"view {v}" ) )
+			.Concat( SchemaRoutines.Where( r => !routines.Contains( r ) ).Select( r => $"routine {r}" ) )
+			.ToList();
+
+		foreach ( var table in RequiredStartRows.Where( tables.Contains ) )
 		{
-			while ( await reader.ReadAsync( cancellationToken ) )
-				present.Add( reader.GetString( 0 ) );
+			using var command = new MySqlCommand( $"SELECT COUNT(*) FROM `{databaseName}`.`{table}` WHERE Id = 1", connection );
+			if ( Convert.ToInt64( await command.ExecuteScalarAsync( cancellationToken ), CultureInfo.InvariantCulture ) == 0 )
+				missing.Add( $"start row {table} 1" );
 		}
 
-		return SchemaTables.Where( table => !present.Contains( table ) ).ToList();
+		return missing;
+	}
+
+	private static async Task<HashSet<string>> NamesAsync( MySqlConnection connection, string sql, string databaseName, CancellationToken cancellationToken )
+	{
+		using var command = new MySqlCommand( sql, connection );
+		command.Parameters.AddWithValue( "@name", databaseName );
+
+		var names = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
+		using var reader = await command.ExecuteReaderAsync( cancellationToken );
+		while ( await reader.ReadAsync( cancellationToken ) )
+			names.Add( reader.GetString( 0 ) );
+		return names;
 	}
 
 	private static async Task<bool> ExistsAsync( MySqlConnection connection, string databaseName, CancellationToken cancellationToken )

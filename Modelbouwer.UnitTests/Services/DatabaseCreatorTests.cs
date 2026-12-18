@@ -131,6 +131,64 @@ public class DatabaseCreatorTests
 		}
 	}
 
+	/// <summary>
+	/// PR #96 review: a creation that broke off after the last table (views, routines or start data missing) and could
+	/// not be cleaned up must not count as a complete database. Built step by step, as an interrupted creation leaves it.
+	/// </summary>
+	[TestMethod]
+	public async Task CheckServer_CreationBrokenOffAfterTheTables_IsIncompleteUntilTheLastStep()
+	{
+		var server = Environment.GetEnvironmentVariable( CreateTestServerVariable );
+		if ( string.IsNullOrWhiteSpace( server ) )
+			Assert.Inconclusive( $"Set {CreateTestServerVariable} to run this test against a server." );
+
+		var connectionString = new MySqlConnectionStringBuilder( DBConnect.Build( DBConnect.ReadVariable, () => server ) )
+		{
+			Server = server,
+			Database = string.Empty
+		}.ConnectionString;
+		var name = "mbw_create_test_" + Guid.NewGuid().ToString( "N" ) [ ..12 ];
+		var statements = SqlScriptSplitter.Split( DatabaseCreator.LoadSchemaScript() );
+		var tables = statements.Where( s => s.Contains( "CREATE TABLE", StringComparison.Ordinal ) ).ToList();
+		var others = statements.Except( tables ).ToList();
+
+		using var connection = new MySqlConnection( connectionString );
+		await connection.OpenAsync();
+		try
+		{
+			await ScalarAsync( connection, $"CREATE DATABASE `{name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci" );
+			await connection.ChangeDatabaseAsync( name );
+			Assert.IsFalse( ( await DatabaseCreator.CheckServerAsync( connectionString, name ) ).DatabaseComplete, "Empty" );
+
+			foreach ( var statement in tables )
+				await ScalarAsync( connection, statement );
+			Assert.IsFalse( ( await DatabaseCreator.CheckServerAsync( connectionString, name ) ).DatabaseComplete, "Only the tables" );
+
+			foreach ( var statement in others.Take( others.Count - 1 ) )
+				await ScalarAsync( connection, statement );
+			Assert.IsFalse( ( await DatabaseCreator.CheckServerAsync( connectionString, name ) ).DatabaseComplete, "Last routine missing" );
+
+			await ScalarAsync( connection, others [ ^1 ] );
+			Assert.IsFalse( ( await DatabaseCreator.CheckServerAsync( connectionString, name ) ).DatabaseComplete, "Start data missing" );
+
+			await DatabaseCreator.SeedAsync( connection, DatabaseSeed.For( "NL" ), CancellationToken.None );
+			Assert.IsTrue( ( await DatabaseCreator.CheckServerAsync( connectionString, name ) ).DatabaseComplete, "Complete" );
+		}
+		finally
+		{
+			await connection.ChangeDatabaseAsync( "information_schema" );
+			await ScalarAsync( connection, $"DROP DATABASE IF EXISTS `{name}`" );
+		}
+	}
+
+	[TestMethod]
+	public void SchemaViewsAndRoutines_AreReadFromTheScript()
+	{
+		CollectionAssert.AreEquivalent( new [] { "view_supplyorder", "view_time" }, DatabaseCreator.SchemaViews.ToArray() );
+		CollectionAssert.AreEquivalent( new [] { "GetCategoryPath", "GetStockLocationPath", "GetProductsByProject", "GetProjectEndDate" },
+			DatabaseCreator.SchemaRoutines.ToArray() );
+	}
+
 	private static bool StartsWithCreate( string statement, string create ) =>
 		statement.Split( '\n' ).Any( line => line.StartsWith( create, StringComparison.Ordinal ) );
 
