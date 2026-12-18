@@ -17391,7 +17391,7 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to Verbonden, maar de database {0} is onvolledig: er ontbreken tabellen. Laat de database herstellen of verwijder hem, dan maakt de app een nieuwe aan..
+        ///   Looks up a localized string similar to Verbonden, maar de database {0} is onvolledig: er ontbreken onderdelen of startgegevens. Laat de database herstellen of verwijder hem, dan maakt de app een nieuwe aan..
         /// </summary>
         public static string SetupDatabaseIncomplete {
             get {

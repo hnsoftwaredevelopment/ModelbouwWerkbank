@@ -5882,6 +5882,6 @@ Mit {1} starten: Diese Datenbank wird Ihre feste Auswahl. Sie können das späte
     <value>Die Einstellungen konnten nicht gespeichert werden: {0}</value>
   </data>
   <data name="SetupDatabaseIncomplete" xml:space="preserve">
-    <value>Verbunden, aber die Datenbank {0} ist unvollständig: es fehlen Tabellen. Lass die Datenbank reparieren oder lösche sie, dann legt die App eine neue an.</value>
+    <value>Verbunden, aber die Datenbank {0} ist unvollständig: es fehlen Teile oder Startdaten. Lass die Datenbank reparieren oder lösche sie, dann legt die App eine neue an.</value>
   </data>
 </root>

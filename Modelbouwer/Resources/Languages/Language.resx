@@ -5882,6 +5882,6 @@ Starten met {1}: deze database wordt je vaste keuze. Je kunt dat later wijzigen 
     <value>De instellingen konden niet worden opgeslagen: {0}</value>
   </data>
   <data name="SetupDatabaseIncomplete" xml:space="preserve">
-    <value>Verbonden, maar de database {0} is onvolledig: er ontbreken tabellen. Laat de database herstellen of verwijder hem, dan maakt de app een nieuwe aan.</value>
+    <value>Verbonden, maar de database {0} is onvolledig: er ontbreken onderdelen of startgegevens. Laat de database herstellen of verwijder hem, dan maakt de app een nieuwe aan.</value>
   </data>
 </root>

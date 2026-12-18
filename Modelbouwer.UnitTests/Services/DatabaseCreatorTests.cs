@@ -181,6 +181,52 @@ public class DatabaseCreatorTests
 		}
 	}
 
+	/// <summary>
+	/// PR #96 review: after a creation and its cleanup both failed, a half-made database is left. A new attempt must
+	/// neither accept it nor remove it. The failures themselves cannot be caused on a real server, so the test starts
+	/// from the state they leave: a database with only the tables.
+	/// </summary>
+	[TestMethod]
+	public async Task Create_AgainOnAHalfMadeDatabase_LeavesItAndKeepsItIncomplete()
+	{
+		var server = Environment.GetEnvironmentVariable( CreateTestServerVariable );
+		if ( string.IsNullOrWhiteSpace( server ) )
+			Assert.Inconclusive( $"Set {CreateTestServerVariable} to run this test against a server." );
+
+		var connectionString = new MySqlConnectionStringBuilder( DBConnect.Build( DBConnect.ReadVariable, () => server ) )
+		{
+			Server = server,
+			Database = string.Empty
+		}.ConnectionString;
+		var name = "mbw_create_test_" + Guid.NewGuid().ToString( "N" ) [ ..12 ];
+		var tables = SqlScriptSplitter.Split( DatabaseCreator.LoadSchemaScript() )
+			.Where( s => s.Contains( "CREATE TABLE", StringComparison.Ordinal ) ).ToList();
+
+		using var connection = new MySqlConnection( connectionString );
+		await connection.OpenAsync();
+		try
+		{
+			await ScalarAsync( connection, $"CREATE DATABASE `{name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci" );
+			await connection.ChangeDatabaseAsync( name );
+			foreach ( var statement in tables )
+				await ScalarAsync( connection, statement );
+
+			Assert.AreEqual( DatabaseCreateResult.AlreadyExists, await DatabaseCreator.CreateAsync( connectionString, name, "NL" ) );
+
+			var check = await DatabaseCreator.CheckServerAsync( connectionString, name );
+			Assert.IsTrue( check.DatabaseExists, "The half-made database is not removed." );
+			Assert.IsFalse( check.DatabaseComplete, "The half-made database is not accepted." );
+			Assert.AreEqual( tables.Count.ToString( System.Globalization.CultureInfo.InvariantCulture ), await ScalarAsync( connection,
+				$"SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = '{name}'" ), "Nothing was added or removed." );
+			Assert.AreEqual( "0", await ScalarAsync( connection, "SELECT COUNT(*) FROM currency" ), "No start data was added." );
+		}
+		finally
+		{
+			await connection.ChangeDatabaseAsync( "information_schema" );
+			await ScalarAsync( connection, $"DROP DATABASE IF EXISTS `{name}`" );
+		}
+	}
+
 	[TestMethod]
 	public void SchemaViewsAndRoutines_AreReadFromTheScript()
 	{
