@@ -5882,6 +5882,6 @@ Start with {1}: this database becomes your fixed choice. You can change that lat
     <value>The settings could not be saved: {0}</value>
   </data>
   <data name="SetupDatabaseIncomplete" xml:space="preserve">
-    <value>Connected, but the database {0} is incomplete: parts or start data are missing. Have the database repaired or remove it, and the app will create a new one.</value>
+    <value>Connected, but the database {0} is incomplete: parts or start data are missing. Have the database repaired. Only remove it when none of your data is in it yet: removing it erases everything it holds.</value>
   </data>
 </root>

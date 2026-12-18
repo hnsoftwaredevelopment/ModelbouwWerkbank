@@ -231,8 +231,44 @@ public class DatabaseCreatorTests
 	public void SchemaViewsAndRoutines_AreReadFromTheScript()
 	{
 		CollectionAssert.AreEquivalent( new [] { "view_supplyorder", "view_time" }, DatabaseCreator.SchemaViews.ToArray() );
-		CollectionAssert.AreEquivalent( new [] { "GetCategoryPath", "GetStockLocationPath", "GetProductsByProject", "GetProjectEndDate" },
-			DatabaseCreator.SchemaRoutines.ToArray() );
+		CollectionAssert.AreEquivalent(
+			new [] { "FUNCTION GetCategoryPath", "FUNCTION GetStockLocationPath", "PROCEDURE GetProductsByProject", "PROCEDURE GetProjectEndDate" },
+			DatabaseCreator.SchemaRoutines.Select( r => $"{r.Type} {r.Name}" ).ToArray() );
+	}
+
+	/// <summary>PR #96 review: a procedure with the name of a required function does not make the database complete.</summary>
+	[TestMethod]
+	public async Task CheckServer_ProcedureInsteadOfFunction_IsIncomplete()
+	{
+		var server = Environment.GetEnvironmentVariable( CreateTestServerVariable );
+		if ( string.IsNullOrWhiteSpace( server ) )
+			Assert.Inconclusive( $"Set {CreateTestServerVariable} to run this test against a server." );
+
+		var connectionString = new MySqlConnectionStringBuilder( DBConnect.Build( DBConnect.ReadVariable, () => server ) )
+		{
+			Server = server,
+			Database = string.Empty
+		}.ConnectionString;
+		var name = "mbw_create_test_" + Guid.NewGuid().ToString( "N" ) [ ..12 ];
+
+		using var connection = new MySqlConnection( connectionString );
+		await connection.OpenAsync();
+		try
+		{
+			Assert.AreEqual( DatabaseCreateResult.Created, await DatabaseCreator.CreateAsync( connectionString, name, "NL" ) );
+			Assert.IsTrue( ( await DatabaseCreator.CheckServerAsync( connectionString, name ) ).DatabaseComplete );
+
+			await connection.ChangeDatabaseAsync( name );
+			await ScalarAsync( connection, "DROP FUNCTION GetStockLocationPath" );
+			await ScalarAsync( connection, "CREATE PROCEDURE GetStockLocationPath( IN stocklocation_Id INT ) SELECT stocklocation_Id" );
+
+			Assert.IsFalse( ( await DatabaseCreator.CheckServerAsync( connectionString, name ) ).DatabaseComplete );
+		}
+		finally
+		{
+			await connection.ChangeDatabaseAsync( "information_schema" );
+			await ScalarAsync( connection, $"DROP DATABASE IF EXISTS `{name}`" );
+		}
 	}
 
 	private static bool StartsWithCreate( string statement, string create ) =>

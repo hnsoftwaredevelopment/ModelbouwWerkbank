@@ -209,13 +209,16 @@ public static partial class DatabaseCreator
 	[GeneratedRegex( @"^CREATE\s+(?:SQL SECURITY \w+\s+)?VIEW `([^`]+)`", RegexOptions.Multiline )]
 	private static partial Regex CreateViewPattern();
 
-	/// <summary>The functions and procedures the schema script creates.</summary>
-	public static IReadOnlyList<string> SchemaRoutines => _schemaRoutines.Value;
+	/// <summary>
+	/// The functions and procedures the schema script creates, with their type (FUNCTION or PROCEDURE): a procedure
+	/// does not count for a function of the same name (PR #96 review).
+	/// </summary>
+	public static IReadOnlyList<(string Type, string Name)> SchemaRoutines => _schemaRoutines.Value;
 
-	private static readonly Lazy<IReadOnlyList<string>> _schemaRoutines = new( () =>
-		CreateRoutinePattern().Matches( LoadSchemaScript() ).Select( m => m.Groups [ 1 ].Value ).ToList() );
+	private static readonly Lazy<IReadOnlyList<(string Type, string Name)>> _schemaRoutines = new( () =>
+		CreateRoutinePattern().Matches( LoadSchemaScript() ).Select( m => (m.Groups [ 1 ].Value, m.Groups [ 2 ].Value) ).ToList() );
 
-	[GeneratedRegex( @"^CREATE (?:FUNCTION|PROCEDURE) `([^`]+)`", RegexOptions.Multiline )]
+	[GeneratedRegex( @"^CREATE (FUNCTION|PROCEDURE) `([^`]+)`", RegexOptions.Multiline )]
 	private static partial Regex CreateRoutinePattern();
 
 	/// <summary>The tables whose row with Id 1 other tables use as their default (see <see cref="DatabaseSeed"/>).</summary>
@@ -232,12 +235,14 @@ public static partial class DatabaseCreator
 			"SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = @name AND TABLE_TYPE = 'BASE TABLE'", databaseName, cancellationToken );
 		var views = await NamesAsync( connection,
 			"SELECT TABLE_NAME FROM information_schema.VIEWS WHERE TABLE_SCHEMA = @name", databaseName, cancellationToken );
+		// Type and name together, so "FUNCTION GetCategoryPath" is only found as a function
 		var routines = await NamesAsync( connection,
-			"SELECT ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = @name", databaseName, cancellationToken );
+			"SELECT CONCAT( ROUTINE_TYPE, ' ', ROUTINE_NAME ) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = @name",
+			databaseName, cancellationToken );
 
 		var missing = SchemaTables.Where( t => !tables.Contains( t ) ).Select( t => $"table {t}" )
 			.Concat( SchemaViews.Where( v => !views.Contains( v ) ).Select( v => $"view {v}" ) )
-			.Concat( SchemaRoutines.Where( r => !routines.Contains( r ) ).Select( r => $"routine {r}" ) )
+			.Concat( SchemaRoutines.Select( r => $"{r.Type} {r.Name}" ).Where( r => !routines.Contains( r ) ) )
 			.ToList();
 
 		foreach ( var table in RequiredStartRows.Where( tables.Contains ) )
