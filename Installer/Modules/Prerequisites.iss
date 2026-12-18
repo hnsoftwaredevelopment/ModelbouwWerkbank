@@ -102,5 +102,5 @@ end;
 
 function NeedRestart(): Boolean;
 begin
-  Result := RuntimeNeedsRestart;
+  Result := RuntimeNeedsRestart or DatabaseNeedsRestart;
 end;

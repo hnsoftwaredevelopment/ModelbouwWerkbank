@@ -71,22 +71,22 @@ public class DatabaseProvisionerTests
 	}
 
 	[TestMethod]
-	public async Task Run_IncompleteDatabase_ChangesAndSavesNothing()
+	public async Task Run_IncompleteDatabase_ChangesNothingButKeepsTheLogon()
 	{
 		_checks.Add( Incomplete );
 
 		Assert.AreEqual( ProvisionResult.Incomplete, await DatabaseProvisioner.RunAsync( Request ) );
 		Assert.AreEqual( 0, _created.Count );
-		Assert.AreEqual( 0, _saved.Count );
+		Assert.AreEqual( 1, _saved.Count, "The setup window repairs it at the first start with these settings." );
 	}
 
 	[TestMethod]
-	public async Task Run_CreatedDatabaseIsIncomplete_SavesNothing()
+	public async Task Run_CreatedDatabaseIsIncomplete_KeepsTheLogon()
 	{
 		_checks.AddRange( [Missing, Incomplete] );
 
 		Assert.AreEqual( ProvisionResult.Incomplete, await DatabaseProvisioner.RunAsync( Request ) );
-		Assert.AreEqual( 0, _saved.Count );
+		Assert.AreEqual( 1, _saved.Count );
 	}
 
 	[TestMethod]
@@ -103,13 +103,24 @@ public class DatabaseProvisionerTests
 	}
 
 	[TestMethod]
-	public async Task Run_CreateFails_SavesNothing()
+	public async Task Run_CreateFails_KeepsTheLogon()
 	{
 		_checks.Add( Missing );
 		_createFails = new InvalidOperationException( "broken" );
 
 		Assert.AreEqual( ProvisionResult.CreateFailed, await DatabaseProvisioner.RunAsync( Request ) );
-		Assert.AreEqual( 0, _saved.Count );
+		Assert.AreEqual( new StoredDatabaseConnection( "localhost", 3306, "root", "secret" ), _saved.Single(),
+			"A password the installer chose must not get lost when the database cannot be made." );
+	}
+
+	[TestMethod]
+	public async Task Run_LogonCannotBeSaved_MakesNoDatabase()
+	{
+		_checks.Add( Missing );
+		DatabaseProvisioner.SaveSettings = _ => throw new UnauthorizedAccessException();
+
+		Assert.AreEqual( ProvisionResult.SaveFailed, await DatabaseProvisioner.RunAsync( Request ) );
+		Assert.AreEqual( 0, _created.Count );
 	}
 
 	[TestMethod]

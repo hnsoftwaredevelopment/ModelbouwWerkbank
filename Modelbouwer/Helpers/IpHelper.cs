@@ -10,14 +10,23 @@ public class IpHelper
 	{
 		if ( _forcelocal.Equals( "local", StringComparison.OrdinalIgnoreCase ) )
 		{ return "localhost"; }
+		return ReadConfiguredIP( filePath );
+	}
+
+	/// <summary>
+	/// The address in the config file at <paramref name="path"/>. Without that file: the default address (this pc),
+	/// without writing the file; an installed version cannot write in its Program Files folder (PR #101 review).
+	/// </summary>
+	internal static string ReadConfiguredIP( string path )
+	{
 		int[] ipPart = new int[4];
-		if ( !File.Exists( filePath ) )
+		if ( !File.Exists( path ) )
 		{
-			File.WriteAllText( filePath, defaultContent );
+			return Decode( defaultContent ) ?? "127.0.0.1";
 		}
 		else
 		{
-			string[] lines = File.ReadAllLines(filePath);
+			string[] lines = File.ReadAllLines(path);
 
 			foreach ( string line in lines )
 			{

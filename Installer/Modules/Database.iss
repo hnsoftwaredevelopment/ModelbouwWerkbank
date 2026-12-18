@@ -4,7 +4,8 @@
 ;   onthouden, want de app bewaart het versleuteld voor deze pc.
 ; - Draait er al een server: een pagina vraagt het wachtwoord van root.
 ; - Daarna richt Modelbouwer zelf de database in (--provision): aanmaken als hij ontbreekt, in de taal van de installer.
-; - Al ingericht (instellingen in ProgramData) of een ontwikkel-pc met MODELBOUWER_DB_PASSWORD: niets van dit alles.
+; - Niets van dit alles als de pc al is ingericht (instellingen in ProgramData), of op een ontwikkel-pc waar de
+;   omgevingsvariabele voor het databasewachtwoord bestaat.
 ; Bij verwijderen van Modelbouwer blijven MariaDB en de database staan.
 [Code]
 var
@@ -13,6 +14,10 @@ var
   DatabasePasswordPage: TInputQueryWizardPage;
   DatabaseSecret: String;
   MariaDbDownloadPage: TDownloadWizardPage;
+  // PR #101 review: msiexec asked for a restart; NeedRestart in Prerequisites.iss reads it
+  DatabaseNeedsRestart: Boolean;
+  // The password the installer chose for a server it installed itself, kept until Modelbouwer has saved it
+  GeneratedSecret: String;
 
 function DatabaseServerIsRunning(): Boolean;
 var
@@ -24,6 +29,13 @@ begin
     'try { if ($c.ConnectAsync(''127.0.0.1'', {#MariaDbPort}).Wait(1500) -and $c.Connected) { exit 0 } else { exit 1 } } ' +
     'catch { exit 1 } finally { $c.Dispose() }"',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+end;
+
+{ A path inside single quotes in a PowerShell command: a quote in it (C:\Users\O'Brien) is doubled. }
+function PowerShellQuoted(Value: String): String;
+begin
+  Result := Value;
+  StringChangeEx(Result, '''', '''''', True);
 end;
 
 { 32 hexadecimal characters from the cryptographic random generator of Windows (Random of Pascal Script is not
@@ -39,7 +51,7 @@ begin
   if Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
     '-NoProfile -NonInteractive -Command "$b = New-Object byte[] 16; ' +
     '[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); ' +
-    '[IO.File]::WriteAllText(''' + SecretFile + ''', (($b | ForEach-Object { $_.ToString(''x2'') }) -join ''''))"',
+    '[IO.File]::WriteAllText(''' + PowerShellQuoted(SecretFile) + ''', (($b | ForEach-Object { $_.ToString(''x2'') }) -join ''''))"',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) and LoadStringFromFile(SecretFile, Value) then
     Result := Trim(String(Value));
   DeleteFile(SecretFile);
@@ -139,10 +151,27 @@ begin
     begin
       SuppressibleMsgBox(FmtMessage(CustomMessage('DbInstallFailed'), [IntToStr(ResultCode)]), mbError, MB_OK, IDOK);
       Result := False;
+    end
+    else
+    begin
+      // Installed: from here on the password must not get lost (PR #101 review)
+      GeneratedSecret := DatabaseSecret;
+      if ResultCode = 3010 then
+        DatabaseNeedsRestart := True;
     end;
   finally
     MariaDbDownloadPage.Hide;
   end;
+end;
+
+{ The installer chose the password of a server it installed, and Modelbouwer could not save it: show it once, so the
+  user can still set up the database (PR #101 review). Not suppressible: without it the server cannot be used. }
+procedure ShowGeneratedSecret();
+begin
+  if GeneratedSecret = '' then
+    Exit;
+  MsgBox(FmtMessage(CustomMessage('DbSecretKeep'), [GeneratedSecret]), mbInformation, MB_OK);
+  GeneratedSecret := '';
 end;
 
 { After the files are installed: Modelbouwer sets up the database itself. A failure is not fatal: the app then asks at
@@ -171,6 +200,9 @@ begin
     ResultCode := -1;
   DeleteFile(RequestFile);
 
+  // 0 ready; 5 incomplete and 6 not created: Modelbouwer saved the logon, the setup window repairs it at the first start
+  if (ResultCode = 0) or (ResultCode = 5) or (ResultCode = 6) then
+    GeneratedSecret := '';
   if ResultCode = 0 then
     Exit;
 
@@ -182,6 +214,7 @@ begin
     Message := FmtMessage(CustomMessage('DbProvisionFailed'), [IntToStr(ResultCode)]);
   end;
   SuppressibleMsgBox(Message + #13#10#13#10 + CustomMessage('DbProvisionLater'), mbInformation, MB_OK, IDOK);
+  ShowGeneratedSecret();
 end;
 
 <event('CurStepChanged')>
@@ -189,4 +222,11 @@ procedure DatabaseCurStepChanged(CurStep: TSetupStep);
 begin
   if (CurStep = ssPostInstall) and DatabaseSetupNeeded then
     ProvisionDatabase();
+end;
+
+{ Setup was cancelled or failed after MariaDB was installed: the password is shown before it is gone. }
+<event('DeinitializeSetup')>
+procedure DatabaseDeinitializeSetup;
+begin
+  ShowGeneratedSecret();
 end;

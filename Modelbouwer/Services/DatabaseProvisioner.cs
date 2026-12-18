@@ -13,7 +13,7 @@ public enum ProvisionResult
 	Unreachable = 3,
 	ConnectionFailed = 4,
 
-	/// <summary>A database with that name exists but misses parts; nothing was changed or saved.</summary>
+	/// <summary>A database with that name exists but misses parts; nothing was changed. The connection is saved.</summary>
 	Incomplete = 5,
 
 	CreateFailed = 6,
@@ -27,8 +27,9 @@ public sealed record ProvisionRequest( string Server, uint Port, string User, st
 /// KAN-406: sets up the database for the installer, without a window. The installer writes a request file
 /// (key=value lines) and starts the app with <c>--provision &lt;file&gt;</c>; the file is deleted as soon as it is read,
 /// because it holds the password. The database is created when it is not there yet, an existing complete database is
-/// used as it is, and the settings are saved for this computer. When anything fails nothing is saved, so the setup
-/// window asks again at the first start.
+/// used as it is, and the settings are saved for this computer. The settings are saved as soon as the logon works, before
+/// the database is made: the installer may have chosen the password itself, and the first start must still know it to
+/// repair the database in the setup window (PR #101 review). When the logon fails nothing is saved.
 /// </summary>
 public static class DatabaseProvisioner
 {
@@ -107,6 +108,16 @@ public static class DatabaseProvisioner
 		if ( Problem( check ) is { } problem )
 			return problem;
 
+		try
+		{
+			SaveSettings( new StoredDatabaseConnection( request.Server, request.Port, request.User, request.Password ) );
+		}
+		catch ( Exception ex ) when ( ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException )
+		{
+			Trace.TraceWarning( $"Provisioning could not save the settings: {ex.GetType().Name}" );
+			return ProvisionResult.SaveFailed;
+		}
+
 		if ( !check.DatabaseExists )
 		{
 			try
@@ -126,20 +137,7 @@ public static class DatabaseProvisioner
 				return ProvisionResult.CreateFailed;
 		}
 
-		if ( !check.DatabaseComplete )
-			return ProvisionResult.Incomplete;
-
-		try
-		{
-			SaveSettings( new StoredDatabaseConnection( request.Server, request.Port, request.User, request.Password ) );
-		}
-		catch ( Exception ex ) when ( ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException )
-		{
-			Trace.TraceWarning( $"Provisioning could not save the settings: {ex.GetType().Name}" );
-			return ProvisionResult.SaveFailed;
-		}
-
-		return ProvisionResult.Ready;
+		return check.DatabaseComplete ? ProvisionResult.Ready : ProvisionResult.Incomplete;
 	}
 
 	private static ProvisionResult? Problem( ServerCheckResult check ) =>
