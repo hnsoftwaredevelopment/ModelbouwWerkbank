@@ -64,21 +64,44 @@ if (-not $SkipPublish) {
     }
     $projectBefore = Get-FileHash -LiteralPath $projectPath
 
+    # KAN-432: the Syncfusion key is compiled into the exe, never shipped as a file. The release workflow sets
+    # EmbedSyncfusionLicenseKey from the repository secret; a local build takes docs\SyncfusionLicense.txt.
+    # MSBuild reads the environment variable as a property, so the key is not on the command line or in the log.
+    $keyBefore = $env:EmbedSyncfusionLicenseKey
+    if ([string]::IsNullOrWhiteSpace($env:EmbedSyncfusionLicenseKey)) {
+        $licenseFile = Join-Path $repoRoot 'docs\SyncfusionLicense.txt'
+        if (Test-Path -LiteralPath $licenseFile -PathType Leaf) {
+            $env:EmbedSyncfusionLicenseKey = (Get-Content -LiteralPath $licenseFile -Raw).Trim()
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($env:EmbedSyncfusionLicenseKey)) {
+        Write-Warning 'No Syncfusion license key found (EmbedSyncfusionLicenseKey or docs\SyncfusionLicense.txt): the installed app shows the Syncfusion trial notice.'
+    }
+    else {
+        Write-Host 'The Syncfusion license key is compiled into the exe.'
+    }
+
     Write-Host "Publishing Modelbouwer $Version ($Configuration)..."
-    & dotnet publish $projectPath `
-        --configuration $Configuration `
-        --runtime win-x64 `
-        --self-contained false `
-        --output $publishDir `
-        /p:PublishSingleFile=true `
-        /p:PublishReadyToRun=true `
-        /p:DebugType=None `
-        /p:DebugSymbols=false `
-        "/p:AssemblyVersion=$Version" `
-        "/p:FileVersion=$Version" `
-        "/p:InformationalVersion=$(if ([string]::IsNullOrWhiteSpace($VersionName)) { $Version } else { $VersionName })" `
-        /p:IncludeSourceRevisionInInformationalVersion=false
-    if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE." }
+    try {
+        & dotnet publish $projectPath `
+            --configuration $Configuration `
+            --runtime win-x64 `
+            --self-contained false `
+            --output $publishDir `
+            /p:PublishSingleFile=true `
+            /p:PublishReadyToRun=true `
+            /p:DebugType=None `
+            /p:DebugSymbols=false `
+            "/p:AssemblyVersion=$Version" `
+            "/p:FileVersion=$Version" `
+            "/p:InformationalVersion=$(if ([string]::IsNullOrWhiteSpace($VersionName)) { $Version } else { $VersionName })" `
+            /p:IncludeSourceRevisionInInformationalVersion=false
+        $publishExitCode = $LASTEXITCODE
+    }
+    finally {
+        $env:EmbedSyncfusionLicenseKey = $keyBefore
+    }
+    if ($publishExitCode -ne 0) { throw "dotnet publish failed with exit code $publishExitCode." }
 
     if ((Get-FileHash -LiteralPath $projectPath).Hash -ne $projectBefore.Hash) {
         Write-Warning 'Modelbouwer.csproj changed during the publish; the version number in it should stay untouched.'
