@@ -16,8 +16,13 @@ public enum ProvisionResult
 	/// <summary>A database with that name was already there but misses parts; nothing was changed or saved.</summary>
 	Incomplete = 5,
 
+	/// <summary>The database could not be made; the logon is saved, so the setup window makes it at the first start.</summary>
 	CreateFailed = 6,
-	SaveFailed = 7
+
+	SaveFailed = 7,
+
+	/// <summary>A database made here was incomplete and could not be removed; the saved logon was removed again.</summary>
+	CleanupFailed = 8
 }
 
 /// <summary>What the installer asks for: where the server is, how to log on and the language of the start data.</summary>
@@ -40,6 +45,7 @@ public static class DatabaseProvisioner
 	internal static Func<string, string, string, CancellationToken, Task<DatabaseCreateResult>> CreateDatabase { get; set; } = DatabaseCreator.CreateAsync;
 	internal static Action<StoredDatabaseConnection> SaveSettings { get; set; } = DatabaseCredentialStore.Save;
 	internal static Func<string, string, CancellationToken, Task> DropDatabase { get; set; } = DatabaseCreator.DropAsync;
+	internal static Action DeleteSettings { get; set; } = DatabaseCredentialStore.Delete;
 
 	/// <summary>Reads the request from <paramref name="path"/>, deletes the file and sets up the database.</summary>
 	public static async Task<ProvisionResult> RunFromFileAsync( string? path )
@@ -124,10 +130,12 @@ public static class DatabaseProvisioner
 		if ( !Save( settings ) )
 			return ProvisionResult.SaveFailed;
 
+		// From here on the logon is saved: every failure returns CreateFailed, or removes the logon again (PR #101 review)
+		var createdHere = false;
 		try
 		{
 			// A creation that fails removes its own database again (DatabaseCreator.CreateAsync)
-			await CreateDatabase( connectionString, DBNames.Database, request.Language, CancellationToken.None );
+			createdHere = await CreateDatabase( connectionString, DBNames.Database, request.Language, CancellationToken.None ) == DatabaseCreateResult.Created;
 		}
 		catch ( Exception ex ) when ( ex is MySqlException or InvalidOperationException or IOException )
 		{
@@ -136,26 +144,42 @@ public static class DatabaseProvisioner
 		}
 
 		check = await CheckServer( connectionString, DBNames.Database, CancellationToken.None );
-		if ( Problem( check ) is { } after )
-			return after;
-		if ( !check.DatabaseExists )
+		if ( Problem( check ) != null || !check.DatabaseExists )
 			return ProvisionResult.CreateFailed;
 		if ( check.DatabaseComplete )
 			return ProvisionResult.Ready;
+
+		// Someone else made it in the meantime and it is incomplete: theirs, so left alone, and the app must not start on it
+		if ( !createdHere )
+			return Forget( ProvisionResult.Incomplete );
 
 		// Made in this run but incomplete: removed again, so the setup window can make it anew at the first start
 		// with the saved logon. It was not there before, so no data of the user is lost.
 		try
 		{
 			await DropDatabase( connectionString, DBNames.Database, CancellationToken.None );
+			return ProvisionResult.CreateFailed;
 		}
 		catch ( Exception ex ) when ( ex is MySqlException or InvalidOperationException )
 		{
 			Trace.TraceWarning( $"Provisioning could not remove the incomplete database: {ex.Message}" );
+			return Forget( ProvisionResult.CleanupFailed );
 		}
-		return ProvisionResult.CreateFailed;
 	}
 
+	/// <summary>Removes the saved logon again, so the app does not start on an incomplete database.</summary>
+	private static ProvisionResult Forget( ProvisionResult result )
+	{
+		try
+		{
+			DeleteSettings();
+		}
+		catch ( Exception ex ) when ( ex is IOException or UnauthorizedAccessException )
+		{
+			Trace.TraceWarning( $"Provisioning could not remove the saved settings: {ex.GetType().Name}" );
+		}
+		return result;
+	}
 	private static bool Save( StoredDatabaseConnection settings )
 	{
 		try

@@ -10,18 +10,22 @@ public class DatabaseProvisionerTests
 	private Func<string, string, string, CancellationToken, Task<DatabaseCreateResult>> _create = null!;
 	private Action<StoredDatabaseConnection> _save = null!;
 	private Func<string, string, CancellationToken, Task> _drop = null!;
+	private Action _delete = null!;
 
 	private List<ServerCheckResult> _checks = null!;
 	private List<string> _created = null!;
 	private List<StoredDatabaseConnection> _saved = null!;
 	private int _dropped;
+	private int _deleted;
+	private Exception? _dropFails;
+	private DatabaseCreateResult _createResult;
 	private Exception? _createFails;
 
 	[TestInitialize]
 	public void UseFakes()
 	{
-		(_check, _create, _save, _drop) = (DatabaseProvisioner.CheckServer, DatabaseProvisioner.CreateDatabase, DatabaseProvisioner.SaveSettings, DatabaseProvisioner.DropDatabase);
-		_dropped = 0;
+		(_check, _create, _save, _drop, _delete) = (DatabaseProvisioner.CheckServer, DatabaseProvisioner.CreateDatabase, DatabaseProvisioner.SaveSettings, DatabaseProvisioner.DropDatabase, DatabaseProvisioner.DeleteSettings);
+		(_dropped, _deleted, _dropFails, _createResult) = (0, 0, null, DatabaseCreateResult.Created);
 		_checks = [];
 		_created = [];
 		_saved = [];
@@ -39,15 +43,16 @@ public class DatabaseProvisionerTests
 			if ( _createFails != null )
 				throw _createFails;
 			_created.Add( language );
-			return Task.FromResult( DatabaseCreateResult.Created );
+			return Task.FromResult( _createResult );
 		};
 		DatabaseProvisioner.SaveSettings = _saved.Add;
-		DatabaseProvisioner.DropDatabase = ( _, _, _ ) => { _dropped++; return Task.CompletedTask; };
+		DatabaseProvisioner.DropDatabase = ( _, _, _ ) => _dropFails != null ? Task.FromException( _dropFails ) : Task.FromResult( ++_dropped );
+		DatabaseProvisioner.DeleteSettings = () => _deleted++;
 	}
 
 	[TestCleanup]
 	public void RestoreFakes() =>
-		(DatabaseProvisioner.CheckServer, DatabaseProvisioner.CreateDatabase, DatabaseProvisioner.SaveSettings, DatabaseProvisioner.DropDatabase) = (_check, _create, _save, _drop);
+		(DatabaseProvisioner.CheckServer, DatabaseProvisioner.CreateDatabase, DatabaseProvisioner.SaveSettings, DatabaseProvisioner.DropDatabase, DatabaseProvisioner.DeleteSettings) = (_check, _create, _save, _drop, _delete);
 
 	private static readonly ProvisionRequest Request = new( "localhost", 3306, "root", "secret", "DE" );
 	private static ServerCheckResult Missing => new( ServerCheckProblem.None, DatabaseExists: false );
@@ -118,6 +123,38 @@ public class DatabaseProvisionerTests
 		Assert.AreEqual( new StoredDatabaseConnection( "localhost", 3306, "root", "secret" ), _saved.Single(),
 			"A password the installer chose must not get lost when the database cannot be made." );
 		Assert.AreEqual( 0, _dropped, "CreateAsync removes its own database." );
+	}
+
+	[TestMethod]
+	public async Task Run_MadeElsewhereInTheMeantimeAndIncomplete_IsLeftAloneAndTheLogonForgotten()
+	{
+		_checks.AddRange( [Missing, Incomplete] );
+		_createResult = DatabaseCreateResult.AlreadyExists;
+
+		Assert.AreEqual( ProvisionResult.Incomplete, await DatabaseProvisioner.RunAsync( Request ) );
+		Assert.AreEqual( 0, _dropped, "Not made in this run, so not ours to remove." );
+		Assert.AreEqual( 1, _deleted, "The app must not start on an incomplete database." );
+	}
+
+	[TestMethod]
+	public async Task Run_IncompleteAndCannotBeRemoved_ForgetsTheLogon()
+	{
+		_checks.AddRange( [Missing, Incomplete] );
+		_dropFails = new InvalidOperationException( "connection lost" );
+
+		Assert.AreEqual( ProvisionResult.CleanupFailed, await DatabaseProvisioner.RunAsync( Request ) );
+		Assert.AreEqual( 1, _deleted );
+	}
+
+	[TestMethod]
+	public async Task Run_ConnectionLostAfterTheLogonWasSaved_SaysSo()
+	{
+		_checks.AddRange( [Missing, new ServerCheckResult( ServerCheckProblem.Unreachable, false )] );
+
+		Assert.AreEqual( ProvisionResult.CreateFailed, await DatabaseProvisioner.RunAsync( Request ),
+			"Only codes before the save mean the installer must show the password." );
+		Assert.AreEqual( 1, _saved.Count );
+		Assert.AreEqual( 0, _deleted );
 	}
 
 	[TestMethod]
