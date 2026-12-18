@@ -279,4 +279,41 @@ public class DatabaseCreatorTests
 		using var command = new MySqlCommand( sql, connection );
 		return ( await command.ExecuteScalarAsync() )?.ToString();
 	}
+
+	[TestMethod]
+	public async Task Drop_RefusesAnUnsafeName()
+	{
+		await Assert.ThrowsExactlyAsync<ArgumentException>( () => DatabaseCreator.DropAsync( "Server=localhost", "x`; DROP DATABASE y" ) );
+	}
+
+	/// <summary>KAN-406, PR #101 review: provisioning removes a database it made itself when that turns out incomplete.</summary>
+	[TestMethod]
+	public async Task Drop_OnARealServer_RemovesTheDatabase()
+	{
+		var server = Environment.GetEnvironmentVariable( CreateTestServerVariable );
+		if ( string.IsNullOrWhiteSpace( server ) )
+			Assert.Inconclusive( $"Set {CreateTestServerVariable} to run this test against a server." );
+
+		var connectionString = new MySqlConnectionStringBuilder( DBConnect.Build( DBConnect.ReadVariable, () => server ) )
+		{
+			Server = server,
+			Database = string.Empty
+		}.ConnectionString;
+		var name = "mbw_drop_test_" + Guid.NewGuid().ToString( "N" ) [ ..12 ];
+
+		using var connection = new MySqlConnection( connectionString );
+		await connection.OpenAsync();
+		try
+		{
+			await ScalarAsync( connection, $"CREATE DATABASE `{name}`" );
+
+			await DatabaseCreator.DropAsync( connectionString, name );
+
+			Assert.IsFalse( await DatabaseCreator.ExistsAsync( connectionString, name ) );
+		}
+		finally
+		{
+			await ScalarAsync( connection, $"DROP DATABASE IF EXISTS `{name}`" );
+		}
+	}
 }
