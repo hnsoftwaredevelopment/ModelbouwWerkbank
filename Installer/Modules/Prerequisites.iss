@@ -1,5 +1,6 @@
-﻿; KAN-386: de .NET Desktop Runtime van Modelbouwer (.NET {#DotNetDesktopRuntimeMajor}); de versie staat in Product.iss.
-[Code]
+﻿[Code]
+// KAN-386: de .NET Desktop Runtime van Modelbouwer (.NET {#DotNetDesktopRuntimeMajor}); de versie staat in Product.iss.
+// [Code] staat bovenaan: Database.iss komt ervoor, en daarin is een regel met ; al Pascal.
 var
   DownloadPage: TDownloadWizardPage;
   RuntimeNeedsRestart: Boolean;
@@ -43,8 +44,8 @@ end;
 procedure InitializeWizard;
 begin
   DownloadPage := CreateDownloadPage(
-    'Vereiste onderdelen',
-    '.NET Desktop Runtime {#DotNetDesktopRuntimeVersion} wordt gedownload en geïnstalleerd...',
+    CustomMessage('RuntimeCaption'),
+    FmtMessage(CustomMessage('RuntimeDescription'), ['{#DotNetDesktopRuntimeVersion}']),
     @OnDownloadProgress);
   DownloadPage.ShowBaseNameInsteadOfUrl := True;
 end;
@@ -67,10 +68,7 @@ begin
       try
         DownloadPage.Download;
       except
-        SuppressibleMsgBox(
-          'Het downloaden van de .NET Desktop Runtime is mislukt:' + #13#10 +
-          AddPeriod(GetExceptionMessage) + #13#10#13#10 +
-          'Controleer je internetverbinding en probeer het opnieuw.',
+        SuppressibleMsgBox(FmtMessage(CustomMessage('RuntimeDownloadFailed'), [AddPeriod(GetExceptionMessage)]),
           mbError, MB_OK, IDOK);
         Result := False;
         Exit;
@@ -80,7 +78,7 @@ begin
         ExpandConstant('{tmp}\{#DotNetDesktopRuntimeFileName}'),
         '/install /quiet /norestart', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
       begin
-        SuppressibleMsgBox('Het installeren van de .NET Desktop Runtime kon niet worden gestart.', mbError, MB_OK, IDOK);
+        SuppressibleMsgBox(CustomMessage('RuntimeStartFailed'), mbError, MB_OK, IDOK);
         Result := False;
       end
       else if ResultCode = 3010 then
@@ -88,8 +86,7 @@ begin
         RuntimeNeedsRestart := True
       else if ResultCode <> 0 then
       begin
-        SuppressibleMsgBox(
-          'Het installeren van de .NET Desktop Runtime is mislukt (exitcode ' + IntToStr(ResultCode) + ').',
+        SuppressibleMsgBox(FmtMessage(CustomMessage('RuntimeInstallFailed'), [IntToStr(ResultCode)]),
           mbError, MB_OK, IDOK);
         Result := False;
       end;
@@ -97,6 +94,10 @@ begin
       DownloadPage.Hide;
     end;
   end;
+
+  // KAN-406: after the runtime, the database server when this pc has none yet
+  if Result and (CurPageID = wpReady) then
+    Result := InstallDatabaseServerIfNeeded();
 end;
 
 function NeedRestart(): Boolean;

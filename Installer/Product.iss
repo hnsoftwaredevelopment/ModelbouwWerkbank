@@ -37,8 +37,6 @@
 #define WizardImageFile "Assets\developer-logo-wizard.bmp"
 #define WizardSmallImageFile "Assets\app-logo-small.bmp"
 
-; De adresgegevens van de NAS: een geïnstalleerde versie verbindt altijd met de productiedatabase (KAN-379).
-#define NasConfigFile "..\Modelbouwer\Resources\Config\modelbouwer.config.external"
 
 ; Modelbouwer is een machinebrede x64-installatie.
 #define PrivilegesRequired "admin"
@@ -51,3 +49,12 @@
 #define DotNetDesktopRuntimeUrl "https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe"
 #define DotNetDesktopRuntimeFileName "windowsdesktop-runtime-10.0-win-x64.exe"
 #define DotNetDesktopRuntimeSha256 ""
+
+; KAN-406: de databaseserver die de installer installeert als er nog geen draait. Vaste versie met de SHA-256 die
+; MariaDB zelf publiceert (downloads.mariadb.org/rest-api/mariadb/12.3.4/); een andere versie kiezen = beide aanpassen.
+#define MariaDbVersion "12.3.4"
+#define MariaDbUrl "https://downloads.mariadb.org/rest-api/mariadb/12.3.4/mariadb-12.3.4-winx64.msi"
+#define MariaDbFileName "mariadb-12.3.4-winx64.msi"
+#define MariaDbSha256 "5defb68d4d899dbd0900759af6cbe01a1dbeaf6b2322134c8fd4793c9b88ecac"
+#define MariaDbServiceName "MariaDB"
+#define MariaDbPort "3306"
