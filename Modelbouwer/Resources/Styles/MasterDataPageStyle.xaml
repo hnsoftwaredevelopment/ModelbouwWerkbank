@@ -119,11 +119,6 @@
                                                     <Image Style="{DynamicResource ToolBarDeleteIcon}" />
                                                 </Button>
                                                 <Border Style="{DynamicResource ActionBarSeparatorStyle}" />
-                                                <Button x:Name="PART_Import"
-                                                        Style="{DynamicResource ActionBarButtonStyle}"
-                                                        ToolTip="{x:Static language:Language.toolbarButtonActionImport}">
-                                                    <Image Style="{DynamicResource ToolBarImportIcon}" />
-                                                </Button>
                                                 <Button x:Name="PART_ExportCsv"
                                                         Style="{DynamicResource ActionBarButtonStyle}"
                                                         ToolTip="{x:Static language:Language.toolbarButtonActionExportCSV}">

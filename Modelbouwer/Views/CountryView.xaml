@@ -22,7 +22,6 @@
         CsvExportClick="ButtonCSVExport"
         DetailTitle="{Binding SelectedCountry.CountryName}"
         ExcelExportClick="ButtonExcelExport"
-        ImportClick="ButtonImport"
         PageTitle="{x:Static language:Language.navigation_Resources_SubItem_Country_Label}"
         Subtitle="{x:Static language:Language.metadataCountryHeaderSubtitle}">
 

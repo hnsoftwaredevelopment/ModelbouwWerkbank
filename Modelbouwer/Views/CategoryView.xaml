@@ -21,7 +21,6 @@
         CsvExportClick="ButtonCSVExport"
         DetailTitle="{Binding SelectedItem.CategoryName}"
         ExcelExportClick="ButtonExcelExport"
-        ImportClick="ButtonImport"
         NewButtonToolTip="{x:Static language:Language.toolbarButtonActionNewRoot}"
         InlineEditing="True"
         PageTitle="{x:Static language:Language.navigation_Resources_SubItem_Category_Label}"

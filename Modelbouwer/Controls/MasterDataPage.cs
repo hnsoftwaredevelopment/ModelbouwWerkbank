@@ -88,17 +88,14 @@ public class MasterDataPage : ContentControl
 
 	#endregion
 
-	#region Import and export
-	public static readonly RoutedEvent ImportClickEvent = EventManager.RegisterRoutedEvent( nameof( ImportClick ), RoutingStrategy.Bubble, typeof( RoutedEventHandler ), typeof( MasterDataPage ) );
-	public event RoutedEventHandler ImportClick { add => AddHandler( ImportClickEvent, value ); remove => RemoveHandler( ImportClickEvent, value ); }
-
+	#region Export
 	public static readonly RoutedEvent CsvExportClickEvent = EventManager.RegisterRoutedEvent( nameof( CsvExportClick ), RoutingStrategy.Bubble, typeof( RoutedEventHandler ), typeof( MasterDataPage ) );
 	public event RoutedEventHandler CsvExportClick { add => AddHandler( CsvExportClickEvent, value ); remove => RemoveHandler( CsvExportClickEvent, value ); }
 
 	public static readonly RoutedEvent ExcelExportClickEvent = EventManager.RegisterRoutedEvent( nameof( ExcelExportClick ), RoutingStrategy.Bubble, typeof( RoutedEventHandler ), typeof( MasterDataPage ) );
 	public event RoutedEventHandler ExcelExportClick { add => AddHandler( ExcelExportClickEvent, value ); remove => RemoveHandler( ExcelExportClickEvent, value ); }
 
-	private ButtonBase? _import, _csv, _excel, _columns;
+	private ButtonBase? _csv, _excel, _columns;
 	private GridViewPicker? _viewPicker;
 
 	protected override void OnContentChanged( object oldContent, object newContent )
@@ -109,19 +106,16 @@ public class MasterDataPage : ContentControl
 
 	public override void OnApplyTemplate()
 	{
-		if ( _import != null ) _import.Click -= OnImport;
 		if ( _csv != null ) _csv.Click -= OnCsv;
 		if ( _excel != null ) _excel.Click -= OnExcel;
 		if ( _columns != null ) _columns.Click -= OnColumns;
 
 		base.OnApplyTemplate();
 
-		_import = GetTemplateChild( "PART_Import" ) as ButtonBase;
 		_csv = GetTemplateChild( "PART_ExportCsv" ) as ButtonBase;
 		_excel = GetTemplateChild( "PART_ExportExcel" ) as ButtonBase;
 		_columns = GetTemplateChild( "PART_Columns" ) as ButtonBase;
 
-		if ( _import != null ) _import.Click += OnImport;
 		if ( _csv != null ) _csv.Click += OnCsv;
 		if ( _excel != null ) _excel.Click += OnExcel;
 		if ( _columns != null ) _columns.Click += OnColumns;
@@ -190,7 +184,6 @@ public class MasterDataPage : ContentControl
 		}
 	}
 
-	private void OnImport( object sender, RoutedEventArgs e ) => RaiseEvent( new RoutedEventArgs( ImportClickEvent, this ) );
 	private void OnCsv( object sender, RoutedEventArgs e ) => RaiseEvent( new RoutedEventArgs( CsvExportClickEvent, this ) );
 	private void OnExcel( object sender, RoutedEventArgs e ) => RaiseEvent( new RoutedEventArgs( ExcelExportClickEvent, this ) );
 
