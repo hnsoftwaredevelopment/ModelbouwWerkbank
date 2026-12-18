@@ -75,6 +75,74 @@ public class StockOrderViewModelTests
 		await _vm.AddSelectedProductAsync();
 	}
 
+	#region Leaving the screen (KAN-403)
+	[TestMethod]
+	public async Task Leave_WithoutChanges_DoesNotAsk()
+	{
+		await CreateAsync();
+		var asked = false;
+		_vm.AskUnsaved = _ => { asked = true; return UnsavedChoice.Cancel; };
+
+		Assert.IsTrue( _vm.ConfirmLeave( () => { } ) );
+		Assert.IsFalse( asked );
+	}
+
+	[TestMethod]
+	public async Task Leave_NewOrderWithLines_Asks_AndCancelStays()
+	{
+		await CreateAsync();
+		await SelectSupplierAndAddAsync( 5 );
+		_vm.AskUnsaved = _ => UnsavedChoice.Cancel;
+
+		Assert.IsFalse( _vm.ConfirmLeave( () => Assert.Fail( "Cancel stays on the screen." ) ) );
+		Assert.IsTrue( _vm.HasUnsavedChanges );
+		_orders.Verify( s => s.SaveOrderAsync( It.IsAny<StockOrderModel>(), It.IsAny<IEnumerable<StockOrderLineModel>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<ProductSupplierModel>>() ), Times.Never );
+	}
+
+	[TestMethod]
+	public async Task Leave_Discard_LeavesWithoutSaving()
+	{
+		await CreateAsync();
+		await SelectSupplierAndAddAsync( 5 );
+		_vm.AskUnsaved = _ => UnsavedChoice.Discard;
+
+		Assert.IsTrue( _vm.ConfirmLeave( () => { } ) );
+		_orders.Verify( s => s.SaveOrderAsync( It.IsAny<StockOrderModel>(), It.IsAny<IEnumerable<StockOrderLineModel>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<ProductSupplierModel>>() ), Times.Never );
+	}
+
+	[TestMethod]
+	public async Task Leave_Save_SavesAndThenLeaves()
+	{
+		await CreateAsync();
+		await SelectSupplierAndAddAsync( 5 );
+		_vm.EditableOrder.OrderNumber = "A-1";
+		_vm.AskUnsaved = _ => UnsavedChoice.Save;
+		var left = new TaskCompletionSource();
+
+		Assert.IsFalse( _vm.ConfirmLeave( () => left.TrySetResult() ), "The screen leaves itself once the save is done." );
+
+		Assert.AreSame( left.Task, await Task.WhenAny( left.Task, Task.Delay( 5000 ) ), "Left after the save." );
+		_orders.Verify( s => s.SaveOrderAsync( It.IsAny<StockOrderModel>(), It.IsAny<IEnumerable<StockOrderLineModel>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<ProductSupplierModel>>() ), Times.Once );
+	}
+
+	[TestMethod]
+	public async Task Leave_SaveThatIsRefused_Stays()
+	{
+		await CreateAsync();
+		await SelectSupplierAndAddAsync( 5 );
+		_vm.EditableOrder.OrderDate = null;
+		_vm.AskUnsaved = _ => UnsavedChoice.Save;
+		var left = false;
+
+		Assert.IsFalse( _vm.ConfirmLeave( () => left = true ) );
+		await Task.Delay( 300 );
+
+		Assert.IsFalse( left, "A save the validation refuses keeps the order on screen." );
+		Assert.IsTrue( _vm.HasUnsavedChanges );
+		Assert.AreEqual( 1, _messages.Count );
+	}
+	#endregion
+
 	#region Start and header
 	[TestMethod]
 	public async Task Constructor_StartsWithEmptyNewOrderWithoutChanges()

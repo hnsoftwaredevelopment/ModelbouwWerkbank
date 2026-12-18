@@ -11,7 +11,7 @@ namespace Modelbouwer.ViewModels;
 /// appears in the order lines, where quantity and unit price can be changed directly. Nothing is written to the
 /// database until Save; Save stores the order, its lines and the supplier data of the products in one transaction.
 /// </summary>
-public partial class StockOrderViewModel : AsyncObservableObject
+public partial class StockOrderViewModel : AsyncObservableObject, ILeaveGuard
 {
 	private readonly IStockOrderService _stockOrderService;
 	private readonly IProductService _productService;
@@ -886,6 +886,47 @@ public partial class StockOrderViewModel : AsyncObservableObject
 		};
 		_pendingProductSuppliers [ (EditableOrder.SupplierId, productId) ] = productSupplier;
 		return productSupplier;
+	}
+	#endregion
+
+	#region Leaving the screen (KAN-403)
+	/// <summary>The question when leaving with unsaved changes; tests replace it, the app shows the standard window.</summary>
+	public Func<string, UnsavedChoice> AskUnsaved { get; set; } = UnsavedChangesDialog.Ask;
+
+	/// <summary>
+	/// Called by the navigation before another screen opens. An order with unsaved changes asks first, as the other
+	/// screens do: save (the next screen opens once the save worked), discard (the screen is made new next time) or stay.
+	/// </summary>
+	public bool ConfirmLeave( Action continueLeaving )
+	{
+		if ( !HasUnsavedChanges )
+			return true;
+
+		// A save, delete, close or reopen is running: stay until it is done
+		if ( IsWorking )
+			return false;
+
+		switch ( AskUnsaved( Lang.generalUnsavedLeaveQuestion ) )
+		{
+			case UnsavedChoice.Discard:
+				HasUnsavedChanges = false;
+				return true;
+
+			case UnsavedChoice.Save:
+				ObserveBackgroundTask( SaveThenLeaveAsync( continueLeaving ) );
+				return false;
+
+			default:
+				return false;
+		}
+	}
+
+	/// <summary>Leaves only after a save that worked; a refused save keeps the order on screen with its message.</summary>
+	private async Task SaveThenLeaveAsync( Action continueLeaving )
+	{
+		await SaveOrderCoreAsync( null );
+		if ( !HasUnsavedChanges )
+			continueLeaving();
 	}
 	#endregion
 
