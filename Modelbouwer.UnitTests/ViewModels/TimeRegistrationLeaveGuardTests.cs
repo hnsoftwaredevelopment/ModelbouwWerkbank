@@ -23,7 +23,7 @@ public class TimeRegistrationLeaveGuardTests
 		_service.Setup( s => s.InsertMaterialUsageAsync( It.IsAny<MaterialUsageModel>() ) ).ReturnsAsync( 1 );
 
 		var projects = new Mock<IProjectService>();
-		projects.Setup( s => s.GetAllProjectsAsync() ).ReturnsAsync( () => [new ProjectModel { ProjectId = 5, ProjectName = "Endeavour" }] );
+		projects.Setup( s => s.GetAllProjectsAsync() ).ReturnsAsync( () => [new ProjectModel { ProjectId = 5, ProjectName = "Endeavour" }, new ProjectModel { ProjectId = 4, ProjectName = "Pandora" }] );
 		var products = new Mock<IProductService>();
 		products.Setup( s => s.GetAllProductsAsync() ).ReturnsAsync( () => [new ProductModel { ProductId = 7, ProductName = "Garen", ProductPrice = 2 }] );
 		var worktypes = new Mock<IWorkTypeService>();
@@ -124,6 +124,69 @@ public class TimeRegistrationLeaveGuardTests
 		Assert.IsTrue( _vm.HasUnsavedMaterialChanges );
 		Assert.AreEqual( 1, _vm.MaterialUsages.Count );
 		Assert.AreEqual( 6, _vm.MaterialUsages [ 0 ].Amount );
+	}
+
+	// PR #100 review
+
+	[TestMethod]
+	public async Task Leave_SaveWithADatabaseError_ShowsItAndStays()
+	{
+		_service.Setup( s => s.InsertTimeEntryAsync( It.IsAny<TimeEntryModel>() ) ).ThrowsAsync( new InvalidOperationException( "connection lost" ) );
+		var errors = new List<string>();
+		_vm.ShowError = ( message, _ ) => errors.Add( message );
+		_vm.AddTimeEntryCommand.Execute( null );
+		_vm.AskUnsaved = _ => UnsavedChoice.Save;
+		var left = false;
+
+		Assert.IsFalse( _vm.ConfirmLeave( () => left = true ) );
+		await WaitUntilAsync( () => errors.Count > 0 );
+		await WaitUntilAsync( () => _vm.IsEditable );
+
+		CollectionAssert.AreEqual( new [] { "connection lost" }, errors );
+		Assert.IsFalse( left );
+		Assert.IsTrue( _vm.HasUnsavedTimeChanges );
+	}
+
+	[TestMethod]
+	public async Task Leave_WhileSaving_NothingCanBeAddedOrChanged()
+	{
+		var insert = new TaskCompletionSource<int>();
+		_service.Setup( s => s.InsertMaterialUsageAsync( It.IsAny<MaterialUsageModel>() ) ).Returns( () => insert.Task );
+		_vm.MaterialAmount = 6;
+		await _vm.AddMaterialUsageCommand.ExecuteAsync( null );
+		_vm.AskUnsaved = _ => UnsavedChoice.Save;
+		var left = new TaskCompletionSource();
+
+		Assert.IsFalse( _vm.ConfirmLeave( () => left.TrySetResult() ) );
+		await WaitUntilAsync( () => !_vm.IsEditable );
+
+		Assert.IsFalse( _vm.AddTimeEntryCommand.CanExecute( null ) );
+		Assert.IsFalse( _vm.AddMaterialUsageCommand.CanExecute( null ) );
+		Assert.IsFalse( _vm.RefreshCommand.CanExecute( null ) );
+		Assert.IsFalse( _vm.ConfirmLeave( () => Assert.Fail( "A second leave waits for the save." ) ) );
+
+		insert.SetResult( 1 );
+		Assert.AreSame( left.Task, await Task.WhenAny( left.Task, Task.Delay( 5000 ) ) );
+		Assert.IsTrue( _vm.IsEditable );
+		Assert.IsTrue( _vm.AddTimeEntryCommand.CanExecute( null ) );
+	}
+
+	[TestMethod]
+	public async Task SaveHours_ThenAnotherProject_ShowsOnlyTheHoursOfThatProject()
+	{
+		var first = _vm.SelectedProject!;
+		var reload = new TaskCompletionSource<List<TimeEntryModel>>();
+		_service.Setup( s => s.GetTimeEntriesByProjectAsync( first.ProjectId, CancellationToken.None ) ).Returns( () => reload.Task );
+		_vm.AddTimeEntryCommand.Execute( null );
+
+		var save = _vm.SaveTimeEntriesCommand.ExecuteAsync( null );
+		_vm.SelectedProject = _vm.Projects.Single( p => p.ProjectId != first.ProjectId );
+		await WaitUntilAsync( () => _vm.TimeEntries.Count == 0 );
+
+		reload.SetResult( [new TimeEntryModel { ProjectId = first.ProjectId, WorkDate = DateTime.Today, StartTime = "09:00", EndTime = "10:00" }] );
+		await save;
+
+		Assert.AreEqual( 0, _vm.TimeEntries.Count, "The hours of the first project do not show under the second one." );
 	}
 
 	[TestMethod]

@@ -83,11 +83,11 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		SaveTimeEntriesCommand = new AsyncRelayCommand( SaveTimeEntriesAsync, CanSaveTimeEntries );
 		AddMaterialUsageCommand = new AsyncRelayCommand( AddMaterialUsageAsync, CanAddMaterialUsage );
 		SaveMaterialUsagesCommand = new AsyncRelayCommand( SaveMaterialUsagesAsync, CanSaveMaterialUsages );
-		RefreshCommand = new AsyncRelayCommand( StartRefreshSelectedProjectDataAsync );
+		RefreshCommand = new AsyncRelayCommand( StartRefreshSelectedProjectDataAsync, () => IsEditable );
 		ToggleWorktypePopupCommand = new RelayCommand( () => IsWorktypePopupOpen = !IsWorktypePopupOpen );
 		ToggleProductPopupCommand = new RelayCommand( () => IsProductPopupOpen = !IsProductPopupOpen );
-		DeleteTimeEntryCommand = new AsyncRelayCommand( DeleteSelectedTimeEntryAsync, () => SelectedTimeEntry != null );
-		DeleteMaterialUsageCommand = new AsyncRelayCommand( DeleteSelectedMaterialUsageAsync, () => SelectedMaterialUsage != null );
+		DeleteTimeEntryCommand = new AsyncRelayCommand( DeleteSelectedTimeEntryAsync, () => SelectedTimeEntry != null && IsEditable );
+		DeleteMaterialUsageCommand = new AsyncRelayCommand( DeleteSelectedMaterialUsageAsync, () => SelectedMaterialUsage != null && IsEditable );
 
 		TimeEntries.CollectionChanged += TimeEntries_CollectionChanged;
 		MaterialUsages.CollectionChanged += MaterialUsages_CollectionChanged;
@@ -118,6 +118,28 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 	internal Action<string, string> ShowWarning { get; set; } =
 		( message, title ) => AppMessageBox.Show( message, title, MessageBoxButton.OK, MessageBoxImage.Warning );
 
+	/// <summary>An error of the save (message, title), as the save button shows it; tests replace it.</summary>
+	internal Action<string, string> ShowError { get; set; } =
+		( message, title ) => AppMessageBox.Show( message, title, MessageBoxButton.OK, MessageBoxImage.Error );
+
+	private bool _isSavingBeforeLeaving;
+
+	/// <summary>
+	/// False while hours or material are being saved, also between the two saves of leaving: the lists, the project
+	/// and the commands wait, so nothing is added after the snapshot of a save and lost by its reload (PR #100 review).
+	/// </summary>
+	public bool IsEditable => !IsSavingTimeEntries && !IsSavingMaterialUsages && !_isSavingBeforeLeaving;
+
+	private void RaiseEditableChanged()
+	{
+		OnPropertyChanged( nameof( IsEditable ) );
+		AddTimeEntryCommand.NotifyCanExecuteChanged();
+		AddMaterialUsageCommand.NotifyCanExecuteChanged();
+		DeleteTimeEntryCommand.NotifyCanExecuteChanged();
+		DeleteMaterialUsageCommand.NotifyCanExecuteChanged();
+		RefreshCommand.NotifyCanExecuteChanged();
+	}
+
 	/// <summary>
 	/// Called by the navigation before another screen opens. Hours or material that are not saved yet ask first, as
 	/// the other screens do: save (the next screen opens once both lists are saved), discard (the screen is made new
@@ -129,7 +151,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 			return true;
 
 		// A save is running: stay until it is done
-		if ( IsSavingTimeEntries || IsSavingMaterialUsages )
+		if ( !IsEditable )
 			return false;
 
 		switch ( AskUnsaved( Lang.generalUnsavedLeaveQuestion ) )
@@ -148,15 +170,34 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		}
 	}
 
-	/// <summary>Saves the hours, then the material; leaves only when nothing is left unsaved.</summary>
+	/// <summary>
+	/// Saves the hours, then the material; leaves only when nothing is left unsaved. A database error shows as with
+	/// the save button and keeps the screen; rows saved before it keep their saved state, so a new try does not save
+	/// them twice (PR #100 review).
+	/// </summary>
 	private async Task SaveThenLeaveAsync( Action continueLeaving )
 	{
-		if ( HasUnsavedTimeChanges )
-			await SaveTimeEntriesAsync();
+		_isSavingBeforeLeaving = true;
+		RaiseEditableChanged();
+		try
+		{
+			if ( HasUnsavedTimeChanges )
+				await SaveTimeEntriesAsync();
 
-		// A refused save of the hours keeps the screen; the material is not saved half
-		if ( !HasUnsavedTimeChanges && HasUnsavedMaterialChanges )
-			await SaveMaterialUsagesAsync();
+			// A refused save of the hours keeps the screen; the material is not saved half
+			if ( !HasUnsavedTimeChanges && HasUnsavedMaterialChanges )
+				await SaveMaterialUsagesAsync();
+		}
+		catch ( Exception ex ) when ( ex is not OutOfMemoryException )
+		{
+			ShowError( ex.Message, Lang.ExportGeneralFailedMessageboxTitle );
+			return;
+		}
+		finally
+		{
+			_isSavingBeforeLeaving = false;
+			RaiseEditableChanged();
+		}
 
 		if ( !HasUnsavedChanges )
 			continueLeaving();
@@ -250,8 +291,16 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 	}
 	partial void OnHasUnsavedTimeChangesChanged( bool value ) => OnPropertyChanged( nameof( HasUnsavedChanges ) );
 	partial void OnHasUnsavedMaterialChangesChanged( bool value ) => OnPropertyChanged( nameof( HasUnsavedChanges ) );
-	partial void OnIsSavingTimeEntriesChanged( bool value ) => SaveTimeEntriesCommand.NotifyCanExecuteChanged();
-	partial void OnIsSavingMaterialUsagesChanged( bool value ) => SaveMaterialUsagesCommand.NotifyCanExecuteChanged();
+	partial void OnIsSavingTimeEntriesChanged( bool value )
+	{
+		SaveTimeEntriesCommand.NotifyCanExecuteChanged();
+		RaiseEditableChanged();
+	}
+	partial void OnIsSavingMaterialUsagesChanged( bool value )
+	{
+		SaveMaterialUsagesCommand.NotifyCanExecuteChanged();
+		RaiseEditableChanged();
+	}
 	partial void OnSelectedTimeEntryChanged( TimeEntryModel? value )
 	{
 		DeleteTimeEntryCommand.NotifyCanExecuteChanged();
@@ -400,9 +449,14 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 			SaveTimeEntriesCommand.NotifyCanExecuteChanged();
 			ProjectHours.RaiseChanged(); // a new forecast for the projects (PR #85 review)
 
-			// Only the hours are read again: material that is not saved yet stays as it is (KAN-405)
-			if ( SelectedProject != null )
-				ApplyTimeEntries( await _timeRegistrationService.GetTimeEntriesByProjectAsync( SelectedProject.ProjectId, CancellationToken.None ) );
+			// Only the hours are read again: material that is not saved yet stays as it is (KAN-405). They are shown only
+			// when the same project is still chosen, never under another one (PR #100 review).
+			if ( SelectedProject is { } savedProject )
+			{
+				var timeEntries = await _timeRegistrationService.GetTimeEntriesByProjectAsync( savedProject.ProjectId, CancellationToken.None );
+				if ( SelectedProject?.ProjectId == savedProject.ProjectId )
+					ApplyTimeEntries( timeEntries );
+			}
 			RebuildCostLines();
 		}
 		finally
@@ -441,8 +495,8 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		RebuildCostLines();
 	}
 
-	private bool CanAddTimeEntry() => SelectedProject != null && SelectedWorktype != null;
-	private bool CanAddMaterialUsage() => SelectedProject != null && SelectedProduct != null && MaterialAmount > 0;
+	private bool CanAddTimeEntry() => SelectedProject != null && SelectedWorktype != null && IsEditable;
+	private bool CanAddMaterialUsage() => SelectedProject != null && SelectedProduct != null && MaterialAmount > 0 && IsEditable;
 	private bool CanSaveTimeEntries() => HasUnsavedTimeChanges && !IsSavingTimeEntries;
 	private bool CanSaveMaterialUsages() => HasUnsavedMaterialChanges && !IsSavingMaterialUsages;
 

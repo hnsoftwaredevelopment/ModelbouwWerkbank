@@ -145,7 +145,8 @@
                     </Border>
                     <StackPanel>
                         <TextBlock Style="{StaticResource App.FieldLabel}" Text="{x:Static language:Language.TimeRegistrationSelectProjectLabel}" />
-                        <StackPanel Orientation="Horizontal">
+                        <!-- PR #100 review: no project switch or refresh while a save runs -->
+                        <StackPanel IsEnabled="{Binding IsEditable}" Orientation="Horizontal">
                             <syncfusion:ComboBoxAdv Width="380"
                                                     MinHeight="38"
                                                     Padding="10,0,0,0"
@@ -171,7 +172,8 @@
             <!--#endregion-->
 
             <Border Grid.Row="2" Padding="20,8,20,16" Style="{StaticResource App.Card}">
-                <TabControl Style="{StaticResource App.TabControl}">
+                <!-- PR #100 review: hours and material stay as they are while a save runs -->
+                <TabControl IsEnabled="{Binding IsEditable}" Style="{StaticResource App.TabControl}">
 
                     <!--#region Hours-->
                     <TabItem Header="{x:Static language:Language.TimeRegistrationTimeTabTitle}">
