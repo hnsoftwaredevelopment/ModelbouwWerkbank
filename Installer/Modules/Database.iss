@@ -200,8 +200,9 @@ begin
     ResultCode := -1;
   DeleteFile(RequestFile);
 
-  // 0 ready; 5 incomplete and 6 not created: Modelbouwer saved the logon, the setup window repairs it at the first start
-  if (ResultCode = 0) or (ResultCode = 5) or (ResultCode = 6) then
+  // 0 ready; 6 not created: Modelbouwer saved the logon, the setup window makes the database at the first start.
+  // (5, an incomplete database that was already there, only happens on a server this setup did not install.)
+  if (ResultCode = 0) or (ResultCode = 6) then
     GeneratedSecret := '';
   if ResultCode = 0 then
     Exit;

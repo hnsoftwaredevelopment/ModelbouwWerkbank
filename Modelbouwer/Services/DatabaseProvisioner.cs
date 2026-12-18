@@ -13,7 +13,7 @@ public enum ProvisionResult
 	Unreachable = 3,
 	ConnectionFailed = 4,
 
-	/// <summary>A database with that name exists but misses parts; nothing was changed. The connection is saved.</summary>
+	/// <summary>A database with that name was already there but misses parts; nothing was changed or saved.</summary>
 	Incomplete = 5,
 
 	CreateFailed = 6,
@@ -29,7 +29,8 @@ public sealed record ProvisionRequest( string Server, uint Port, string User, st
 /// because it holds the password. The database is created when it is not there yet, an existing complete database is
 /// used as it is, and the settings are saved for this computer. The settings are saved as soon as the logon works, before
 /// the database is made: the installer may have chosen the password itself, and the first start must still know it to
-/// repair the database in the setup window (PR #101 review). When the logon fails nothing is saved.
+/// make the database in the setup window (PR #101 review). A database made here that turns out incomplete is removed again.
+/// When the logon fails, or an existing database is incomplete, nothing is saved.
 /// </summary>
 public static class DatabaseProvisioner
 {
@@ -38,6 +39,7 @@ public static class DatabaseProvisioner
 	internal static Func<string, string, CancellationToken, Task<ServerCheckResult>> CheckServer { get; set; } = DatabaseCreator.CheckServerAsync;
 	internal static Func<string, string, string, CancellationToken, Task<DatabaseCreateResult>> CreateDatabase { get; set; } = DatabaseCreator.CreateAsync;
 	internal static Action<StoredDatabaseConnection> SaveSettings { get; set; } = DatabaseCredentialStore.Save;
+	internal static Func<string, string, CancellationToken, Task> DropDatabase { get; set; } = DatabaseCreator.DropAsync;
 
 	/// <summary>Reads the request from <paramref name="path"/>, deletes the file and sets up the database.</summary>
 	public static async Task<ProvisionResult> RunFromFileAsync( string? path )
@@ -108,38 +110,65 @@ public static class DatabaseProvisioner
 		if ( Problem( check ) is { } problem )
 			return problem;
 
+		var settings = new StoredDatabaseConnection( request.Server, request.Port, request.User, request.Password );
+		if ( check.DatabaseExists )
+		{
+			// A database that was already there is left as it is. When it is incomplete the logon is not saved either:
+			// the app must not start on it, and the user typed this password in the installer (PR #101 review).
+			if ( !check.DatabaseComplete )
+				return ProvisionResult.Incomplete;
+			return Save( settings ) ? ProvisionResult.Ready : ProvisionResult.SaveFailed;
+		}
+
+		// Saved before the database is made: the installer may have chosen the password itself (PR #101 review)
+		if ( !Save( settings ) )
+			return ProvisionResult.SaveFailed;
+
 		try
 		{
-			SaveSettings( new StoredDatabaseConnection( request.Server, request.Port, request.User, request.Password ) );
+			// A creation that fails removes its own database again (DatabaseCreator.CreateAsync)
+			await CreateDatabase( connectionString, DBNames.Database, request.Language, CancellationToken.None );
+		}
+		catch ( Exception ex ) when ( ex is MySqlException or InvalidOperationException or IOException )
+		{
+			Trace.TraceWarning( $"Provisioning could not create the database: {ex.Message}" );
+			return ProvisionResult.CreateFailed;
+		}
+
+		check = await CheckServer( connectionString, DBNames.Database, CancellationToken.None );
+		if ( Problem( check ) is { } after )
+			return after;
+		if ( !check.DatabaseExists )
+			return ProvisionResult.CreateFailed;
+		if ( check.DatabaseComplete )
+			return ProvisionResult.Ready;
+
+		// Made in this run but incomplete: removed again, so the setup window can make it anew at the first start
+		// with the saved logon. It was not there before, so no data of the user is lost.
+		try
+		{
+			await DropDatabase( connectionString, DBNames.Database, CancellationToken.None );
+		}
+		catch ( Exception ex ) when ( ex is MySqlException or InvalidOperationException )
+		{
+			Trace.TraceWarning( $"Provisioning could not remove the incomplete database: {ex.Message}" );
+		}
+		return ProvisionResult.CreateFailed;
+	}
+
+	private static bool Save( StoredDatabaseConnection settings )
+	{
+		try
+		{
+			SaveSettings( settings );
+			return true;
 		}
 		catch ( Exception ex ) when ( ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException )
 		{
 			Trace.TraceWarning( $"Provisioning could not save the settings: {ex.GetType().Name}" );
-			return ProvisionResult.SaveFailed;
+			return false;
 		}
-
-		if ( !check.DatabaseExists )
-		{
-			try
-			{
-				await CreateDatabase( connectionString, DBNames.Database, request.Language, CancellationToken.None );
-			}
-			catch ( Exception ex ) when ( ex is MySqlException or InvalidOperationException or IOException )
-			{
-				Trace.TraceWarning( $"Provisioning could not create the database: {ex.Message}" );
-				return ProvisionResult.CreateFailed;
-			}
-
-			check = await CheckServer( connectionString, DBNames.Database, CancellationToken.None );
-			if ( Problem( check ) is { } after )
-				return after;
-			if ( !check.DatabaseExists )
-				return ProvisionResult.CreateFailed;
-		}
-
-		return check.DatabaseComplete ? ProvisionResult.Ready : ProvisionResult.Incomplete;
 	}
-
 	private static ProvisionResult? Problem( ServerCheckResult check ) =>
 		check.Problem switch
 		{

@@ -9,16 +9,19 @@ public class DatabaseProvisionerTests
 	private Func<string, string, CancellationToken, Task<ServerCheckResult>> _check = null!;
 	private Func<string, string, string, CancellationToken, Task<DatabaseCreateResult>> _create = null!;
 	private Action<StoredDatabaseConnection> _save = null!;
+	private Func<string, string, CancellationToken, Task> _drop = null!;
 
 	private List<ServerCheckResult> _checks = null!;
 	private List<string> _created = null!;
 	private List<StoredDatabaseConnection> _saved = null!;
+	private int _dropped;
 	private Exception? _createFails;
 
 	[TestInitialize]
 	public void UseFakes()
 	{
-		(_check, _create, _save) = (DatabaseProvisioner.CheckServer, DatabaseProvisioner.CreateDatabase, DatabaseProvisioner.SaveSettings);
+		(_check, _create, _save, _drop) = (DatabaseProvisioner.CheckServer, DatabaseProvisioner.CreateDatabase, DatabaseProvisioner.SaveSettings, DatabaseProvisioner.DropDatabase);
+		_dropped = 0;
 		_checks = [];
 		_created = [];
 		_saved = [];
@@ -39,11 +42,12 @@ public class DatabaseProvisionerTests
 			return Task.FromResult( DatabaseCreateResult.Created );
 		};
 		DatabaseProvisioner.SaveSettings = _saved.Add;
+		DatabaseProvisioner.DropDatabase = ( _, _, _ ) => { _dropped++; return Task.CompletedTask; };
 	}
 
 	[TestCleanup]
 	public void RestoreFakes() =>
-		(DatabaseProvisioner.CheckServer, DatabaseProvisioner.CreateDatabase, DatabaseProvisioner.SaveSettings) = (_check, _create, _save);
+		(DatabaseProvisioner.CheckServer, DatabaseProvisioner.CreateDatabase, DatabaseProvisioner.SaveSettings, DatabaseProvisioner.DropDatabase) = (_check, _create, _save, _drop);
 
 	private static readonly ProvisionRequest Request = new( "localhost", 3306, "root", "secret", "DE" );
 	private static ServerCheckResult Missing => new( ServerCheckProblem.None, DatabaseExists: false );
@@ -71,21 +75,23 @@ public class DatabaseProvisionerTests
 	}
 
 	[TestMethod]
-	public async Task Run_IncompleteDatabase_ChangesNothingButKeepsTheLogon()
+	public async Task Run_ExistingIncompleteDatabase_ChangesAndSavesNothing()
 	{
 		_checks.Add( Incomplete );
 
 		Assert.AreEqual( ProvisionResult.Incomplete, await DatabaseProvisioner.RunAsync( Request ) );
 		Assert.AreEqual( 0, _created.Count );
-		Assert.AreEqual( 1, _saved.Count, "The setup window repairs it at the first start with these settings." );
+		Assert.AreEqual( 0, _dropped, "A database that was already there may hold data of the user." );
+		Assert.AreEqual( 0, _saved.Count, "The app must not start on an incomplete database." );
 	}
 
 	[TestMethod]
-	public async Task Run_CreatedDatabaseIsIncomplete_KeepsTheLogon()
+	public async Task Run_CreatedDatabaseIsIncomplete_RemovesItAndKeepsTheLogon()
 	{
 		_checks.AddRange( [Missing, Incomplete] );
 
-		Assert.AreEqual( ProvisionResult.Incomplete, await DatabaseProvisioner.RunAsync( Request ) );
+		Assert.AreEqual( ProvisionResult.CreateFailed, await DatabaseProvisioner.RunAsync( Request ) );
+		Assert.AreEqual( 1, _dropped, "Made in this run, so the setup window can make it anew at the first start." );
 		Assert.AreEqual( 1, _saved.Count );
 	}
 
@@ -111,6 +117,7 @@ public class DatabaseProvisionerTests
 		Assert.AreEqual( ProvisionResult.CreateFailed, await DatabaseProvisioner.RunAsync( Request ) );
 		Assert.AreEqual( new StoredDatabaseConnection( "localhost", 3306, "root", "secret" ), _saved.Single(),
 			"A password the installer chose must not get lost when the database cannot be made." );
+		Assert.AreEqual( 0, _dropped, "CreateAsync removes its own database." );
 	}
 
 	[TestMethod]
