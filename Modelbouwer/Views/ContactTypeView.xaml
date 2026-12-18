@@ -22,7 +22,6 @@
         CsvExportClick="ButtonCSVExport"
         DetailTitle="{Binding SelectedContactType.ContactTypeName}"
         ExcelExportClick="ButtonExcelExport"
-        ImportClick="ButtonImport"
         InlineEditing="True"
         PageTitle="{x:Static language:Language.navigation_Resources_SubItem_ContactType_Label}"
         Subtitle="{x:Static language:Language.metadataContactTypeHeaderSubtitle}">

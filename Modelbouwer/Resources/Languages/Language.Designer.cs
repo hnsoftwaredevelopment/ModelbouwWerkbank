@@ -2364,1553 +2364,177 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met merken.
-        /// </summary>
-        public static string ImportBrandImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportBrandImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Merk.
-        /// </summary>
-        public static string ImportBrandLabel {
-            get {
-                return ResourceManager.GetString("ImportBrandLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Merk Bestaat al.
-        /// </summary>
-        public static string ImportBrandMessageboxErrorAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportBrandMessageboxErrorAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen merk bestaat al in de tabel.
-        /// </summary>
-        public static string ImportBrandMessageboxErrorExistingUnit {
-            get {
-                return ResourceManager.GetString("ImportBrandMessageboxErrorExistingUnit", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer data vanuit een CSV bestand, deze bevat alleen de omschrijving van de merken.
-        /// </summary>
-        public static string ImportBrandSubTitle {
-            get {
-                return ResourceManager.GetString("ImportBrandSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer merken.
-        /// </summary>
-        public static string ImportBrandTitle {
-            get {
-                return ResourceManager.GetString("ImportBrandTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand.
-        /// </summary>
-        public static string ImportCategoriesImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportCategoriesImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Categoie.
-        /// </summary>
-        public static string ImportCategoriesLabel {
-            get {
-                return ResourceManager.GetString("ImportCategoriesLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer data vanuit een CSV bestand.
-        /// </summary>
-        public static string ImportCategoriesSubTitle {
-            get {
-                return ResourceManager.GetString("ImportCategoriesSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer categorieën.
-        /// </summary>
-        public static string ImportCategoriesTitle {
-            get {
-                return ResourceManager.GetString("ImportCategoriesTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met categorieën.
-        /// </summary>
-        public static string ImportCategoryImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportCategoryImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Categorie.
-        /// </summary>
-        public static string ImportCategoryLabel {
-            get {
-                return ResourceManager.GetString("ImportCategoryLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Categorie bestaat al.
-        /// </summary>
-        public static string ImportCategoryMessageboxErrorAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportCategoryMessageboxErrorAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen categorie bestaat al in de tabel.
-        /// </summary>
-        public static string ImportCategoryMessageboxErrorExistingUnit {
-            get {
-                return ResourceManager.GetString("ImportCategoryMessageboxErrorExistingUnit", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer data vanuit een CSV bestand, deze bevat alleen de omschrijving van de categorieën.
-        /// </summary>
-        public static string ImportCategorySubTitle {
-            get {
-                return ResourceManager.GetString("ImportCategorySubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer categorieën.
-        /// </summary>
-        public static string ImportCategoryTitle {
-            get {
-                return ResourceManager.GetString("ImportCategoryTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met functies voor contactpersonen.
-        /// </summary>
-        public static string ImportContactTypesImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportContactTypesImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Functie.
-        /// </summary>
-        public static string ImportContactTypesLabel {
-            get {
-                return ResourceManager.GetString("ImportContactTypesLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Functie Bestaat al.
-        /// </summary>
-        public static string ImportContactTypesMessageboxErrorAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportContactTypesMessageboxErrorAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen functie bestaat al in de tabel.
-        /// </summary>
-        public static string ImportContactTypesMessageboxErrorExistingUnit {
-            get {
-                return ResourceManager.GetString("ImportContactTypesMessageboxErrorExistingUnit", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer data vanuit een CSV bestand, deze bevat alleen de omschrijving van de functies voor contactpersonen.
-        /// </summary>
-        public static string ImportContactTypesSubTitle {
-            get {
-                return ResourceManager.GetString("ImportContactTypesSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer functies.
-        /// </summary>
-        public static string ImportContactTypesTitle {
-            get {
-                return ResourceManager.GetString("ImportContactTypesTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met landen.
-        /// </summary>
-        public static string ImportCountriesImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportCountriesImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Landen.
-        /// </summary>
-        public static string ImportCountriesLabel {
-            get {
-                return ResourceManager.GetString("ImportCountriesLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer landendata data vanuit een CSV bestand.
-        /// </summary>
-        public static string ImportCountriesSubTitle {
-            get {
-                return ResourceManager.GetString("ImportCountriesSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer landen.
-        /// </summary>
-        public static string ImportCountriesTitle {
-            get {
-                return ResourceManager.GetString("ImportCountriesTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to CSV Bestanden (*.csv)|*.csv.
-        /// </summary>
-        public static string ImportCSVFilter {
-            get {
-                return ResourceManager.GetString("ImportCSVFilter", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met valuta.
-        /// </summary>
-        public static string ImportCurrenciesImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportCurrenciesImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Valuta.
-        /// </summary>
-        public static string ImportCurrenciesLabel {
-            get {
-                return ResourceManager.GetString("ImportCurrenciesLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer valutadata data vanuit een CSV bestand.
-        /// </summary>
-        public static string ImportCurrenciesSubTitle {
-            get {
-                return ResourceManager.GetString("ImportCurrenciesSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer valuta.
-        /// </summary>
-        public static string ImportCurrenciesTitle {
-            get {
-                return ResourceManager.GetString("ImportCurrenciesTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Te importeren betanden.
-        /// </summary>
-        public static string ImportFileDialogFiltertext {
-            get {
-                return ResourceManager.GetString("ImportFileDialogFiltertext", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Import fout.
-        /// </summary>
-        public static string ImportGeneralErrorCaption {
-            get {
-                return ResourceManager.GetString("ImportGeneralErrorCaption", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Fout bij het importeren van landen.
-        /// </summary>
-        public static string ImportGeneralErrorMessage {
-            get {
-                return ResourceManager.GetString("ImportGeneralErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Import mislukt.
-        /// </summary>
-        public static string ImportGeneralErrorStatus {
-            get {
-                return ResourceManager.GetString("ImportGeneralErrorStatus", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Landen importeren.
-        /// </summary>
-        public static string ImportGeneralMessage {
-            get {
-                return ResourceManager.GetString("ImportGeneralMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to CSV bestand voorbereiden.
-        /// </summary>
-        public static string ImportGenerateCSVButtonLabel {
-            get {
-                return ResourceManager.GetString("ImportGenerateCSVButtonLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Creëer een (leeg) CSV bestand met alleen de noodzakelijke header voor import.
-        /// </summary>
-        public static string ImportGenerateCSVButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportGenerateCSVButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Geen bestand geselecteerd.
-        /// </summary>
-        public static string ImportImportButtonFilename {
-            get {
-                return ResourceManager.GetString("ImportImportButtonFilename", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer bestand.
-        /// </summary>
-        public static string ImportImportButtonLabel {
-            get {
-                return ResourceManager.GetString("ImportImportButtonLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand.
-        /// </summary>
-        public static string ImportImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Geïmporteerd.
-        /// </summary>
-        public static string ImportMessagboxCompletedImported {
-            get {
-                return ResourceManager.GetString("ImportMessagboxCompletedImported", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Aangepast.
-        /// </summary>
-        public static string ImportMessagboxCompletedModified {
-            get {
-                return ResourceManager.GetString("ImportMessagboxCompletedModified", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Regels ingelezen.
-        /// </summary>
-        public static string ImportMessagboxCompletedRead {
-            get {
-                return ResourceManager.GetString("ImportMessagboxCompletedRead", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Overgeslagen.
-        /// </summary>
-        public static string ImportMessagboxCompletedSkipped {
-            get {
-                return ResourceManager.GetString("ImportMessagboxCompletedSkipped", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Resultaat import.
-        /// </summary>
-        public static string ImportMessagboxCompletedTitle {
-            get {
-                return ResourceManager.GetString("ImportMessagboxCompletedTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Merk Bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorBrandAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorBrandAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen merk bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorBrandAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorBrandAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Merk bestaat niet.
-        /// </summary>
-        public static string ImportMessageboxErrorBrandNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorBrandNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Merk komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorBrandNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorBrandNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Categorie bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorCategoryAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCategoryAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen categorie bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorCategoryAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCategoryAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Categorie bestaat niet.
-        /// </summary>
-        public static string ImportMessageboxErrorCategoryNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCategoryNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Categorie komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorCategoryNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCategoryNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Categorie hoofd Id bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorCategoryParentIdAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCategoryParentIdAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen hoofd Id van de categorie bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorCategoryParentIdAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCategoryParentIdAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Categorie hoofd Id bestaat niet.
-        /// </summary>
-        public static string ImportMessageboxErrorCategoryParentIdNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCategoryParentIdNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Categorie Hoofd Id komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorCategoryParentIdNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCategoryParentIdNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Functie Bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorContacttypeAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorContacttypeAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen functie bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorContacttypeAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorContacttypeAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Functie bestaat niet.
-        /// </summary>
-        public static string ImportMessageboxErrorContacttypeNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorContacttypeNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Functie Id komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorContacttypeNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorContacttypeNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Land bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorCountryAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCountryAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen land bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorCountryAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCountryAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Incorrent Land Id.
-        /// </summary>
-        public static string ImportMessageboxErrorCountryNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCountryNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Land Id komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorCountryNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCountryNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Valuta bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorCurrencyAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCurrencyAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen valuta bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorCurrencyAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCurrencyAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Incorrect Valuta Id.
-        /// </summary>
-        public static string ImportMessageboxErrorCurrencyNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCurrencyNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Valuta Id komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorCurrencyNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorCurrencyNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Onbekende fout.
-        /// </summary>
-        public static string ImportMessageboxErrorDefault {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorDefault", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Onbekend.
-        /// </summary>
-        public static string ImportMessageboxErrorDefaultLabel {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorDefaultLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Er is een onbekende fout opgetreden.
-        /// </summary>
-        public static string ImportMessageboxErrorDefaultLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorDefaultLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Onjuist aantal velden in CSV bestand.
-        /// </summary>
-        public static string ImportMessageboxErrorHeaderError {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorHeaderError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Onjuist aantal velden in CSV bestand.
-        /// </summary>
-        public static string ImportMessageboxErrorHeaderErrorLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorHeaderErrorLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to in regel.
-        /// </summary>
-        public static string ImportMessageboxErrorInline {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorInline", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Fouten gevonden tijdens importeren.
-        /// </summary>
-        public static string ImportMessageboxErrorMessage {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Artikel bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorProductAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorProductAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen artikel bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorProductAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorProductAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Artikel bestaat niet.
-        /// </summary>
-        public static string ImportMessageboxErrorProductNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorProductNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Artikelcode bestaat niet in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorProductNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorProductNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Project bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorProjectAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorProjectAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen project bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorProjectAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorProjectAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Foutieve project code.
-        /// </summary>
-        public static string ImportMessageboxErrorProjectNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorProjectNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Project code komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorProjectNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorProjectNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Eindtijd eerder of gelijk dan de starttijd.
-        /// </summary>
-        public static string ImportMessageboxErrorStartEndTimeError {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorStartEndTimeError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Eindtijd eerder of gelijk dan de starttijd.
-        /// </summary>
-        public static string ImportMessageboxErrorStartEndTimeErrorLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorStartEndTimeErrorLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Opslag bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorStorageAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorStorageAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen opslag bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorStorageAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorStorageAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Opslag bestaat niet.
-        /// </summary>
-        public static string ImportMessageboxErrorStorageNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorStorageNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Opslag komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorStorageNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorStorageNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Leverancier bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorSupplierAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorSupplierAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen leverancier bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorSupplierAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorSupplierAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Incorrect Leverancier Id.
-        /// </summary>
-        public static string ImportMessageboxErrorSupplierNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorSupplierNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Leverancier Id komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorSupplierNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorSupplierNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Eeneid bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorUnitAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorUnitAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen eenheid bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorUnitAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorUnitAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Eenheid bestaat niet.
-        /// </summary>
-        public static string ImportMessageboxErrorUnitNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorUnitNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Eenheid komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorUnitNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorUnitNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Onbekende fout.
-        /// </summary>
-        public static string ImportMessageboxErrorUnknown {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorUnknown", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Werksoort bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorWorktypeAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorWorktypeAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen werksoort bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorWorktypeAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorWorktypeAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Foutieve Werksoort naam.
-        /// </summary>
-        public static string ImportMessageboxErrorWorktypeNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorWorktypeNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Werksoortnaam komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorWorktypeNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorWorktypeNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Werksoort hoofd Id bestaat al.
-        /// </summary>
-        public static string ImportMessageboxErrorWorktypeParentIdAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorWorktypeParentIdAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen werksoort Id bestaat al in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorWorktypeParentIdAlreadyExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorWorktypeParentIdAlreadyExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Foutief Werksoort hoofd Id.
-        /// </summary>
-        public static string ImportMessageboxErrorWorktypeParentIdNotExists {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorWorktypeParentIdNotExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Werksoort hoofd Id komt niet voor in de tabel.
-        /// </summary>
-        public static string ImportMessageboxErrorWorktypeParentIdNotExistsLong {
-            get {
-                return ResourceManager.GetString("ImportMessageboxErrorWorktypeParentIdNotExistsLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met artikelen.
-        /// </summary>
-        public static string ImportProductsImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportProductsImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Artikel.
-        /// </summary>
-        public static string ImportProductsLabel {
-            get {
-                return ResourceManager.GetString("ImportProductsLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Artikel bestaat al.
-        /// </summary>
-        public static string ImportProductsMessageboxErrorAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportProductsMessageboxErrorAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen artikel bestaat al in de tabel.
-        /// </summary>
-        public static string ImportProductsMessageboxErrorExistingUnit {
-            get {
-                return ResourceManager.GetString("ImportProductsMessageboxErrorExistingUnit", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer artikeldata vanuit een CSV bestand.
-        /// </summary>
-        public static string ImportProductsSubTitle {
-            get {
-                return ResourceManager.GetString("ImportProductsSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer artikelen.
-        /// </summary>
-        public static string ImportProductsTitle {
-            get {
-                return ResourceManager.GetString("ImportProductsTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met Artikelen per leveranciers.
-        /// </summary>
-        public static string ImportProductSuppliersImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportProductSuppliersImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Artikel per leverancier.
-        /// </summary>
-        public static string ImportProductSuppliersLabel {
-            get {
-                return ResourceManager.GetString("ImportProductSuppliersLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer Producten per leverancier vanuit een CSV bestand. Het CSV bestand bevat de kolom Code (verkorte naam artikel) in plaats van Artikel Id om het artikel te kunnen vinden.
-        /// </summary>
-        public static string ImportProductSuppliersSubTitle {
-            get {
-                return ResourceManager.GetString("ImportProductSuppliersSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Artikelen bij leveranciers.
-        /// </summary>
-        public static string ImportProductSuppliersTitle {
-            get {
-                return ResourceManager.GetString("ImportProductSuppliersTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Project.
-        /// </summary>
-        public static string ImportProjectsLabel {
-            get {
-                return ResourceManager.GetString("ImportProjectsLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to regels verwerkt.
-        /// </summary>
-        public static string ImportStatuslineStatusCompleted {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusCompleted", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to regels overgeslagen vanwege fouten.
-        /// </summary>
-        public static string ImportStatuslineStatusCompletedError {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusCompletedError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to regel overgeslagen vanwege fouten.
-        /// </summary>
-        public static string ImportStatuslineStatusCompletedErrorSingle {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusCompletedErrorSingle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to regels correct ingelezen.
-        /// </summary>
-        public static string ImportStatuslineStatusCompletedOk {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusCompletedOk", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to regel correct ingelezen.
-        /// </summary>
-        public static string ImportStatuslineStatusCompletedOkSingle {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusCompletedOkSingle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to CSV Bestand voorbereid in:.
-        /// </summary>
-        public static string ImportStatuslineStatusCompletedPreparedCSV {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusCompletedPreparedCSV", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to regel verwerkt.
-        /// </summary>
-        public static string ImportStatuslineStatusCompletedSingle {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusCompletedSingle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Geen regels ingelezen.
-        /// </summary>
-        public static string ImportStatuslineStatusDescription {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Toegevoegd:.
-        /// </summary>
-        public static string ImportStatuslineStatusPrefixAdded {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusPrefixAdded", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Fout in regel.
-        /// </summary>
-        public static string ImportStatuslineStatusPrefixError {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusPrefixError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Status:.
-        /// </summary>
-        public static string ImportStatuslineStatusText {
-            get {
-                return ResourceManager.GetString("ImportStatuslineStatusText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met opslaglocaties.
-        /// </summary>
-        public static string ImportStoragesImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportStoragesImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Opslag.
-        /// </summary>
-        public static string ImportStoragesLabel {
-            get {
-                return ResourceManager.GetString("ImportStoragesLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer opslaglocaties vanuit een CSV bestand.
-        /// </summary>
-        public static string ImportStoragesSubTitle {
-            get {
-                return ResourceManager.GetString("ImportStoragesSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer opslag locaties.
-        /// </summary>
-        public static string ImportStoragesTitle {
-            get {
-                return ResourceManager.GetString("ImportStoragesTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met contactpersonen bij leveranciers.
-        /// </summary>
-        public static string ImportSuppliersContactsImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportSuppliersContactsImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer contactpersonen bij leveranciers vanuit een CSV bestand.
-        /// </summary>
-        public static string ImportSuppliersContactsSubTitle {
-            get {
-                return ResourceManager.GetString("ImportSuppliersContactsSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer contactpersonen bij leveranciers.
-        /// </summary>
-        public static string ImportSuppliersContactsTitle {
-            get {
-                return ResourceManager.GetString("ImportSuppliersContactsTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met leveranciers.
-        /// </summary>
-        public static string ImportSuppliersImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportSuppliersImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Leverancier.
-        /// </summary>
-        public static string ImportSuppliersLabel {
-            get {
-                return ResourceManager.GetString("ImportSuppliersLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer leveranciers vanuit een CSV bestand.
-        /// </summary>
-        public static string ImportSuppliersSubTitle {
-            get {
-                return ResourceManager.GetString("ImportSuppliersSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer leveranciers.
-        /// </summary>
-        public static string ImportSuppliersTitle {
-            get {
-                return ResourceManager.GetString("ImportSuppliersTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Te importeren betanden.
-        /// </summary>
-        public static string ImportTimeEntryFileDialogFiltertext {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryFileDialogFiltertext", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Geen bestand geselecteerd.
-        /// </summary>
-        public static string ImportTimeEntryImportButtonFilename {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryImportButtonFilename", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer bestand.
-        /// </summary>
-        public static string ImportTimeEntryImportButtonLabel {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryImportButtonLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met tijdregistraties.
-        /// </summary>
-        public static string ImportTimeEntryImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Eindtijd eerder of gelijk dan de starttijd.
-        /// </summary>
-        public static string ImportTimeEntryMessageboxErrorEndtime {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryMessageboxErrorEndtime", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to in regel.
-        /// </summary>
-        public static string ImportTimeEntryMessageboxErrorInline {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryMessageboxErrorInline", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Fouten gevonden tijdens importeren.
-        /// </summary>
-        public static string ImportTimeEntryMessageboxErrorMessage {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryMessageboxErrorMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Foutieve project code.
-        /// </summary>
-        public static string ImportTimeEntryMessageboxErrorProjectcode {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryMessageboxErrorProjectcode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Onbekende fout.
-        /// </summary>
-        public static string ImportTimeEntryMessageboxErrorUnknown {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryMessageboxErrorUnknown", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Foutieve Werksoort naam.
-        /// </summary>
-        public static string ImportTimeEntryMessageboxErrorWorktypename {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryMessageboxErrorWorktypename", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Project.
-        /// </summary>
-        public static string ImportTimeEntryProjectLabel {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryProjectLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Geen project ingelezen.
-        /// </summary>
-        public static string ImportTimeEntryProjectName {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryProjectName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to regels verwerkt.
-        /// </summary>
-        public static string ImportTimeEntryStatuslineStatusCompleted {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryStatuslineStatusCompleted", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to regels overgeslagen vanwege fouten.
-        /// </summary>
-        public static string ImportTimeEntryStatuslineStatusCompletedError {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryStatuslineStatusCompletedError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to regels correct ingelezen.
-        /// </summary>
-        public static string ImportTimeEntryStatuslineStatusCompletedOk {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryStatuslineStatusCompletedOk", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Geen regels ingelezen.
-        /// </summary>
-        public static string ImportTimeEntryStatuslineStatusDescription {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryStatuslineStatusDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Toegevoegd:.
-        /// </summary>
-        public static string ImportTimeEntryStatuslineStatusPrefixAdded {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryStatuslineStatusPrefixAdded", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Fout in regel.
-        /// </summary>
-        public static string ImportTimeEntryStatuslineStatusPrefixError {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryStatuslineStatusPrefixError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Status:.
-        /// </summary>
-        public static string ImportTimeEntryStatuslineStatusText {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryStatuslineStatusText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer data vanuit een CSV bestand, deze bevat Projectnaam, werkdatum, starttijd, eindtijd en werksoort. Project naam en werksoort dienen overeen te komen met bestaand project en werksoort.
-        /// </summary>
-        public static string ImportTimeEntrySubTitle {
-            get {
-                return ResourceManager.GetString("ImportTimeEntrySubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer tijdregistratie.
-        /// </summary>
-        public static string ImportTimeEntryTitle {
-            get {
-                return ResourceManager.GetString("ImportTimeEntryTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met eenheden.
-        /// </summary>
-        public static string ImportUnitsImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportUnitsImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Eenheid.
-        /// </summary>
-        public static string ImportUnitsLabel {
-            get {
-                return ResourceManager.GetString("ImportUnitsLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Bestaat al.
-        /// </summary>
-        public static string ImportUnitsMessageboxErrorAlreadyExists {
-            get {
-                return ResourceManager.GetString("ImportUnitsMessageboxErrorAlreadyExists", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ingelezen eenheid bestaat al in de tabel.
-        /// </summary>
-        public static string ImportUnitsMessageboxErrorExistingUnit {
-            get {
-                return ResourceManager.GetString("ImportUnitsMessageboxErrorExistingUnit", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer data vanuit een CSV bestand, deze bevat Projectnaam, werkdatum, starttijd, eindtijd en werksoort. Project naam en werksoort dienen overeen te komen met bestaand project en werksoort.
-        /// </summary>
-        public static string ImportUnitsSubTitle {
-            get {
-                return ResourceManager.GetString("ImportUnitsSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer tijdregistratie.
-        /// </summary>
-        public static string ImportUnitsTitle {
-            get {
-                return ResourceManager.GetString("ImportUnitsTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selecteer het te importeren CSV bestand met werksoorten.
-        /// </summary>
-        public static string ImportWorktypesImportButtonTooltip {
-            get {
-                return ResourceManager.GetString("ImportWorktypesImportButtonTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Werksoort.
-        /// </summary>
-        public static string ImportWorktypesLabel {
-            get {
-                return ResourceManager.GetString("ImportWorktypesLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer data vanuit een CSV bestand.
-        /// </summary>
-        public static string ImportWorktypesSubTitle {
-            get {
-                return ResourceManager.GetString("ImportWorktypesSubTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer werksoorten.
-        /// </summary>
-        public static string ImportWorktypesTitle {
-            get {
-                return ResourceManager.GetString("ImportWorktypesTitle", resourceCulture);
-            }
-        }
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         
         /// <summary>
         ///   Looks up a localized string similar to Over....
@@ -4092,14 +2716,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer merken.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataBrandImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataBrandImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht merken.
@@ -4137,14 +2753,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer categorieën.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataCategoryImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataCategoryImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht categorieën.
@@ -4173,14 +2781,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer contact functies.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataContactTypeImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataContactTypeImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht contact functies.
@@ -4209,14 +2809,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer landen.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataCountryImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataCountryImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht landen.
@@ -4245,14 +2837,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer valuta.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataCurrencyImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataCurrencyImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht valuta.
@@ -4281,14 +2865,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer artikelen.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataProductImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataProductImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht artikelen.
@@ -4317,14 +2893,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer artikelen per leverancier.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataProductSupplierImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataProductSupplierImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht artikelen per leverancier.
@@ -4353,14 +2921,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer locaties.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataStorageLocationImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataStorageLocationImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht locaties.
@@ -4380,14 +2940,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer contactpersonen leveranciers.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataSupplierContactsImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataSupplierContactsImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Leveranciers.
@@ -4407,14 +2959,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer leveranciers.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataSupplierImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataSupplierImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht leveranciers.
@@ -4443,14 +2987,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer eenheden.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataUnitImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataUnitImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht eenheden.
@@ -4479,14 +3015,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer werksoorten.
-        /// </summary>
-        public static string mainRibbonTabManageMetadataMetadataWorktypeImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageMetadataMetadataWorktypeImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Overzicht werksoorten.
@@ -4533,14 +3061,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer projecten.
-        /// </summary>
-        public static string mainRibbonTabManageProjectProjectImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageProjectProjectImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Projectenoverzicht.
@@ -4668,14 +3188,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer uren.
-        /// </summary>
-        public static string mainRibbonTabManageTimeTimeImportHeader {
-            get {
-                return ResourceManager.GetString("mainRibbonTabManageTimeTimeImportHeader", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Urenrapportage.
@@ -9483,23 +7995,7 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer projecten.
-        /// </summary>
-        public static string navigation_Projects_SubItem_Import_Label {
-            get {
-                return ResourceManager.GetString("navigation.Projects.SubItem.Import.Label", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer projecten vanuit een CSV bestand.
-        /// </summary>
-        public static string navigation_Projects_SubItem_Import_Tooltip {
-            get {
-                return ResourceManager.GetString("navigation.Projects.SubItem.Import.Tooltip", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Projectenoverzicht.
@@ -9618,23 +8114,7 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer landen.
-        /// </summary>
-        public static string navigation_Resources_SubItem_Country_SubItem_Import_Label {
-            get {
-                return ResourceManager.GetString("navigation.Resources.SubItem.Country.SubItem.Import.Label", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer landen vanuit een CSV bestand.
-        /// </summary>
-        public static string navigation_Resources_SubItem_Country_SubItem_Import_Tooltip {
-            get {
-                return ResourceManager.GetString("navigation.Resources.SubItem.Country.SubItem.Import.Tooltip", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Beheer van de beschikbare landen.
@@ -9672,23 +8152,7 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer valuta.
-        /// </summary>
-        public static string navigation_Resources_SubItem_Currency_SubItem_Import_Label {
-            get {
-                return ResourceManager.GetString("navigation.Resources.SubItem.Currency.SubItem.Import.Label", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer valuta vanuit een CSV bestand.
-        /// </summary>
-        public static string navigation_Resources_SubItem_Currency_SubItem_Import_Tooltip {
-            get {
-                return ResourceManager.GetString("navigation.Resources.SubItem.Currency.SubItem.Import.Tooltip", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Beheer van de beschikbare valuta.
@@ -9969,23 +8433,7 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer uren.
-        /// </summary>
-        public static string navigation_Time_SubItem_Import_Label {
-            get {
-                return ResourceManager.GetString("navigation.Time.SubItem.Import.Label", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Importeer uren vanuit een CSV bestand.
-        /// </summary>
-        public static string navigation_Time_SubItem_Import_Tooltip {
-            get {
-                return ResourceManager.GetString("navigation.Time.SubItem.Import.Tooltip", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Uren per periode.
@@ -14719,14 +13167,6 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Externe gegevens importeren.
-        /// </summary>
-        public static string toolbarButtonActionImport {
-            get {
-                return ResourceManager.GetString("toolbarButtonActionImport", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Regel toevoegen.
@@ -16320,14 +14760,6 @@ namespace Modelbouwer.Resources.Languages {
         public static string SearchGridClear {
             get {
                 return ResourceManager.GetString("SearchGridClear", resourceCulture);
-            }
-        }
-        /// <summary>
-        ///   Looks up a localized string similar to Importeren.
-        /// </summary>
-        public static string MasterDataImportButton {
-            get {
-                return ResourceManager.GetString("MasterDataImportButton", resourceCulture);
             }
         }
         /// <summary>

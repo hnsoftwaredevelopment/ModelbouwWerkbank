@@ -22,7 +22,6 @@
         CsvExportClick="ButtonCSVExport"
         DetailTitle="{Binding SelectedCurrency.CurrencyName}"
         ExcelExportClick="ButtonExcelExport"
-        ImportClick="ButtonImport"
         PageTitle="{x:Static language:Language.navigation_Resources_SubItem_Currency_Label}"
         Subtitle="{x:Static language:Language.metadataCurrencyHeaderSubtitle}">
 

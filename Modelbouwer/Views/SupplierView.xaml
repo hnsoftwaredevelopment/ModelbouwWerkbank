@@ -25,7 +25,6 @@
         CsvExportClick="ButtonCSVExport"
         DetailTitle="{Binding SelectedItem.Name}"
         ExcelExportClick="ButtonExcelExport"
-        ImportClick="ButtonImport"
         PageTitle="{x:Static language:Language.navigation_Resources_SubItem_Supplier_Label}"
         Subtitle="{x:Static language:Language.metadataSupplierHeaderSubtitle}"
         WideDetail="True">

@@ -84,46 +84,6 @@ public partial class WorkTypeView : UserControl
 		);
 	}
 
-	private void ButtonImport( object sender, RoutedEventArgs e )
-	{
-		var dialog = new Microsoft.Win32.OpenFileDialog
-		{
-			Filter = $"{Lang.ImportCSVFilter}",
-		};
-
-		if ( dialog.ShowDialog() == true )
-		{
-			// Haal de lijst op uit de DataGrid
-			if ( SfGridTree.ItemsSource is List<WorkTypeModel> currencies )
-			{
-				// Voer de import uit
-				var result = CsvImportService.ImportCsv(
-				filePath: dialog.FileName,
-				existingRecords: currencies,
-				columnMappings: WorkTypeModel.ColumnMappings, // mapping van UI naar property
-                uniqueProperty: nameof(WorkTypeModel.WorktypeName) // unieke kolom
-            );
-
-				AppMessageBox.Show(
-					$"{Lang.ImportMessagboxCompletedRead}: {result.TotalRows}\n" +
-					$"{Lang.ImportMessagboxCompletedImported}: {result.Imported}\n" +
-					$"{Lang.ImportMessagboxCompletedSkipped}: {result.Skipped}\n" +
-					$"{Lang.ImportMessagboxCompletedModified}: {result.Updated}",
-					$"{Lang.ImportMessagboxCompletedTitle}",
-					MessageBoxButton.OK,
-					MessageBoxImage.Information
-				);
-
-				// Forceer datagrid refresh
-				SfGridTree.View.Refresh();
-			}
-			else
-			{
-				AppMessageBox.Show( "The ItemsSource of the DataGrid is not a List<WorkTypeModel>.", "Error", MessageBoxButton.OK, MessageBoxImage.Error );
-			}
-		}
-	}
-
 	private async void ButtonCSVExport( object sender, RoutedEventArgs e )
 	{
 		try

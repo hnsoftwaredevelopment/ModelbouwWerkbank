@@ -729,522 +729,6 @@
   <data name="ImageButtonRotateTooltip">
     <value>Figure of the quarter turn</value>
   </data>
-  <data name="ImportBrandImportButtonTooltip">
-    <value>Select the CSV file to be imported with brands</value>
-  </data>
-  <data name="ImportBrandLabel">
-    <value>Brand</value>
-  </data>
-  <data name="ImportBrandMessageboxErrorAlreadyExists">
-    <value>Brand already exists</value>
-  </data>
-  <data name="ImportBrandMessageboxErrorExistingUnit">
-    <value>Branded brand already exists in the table</value>
-  </data>
-  <data name="ImportBrandSubTitle">
-    <value>Import data from a CSV file, which only contains the description of the brands</value>
-  </data>
-  <data name="ImportBrandTitle">
-    <value>Import brands</value>
-  </data>
-  <data name="ImportCategoriesImportButtonTooltip">
-    <value>Select the CSV file to be imported</value>
-  </data>
-  <data name="ImportCategoriesLabel">
-    <value>Category</value>
-  </data>
-  <data name="ImportCategoriesSubTitle">
-    <value>Import data from a CSV file</value>
-  </data>
-  <data name="ImportCategoriesTitle">
-    <value>Import Categories</value>
-  </data>
-  <data name="ImportCategoryImportButtonTooltip">
-    <value>Select the CSV file with categories to be imported</value>
-  </data>
-  <data name="ImportCategoryLabel">
-    <value>Category</value>
-  </data>
-  <data name="ImportCategoryMessageboxErrorAlreadyExists">
-    <value>Category already exists</value>
-  </data>
-  <data name="ImportCategoryMessageboxErrorExistingUnit">
-    <value>The imported category already exists in the table</value>
-  </data>
-  <data name="ImportCategorySubTitle">
-    <value>Import data from a CSV file, which only contains the description of the categories</value>
-  </data>
-  <data name="ImportCategoryTitle">
-    <value>Import Categories</value>
-  </data>
-  <data name="ImportContactTypesImportButtonTooltip">
-    <value>Select the CSV file to be imported with functions for contact persons</value>
-  </data>
-  <data name="ImportContactTypesLabel">
-    <value>Function</value>
-  </data>
-  <data name="ImportContactTypesMessageboxErrorAlreadyExists">
-    <value>Function already exists</value>
-  </data>
-  <data name="ImportContactTypesMessageboxErrorExistingUnit">
-    <value>Intended function already exists in the table</value>
-  </data>
-  <data name="ImportContactTypesSubTitle">
-    <value>Import data from a CSV file, which only contains the description of the functions for contact persons</value>
-  </data>
-  <data name="ImportContactTypesTitle">
-    <value>Import functions</value>
-  </data>
-  <data name="ImportCountriesImportButtonTooltip">
-    <value>Select the CSV file to be imported with countries</value>
-  </data>
-  <data name="ImportCountriesLabel">
-    <value>To land</value>
-  </data>
-  <data name="ImportCountriesSubTitle">
-    <value>Import Country Data Data from a CSV file</value>
-  </data>
-  <data name="ImportCountriesTitle">
-    <value>Import countries</value>
-  </data>
-  <data name="ImportCSVFilter">
-    <value>CSV Files (*.csv)|*.csv</value>
-  </data>
-  <data name="ImportCurrenciesImportButtonTooltip">
-    <value>Select the CSV file to be imported with currency</value>
-  </data>
-  <data name="ImportCurrenciesLabel">
-    <value>Currency</value>
-  </data>
-  <data name="ImportCurrenciesSubTitle">
-    <value>Import currency data data from a CSV file</value>
-  </data>
-  <data name="ImportCurrenciesTitle">
-    <value>Import currency</value>
-  </data>
-  <data name="ImportFileDialogFiltertext">
-    <value>Betanden to be imported</value>
-  </data>
-  <data name="ImportGeneralErrorCaption">
-    <value>Import Error</value>
-  </data>
-  <data name="ImportGeneralErrorMessage">
-    <value>Error importing countries</value>
-  </data>
-  <data name="ImportGeneralErrorStatus">
-    <value>Import failed</value>
-  </data>
-  <data name="ImportGeneralMessage">
-    <value>Importing countries</value>
-  </data>
-  <data name="ImportGenerateCSVButtonLabel">
-    <value>Prepare CSV file</value>
-  </data>
-  <data name="ImportGenerateCSVButtonTooltip">
-    <value>Create an (empty) CSV file with only the necessary header for import</value>
-  </data>
-  <data name="ImportImportButtonFilename">
-    <value>No file selected</value>
-  </data>
-  <data name="ImportImportButtonLabel">
-    <value>Select File</value>
-  </data>
-  <data name="ImportImportButtonTooltip">
-    <value>Select the CSV file to be imported</value>
-  </data>
-  <data name="ImportMessagboxCompletedImported">
-    <value>Imported</value>
-  </data>
-  <data name="ImportMessagboxCompletedModified">
-    <value>Amended</value>
-  </data>
-  <data name="ImportMessagboxCompletedRead">
-    <value>Rules read in</value>
-  </data>
-  <data name="ImportMessagboxCompletedSkipped">
-    <value>Skipped</value>
-  </data>
-  <data name="ImportMessagboxCompletedTitle">
-    <value>Result import</value>
-  </data>
-  <data name="ImportMessageboxErrorBrandAlreadyExists">
-    <value>Brand already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorBrandAlreadyExistsLong">
-    <value>Branded brand already exists in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorBrandNotExists">
-    <value>Brand does not exist</value>
-  </data>
-  <data name="ImportMessageboxErrorBrandNotExistsLong">
-    <value>Brand does not appear in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorCategoryAlreadyExists">
-    <value>Category already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorCategoryAlreadyExistsLong">
-    <value>The imported category already exists in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorCategoryNotExists">
-    <value>Category does not exist</value>
-  </data>
-  <data name="ImportMessageboxErrorCategoryNotExistsLong">
-    <value>Category does not appear in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorCategoryParentIdAlreadyExists">
-    <value>Category Head ID already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorCategoryParentIdAlreadyExistsLong">
-    <value>Category Head of the category already exists in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorCategoryParentIdNotExists">
-    <value>Category Head ID does not exist</value>
-  </data>
-  <data name="ImportMessageboxErrorCategoryParentIdNotExistsLong">
-    <value>Category Head ID is not in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorContacttypeAlreadyExists">
-    <value>Function already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorContacttypeAlreadyExistsLong">
-    <value>Intended function already exists in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorContacttypeNotExists">
-    <value>Function does not exist</value>
-  </data>
-  <data name="ImportMessageboxErrorContacttypeNotExistsLong">
-    <value>Function ID does not appear in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorCountryAlreadyExists">
-    <value>Land already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorCountryAlreadyExistsLong">
-    <value>Land that is already in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorCountryNotExists">
-    <value>Incorrent Land ID</value>
-  </data>
-  <data name="ImportMessageboxErrorCountryNotExistsLong">
-    <value>Land ID does not appear in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorCurrencyAlreadyExists">
-    <value>Currency already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorCurrencyAlreadyExistsLong">
-    <value>Currency that is already in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorCurrencyNotExists">
-    <value>Incorrect Currency ID</value>
-  </data>
-  <data name="ImportMessageboxErrorCurrencyNotExistsLong">
-    <value>Currency ID does not appear in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorDefault">
-    <value>Unknown</value>
-  </data>
-  <data name="ImportMessageboxErrorDefaultLabel">
-    <value>Unknown</value>
-  </data>
-  <data name="ImportMessageboxErrorDefaultLong">
-    <value>An unknown error has occurred</value>
-  </data>
-  <data name="ImportMessageboxErrorHeaderError">
-    <value>Incorrect number of fields in CSV file</value>
-  </data>
-  <data name="ImportMessageboxErrorHeaderErrorLong">
-    <value>Incorrect number of fields in CSV file</value>
-  </data>
-  <data name="ImportMessageboxErrorInline">
-    <value>rule</value>
-  </data>
-  <data name="ImportMessageboxErrorMessage">
-    <value>Errors found during import</value>
-  </data>
-  <data name="ImportMessageboxErrorProductAlreadyExists">
-    <value>Article already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorProductAlreadyExistsLong">
-    <value>Read article already exists in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorProductNotExists">
-    <value>Article does not exist</value>
-  </data>
-  <data name="ImportMessageboxErrorProductNotExistsLong">
-    <value>Article code does not exist in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorProjectAlreadyExists">
-    <value>Project already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorProjectAlreadyExistsLong">
-    <value>Project reclined already exists in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorProjectNotExists">
-    <value>Incorrect project code</value>
-  </data>
-  <data name="ImportMessageboxErrorProjectNotExistsLong">
-    <value>Project Code does not appear in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorStartEndTimeError">
-    <value>End time earlier or the same than the start time</value>
-  </data>
-  <data name="ImportMessageboxErrorStartEndTimeErrorLong">
-    <value>End time earlier or the same than the start time</value>
-  </data>
-  <data name="ImportMessageboxErrorStorageAlreadyExists">
-    <value>Storage already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorStorageAlreadyExistsLong">
-    <value>Intended storage already exists in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorStorageNotExists">
-    <value>Storage does not exist</value>
-  </data>
-  <data name="ImportMessageboxErrorStorageNotExistsLong">
-    <value>Storage does not occur in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorSupplierAlreadyExists">
-    <value>Supplier already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorSupplierAlreadyExistsLong">
-    <value>Supplier that is already in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorSupplierNotExists">
-    <value>Incorrect supplier ID</value>
-  </data>
-  <data name="ImportMessageboxErrorSupplierNotExistsLong">
-    <value>Supplier ID does not appear in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorUnitAlreadyExists">
-    <value>Aid already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorUnitAlreadyExistsLong">
-    <value>Read unit already exists in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorUnitNotExists">
-    <value>Unity does not exist</value>
-  </data>
-  <data name="ImportMessageboxErrorUnitNotExistsLong">
-    <value>Unity does not occur in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorUnknown">
-    <value>Unknown</value>
-  </data>
-  <data name="ImportMessageboxErrorWorktypeAlreadyExists">
-    <value>Work species already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorWorktypeAlreadyExistsLong">
-    <value>The type of work already exists in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorWorktypeNotExists">
-    <value>Incorrect work species name</value>
-  </data>
-  <data name="ImportMessageboxErrorWorktypeNotExistsLong">
-    <value>Work species name does not appear in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorWorktypeParentIdAlreadyExists">
-    <value>Work species Head ID already exists</value>
-  </data>
-  <data name="ImportMessageboxErrorWorktypeParentIdAlreadyExistsLong">
-    <value>ID work specified already exists in the table</value>
-  </data>
-  <data name="ImportMessageboxErrorWorktypeParentIdNotExists">
-    <value>Incorrect work type Head ID</value>
-  </data>
-  <data name="ImportMessageboxErrorWorktypeParentIdNotExistsLong">
-    <value>Work species Head ID is not in the table</value>
-  </data>
-  <data name="ImportProductsImportButtonTooltip">
-    <value>Select the CSV file to be imported with articles</value>
-  </data>
-  <data name="ImportProductsLabel">
-    <value>Article</value>
-  </data>
-  <data name="ImportProductsMessageboxErrorAlreadyExists">
-    <value>Article already exists</value>
-  </data>
-  <data name="ImportProductsMessageboxErrorExistingUnit">
-    <value>Read article already exists in the table</value>
-  </data>
-  <data name="ImportProductsSubTitle">
-    <value>Import article data from a CSV file</value>
-  </data>
-  <data name="ImportProductsTitle">
-    <value>Import articles</value>
-  </data>
-  <data name="ImportProductSuppliersImportButtonTooltip">
-    <value>Select the CSV file to be imported with articles per suppliers</value>
-  </data>
-  <data name="ImportProductSuppliersLabel">
-    <value>Article per supplier</value>
-  </data>
-  <data name="ImportProductSuppliersSubTitle">
-    <value>Import products per supplier from a CSV file. The CSV file contains the Code column (short name article) instead of article ID to be able to find the article</value>
-  </data>
-  <data name="ImportProductSuppliersTitle">
-    <value>Articles at suppliers</value>
-  </data>
-  <data name="ImportProjectsLabel">
-    <value>Project</value>
-  </data>
-  <data name="ImportStatuslineStatusCompleted">
-    <value>lines</value>
-  </data>
-  <data name="ImportStatuslineStatusCompletedError">
-    <value>Rules skipped due to errors</value>
-  </data>
-  <data name="ImportStatuslineStatusCompletedErrorSingle">
-    <value>Rule skipped due to errors</value>
-  </data>
-  <data name="ImportStatuslineStatusCompletedOk">
-    <value>Rules correctly read</value>
-  </data>
-  <data name="ImportStatuslineStatusCompletedOkSingle">
-    <value>Rule correctly read</value>
-  </data>
-  <data name="ImportStatuslineStatusCompletedPreparedCSV">
-    <value>CSV File prepared in:</value>
-  </data>
-  <data name="ImportStatuslineStatusCompletedSingle">
-    <value>processed</value>
-  </data>
-  <data name="ImportStatuslineStatusDescription">
-    <value>No rules read</value>
-  </data>
-  <data name="ImportStatuslineStatusPrefixAdded">
-    <value>Added:</value>
-  </data>
-  <data name="ImportStatuslineStatusPrefixError">
-    <value>Erroneous</value>
-  </data>
-  <data name="ImportStatuslineStatusText">
-    <value>Status:</value>
-  </data>
-  <data name="ImportStoragesImportButtonTooltip">
-    <value>Select the CSV file to be imported with storage locations</value>
-  </data>
-  <data name="ImportStoragesLabel">
-    <value>Storage</value>
-  </data>
-  <data name="ImportStoragesSubTitle">
-    <value>Import storage locations from a CSV file</value>
-  </data>
-  <data name="ImportStoragesTitle">
-    <value>Import storage locations</value>
-  </data>
-  <data name="ImportSuppliersContactsImportButtonTooltip">
-    <value>Select the CSV file to be imported with contacts at suppliers</value>
-  </data>
-  <data name="ImportSuppliersContactsSubTitle">
-    <value>Import contacts at suppliers from a CSV file</value>
-  </data>
-  <data name="ImportSuppliersContactsTitle">
-    <value>Import contacts at suppliers</value>
-  </data>
-  <data name="ImportSuppliersImportButtonTooltip">
-    <value>Select the CSV file to be imported with suppliers</value>
-  </data>
-  <data name="ImportSuppliersLabel">
-    <value>Supplier</value>
-  </data>
-  <data name="ImportSuppliersSubTitle">
-    <value>Import suppliers from a CSV file</value>
-  </data>
-  <data name="ImportSuppliersTitle">
-    <value>Import suppliers</value>
-  </data>
-  <data name="ImportTimeEntryFileDialogFiltertext">
-    <value>Betanden to be imported</value>
-  </data>
-  <data name="ImportTimeEntryImportButtonFilename">
-    <value>No file selected</value>
-  </data>
-  <data name="ImportTimeEntryImportButtonLabel">
-    <value>Select File</value>
-  </data>
-  <data name="ImportTimeEntryImportButtonTooltip">
-    <value>Select the CSV file to be imported with time registrations</value>
-  </data>
-  <data name="ImportTimeEntryMessageboxErrorEndtime">
-    <value>End time earlier or the same than the start time</value>
-  </data>
-  <data name="ImportTimeEntryMessageboxErrorInline">
-    <value>rule</value>
-  </data>
-  <data name="ImportTimeEntryMessageboxErrorMessage">
-    <value>Errors found during import</value>
-  </data>
-  <data name="ImportTimeEntryMessageboxErrorProjectcode">
-    <value>Incorrect project code</value>
-  </data>
-  <data name="ImportTimeEntryMessageboxErrorUnknown">
-    <value>Unknown</value>
-  </data>
-  <data name="ImportTimeEntryMessageboxErrorWorktypename">
-    <value>Incorrect work species name</value>
-  </data>
-  <data name="ImportTimeEntryProjectLabel">
-    <value>Project</value>
-  </data>
-  <data name="ImportTimeEntryProjectName">
-    <value>No project</value>
-  </data>
-  <data name="ImportTimeEntryStatuslineStatusCompleted">
-    <value>lines</value>
-  </data>
-  <data name="ImportTimeEntryStatuslineStatusCompletedError">
-    <value>Rules skipped due to errors</value>
-  </data>
-  <data name="ImportTimeEntryStatuslineStatusCompletedOk">
-    <value>Rules correctly read</value>
-  </data>
-  <data name="ImportTimeEntryStatuslineStatusDescription">
-    <value>No rules read</value>
-  </data>
-  <data name="ImportTimeEntryStatuslineStatusPrefixAdded">
-    <value>Added:</value>
-  </data>
-  <data name="ImportTimeEntryStatuslineStatusPrefixError">
-    <value>Erroneous</value>
-  </data>
-  <data name="ImportTimeEntryStatuslineStatusText">
-    <value>Status:</value>
-  </data>
-  <data name="ImportTimeEntrySubTitle">
-    <value>Import data from a CSV file, which contains project name, working date, starting time, end time and work type. Project Name and work type must match existing project and work type</value>
-  </data>
-  <data name="ImportTimeEntryTitle">
-    <value>Import time registration</value>
-  </data>
-  <data name="ImportUnitsImportButtonTooltip">
-    <value>Select the CSV file to be imported with units</value>
-  </data>
-  <data name="ImportUnitsLabel">
-    <value>Unit</value>
-  </data>
-  <data name="ImportUnitsMessageboxErrorAlreadyExists">
-    <value>Already exists</value>
-  </data>
-  <data name="ImportUnitsMessageboxErrorExistingUnit">
-    <value>Read unit already exists in the table</value>
-  </data>
-  <data name="ImportUnitsSubTitle">
-    <value>Import data from a CSV file, which contains project name, working date, starting time, end time and work type. Project Name and work type must match existing project and work type</value>
-  </data>
-  <data name="ImportUnitsTitle">
-    <value>Import time registration</value>
-  </data>
-  <data name="ImportWorktypesImportButtonTooltip">
-    <value>Select the CSV file to be imported with work types</value>
-  </data>
-  <data name="ImportWorktypesLabel">
-    <value>Work type</value>
-  </data>
-  <data name="ImportWorktypesSubTitle">
-    <value>Import data from a CSV file</value>
-  </data>
-  <data name="ImportWorktypesTitle">
-    <value>Import work types</value>
-  </data>
   <data name="mainRibbonAboutHeader">
     <value>About ...</value>
   </data>
@@ -1305,9 +789,6 @@
   <data name="mainRibbonTabManageMetadataMetadataBrandExportHeader">
     <value>Export brands</value>
   </data>
-  <data name="mainRibbonTabManageMetadataMetadataBrandImportHeader">
-    <value>Import brands</value>
-  </data>
   <data name="mainRibbonTabManageMetadataMetadataBrandReportHeader">
     <value>Overview brands</value>
   </data>
@@ -1320,9 +801,6 @@
   <data name="mainRibbonTabManageMetadataMetadataCategoryExportHeader">
     <value>Export categories</value>
   </data>
-  <data name="mainRibbonTabManageMetadataMetadataCategoryImportHeader">
-    <value>Import Categories</value>
-  </data>
   <data name="mainRibbonTabManageMetadataMetadataCategoryReportHeader">
     <value>Overview of categories</value>
   </data>
@@ -1331,9 +809,6 @@
   </data>
   <data name="mainRibbonTabManageMetadataMetadataContactTypeExportHeader">
     <value>Export contact functions</value>
-  </data>
-  <data name="mainRibbonTabManageMetadataMetadataContactTypeImportHeader">
-    <value>Import contact functions</value>
   </data>
   <data name="mainRibbonTabManageMetadataMetadataContactTypeReportHeader">
     <value>Overview Contact Functions</value>
@@ -1344,9 +819,6 @@
   <data name="mainRibbonTabManageMetadataMetadataCountryExportHeader">
     <value>Export countries</value>
   </data>
-  <data name="mainRibbonTabManageMetadataMetadataCountryImportHeader">
-    <value>Import countries</value>
-  </data>
   <data name="mainRibbonTabManageMetadataMetadataCountryReportHeader">
     <value>Landing overview</value>
   </data>
@@ -1355,9 +827,6 @@
   </data>
   <data name="mainRibbonTabManageMetadataMetadataCurrencyExportHeader">
     <value>Export currency</value>
-  </data>
-  <data name="mainRibbonTabManageMetadataMetadataCurrencyImportHeader">
-    <value>Import currency</value>
   </data>
   <data name="mainRibbonTabManageMetadataMetadataCurrencyReportHeader">
     <value>Overview Currency</value>
@@ -1368,9 +837,6 @@
   <data name="mainRibbonTabManageMetadataMetadataProductExportHeader">
     <value>Export articles</value>
   </data>
-  <data name="mainRibbonTabManageMetadataMetadataProductImportHeader">
-    <value>Import articles</value>
-  </data>
   <data name="mainRibbonTabManageMetadataMetadataProductReportHeader">
     <value>Overview articles</value>
   </data>
@@ -1379,9 +845,6 @@
   </data>
   <data name="mainRibbonTabManageMetadataMetadataProductSupplierExportHeader">
     <value>Export articles per supplier</value>
-  </data>
-  <data name="mainRibbonTabManageMetadataMetadataProductSupplierImportHeader">
-    <value>Import articles per supplier</value>
   </data>
   <data name="mainRibbonTabManageMetadataMetadataProductSupplierReportHeader">
     <value>Overview items per supplier</value>
@@ -1392,26 +855,17 @@
   <data name="mainRibbonTabManageMetadataMetadataStorageLocationExportHeader">
     <value>Export locations</value>
   </data>
-  <data name="mainRibbonTabManageMetadataMetadataStorageLocationImportHeader">
-    <value>Import locations</value>
-  </data>
   <data name="mainRibbonTabManageMetadataMetadataStorageLocationReportHeader">
     <value>Overview locations</value>
   </data>
   <data name="mainRibbonTabManageMetadataMetadataSupplierContactsExportHeader">
     <value>Export contacts for suppliers</value>
   </data>
-  <data name="mainRibbonTabManageMetadataMetadataSupplierContactsImportHeader">
-    <value>Import contacts suppliers</value>
-  </data>
   <data name="mainRibbonTabManageMetadataMetadataSupplierEditLabel">
     <value>Suppliers</value>
   </data>
   <data name="mainRibbonTabManageMetadataMetadataSupplierExportHeader">
     <value>Export suppliers</value>
-  </data>
-  <data name="mainRibbonTabManageMetadataMetadataSupplierImportHeader">
-    <value>Import suppliers</value>
   </data>
   <data name="mainRibbonTabManageMetadataMetadataSupplierReportHeader">
     <value>Overview suppliers</value>
@@ -1422,9 +876,6 @@
   <data name="mainRibbonTabManageMetadataMetadataUnitExportHeader">
     <value>Export units</value>
   </data>
-  <data name="mainRibbonTabManageMetadataMetadataUnitImportHeader">
-    <value>Import units</value>
-  </data>
   <data name="mainRibbonTabManageMetadataMetadataUnitReportHeader">
     <value>Overview units</value>
   </data>
@@ -1433,9 +884,6 @@
   </data>
   <data name="mainRibbonTabManageMetadataMetadataWorktypeExportHeader">
     <value>Export work types</value>
-  </data>
-  <data name="mainRibbonTabManageMetadataMetadataWorktypeImportHeader">
-    <value>Import work types</value>
   </data>
   <data name="mainRibbonTabManageMetadataMetadataWorktypeReportHeader">
     <value>Overview of work types</value>
@@ -1451,9 +899,6 @@
   </data>
   <data name="mainRibbonTabManageProjectProjectExportHeader">
     <value>Export projects</value>
-  </data>
-  <data name="mainRibbonTabManageProjectProjectImportHeader">
-    <value>Import projects</value>
   </data>
   <data name="mainRibbonTabManageProjectProjectReportHeader">
     <value>Project overview</value>
@@ -1496,9 +941,6 @@
   </data>
   <data name="mainRibbonTabManageTimeTimeExportHeader">
     <value>Export hours</value>
-  </data>
-  <data name="mainRibbonTabManageTimeTimeImportHeader">
-    <value>Import hours</value>
   </data>
   <data name="mainRibbonTabManageTimeTimeReportHeader">
     <value>Hourly report</value>
@@ -3075,12 +2517,6 @@
   <data name="navigation.Projects.SubItem.Export.Tooltip">
     <value>Export the projects to CSV or Excel</value>
   </data>
-  <data name="navigation.Projects.SubItem.Import.Label">
-    <value>Import projects</value>
-  </data>
-  <data name="navigation.Projects.SubItem.Import.Tooltip">
-    <value>Import projects from a CSV file</value>
-  </data>
   <data name="navigation.Projects.SubItem.Report.Label">
     <value>Project overview</value>
   </data>
@@ -3120,12 +2556,6 @@
   <data name="navigation.Resources.SubItem.Country.SubItem.Export.Tooltip">
     <value>Export the countries to CSV or Excel</value>
   </data>
-  <data name="navigation.Resources.SubItem.Country.SubItem.Import.Label">
-    <value>Import countries</value>
-  </data>
-  <data name="navigation.Resources.SubItem.Country.SubItem.Import.Tooltip">
-    <value>Import countries from a CSV file</value>
-  </data>
   <data name="navigation.Resources.SubItem.Country.Tooltip">
     <value>Management of the available countries</value>
   </data>
@@ -3137,12 +2567,6 @@
   </data>
   <data name="navigation.Resources.SubItem.Currency.SubItem.Export.Tooltip">
     <value>Export the currency to CSV or Excel</value>
-  </data>
-  <data name="navigation.Resources.SubItem.Currency.SubItem.Import.Label">
-    <value>Import currency</value>
-  </data>
-  <data name="navigation.Resources.SubItem.Currency.SubItem.Import.Tooltip">
-    <value>Import currency from a CSV file</value>
   </data>
   <data name="navigation.Resources.SubItem.Currency.Tooltip">
     <value>Management of the available currency</value>
@@ -3224,12 +2648,6 @@
   </data>
   <data name="navigation.Time.SubItem.Export.Tooltip">
     <value>Export the hours to CSV or Excel</value>
-  </data>
-  <data name="navigation.Time.SubItem.Import.Label">
-    <value>Import hours</value>
-  </data>
-  <data name="navigation.Time.SubItem.Import.Tooltip">
-    <value>Import the hours from a CSV file</value>
   </data>
   <data name="navigation.Time.SubItem.Report.Label">
     <value>Overviews</value>
@@ -3957,9 +3375,6 @@ In order to be able to add a new time registration, a date and project must firs
   </data>
   <data name="toolbarButtonActionExportExcel">
     <value>Export complete list to an Excel file</value>
-  </data>
-  <data name="toolbarButtonActionImport">
-    <value>Import external data</value>
   </data>
   <data name="toolbarButtonActionNew">
     <value>Add line</value>
@@ -5480,9 +4895,6 @@ PowerShell:
   </data>
   <data name="SearchGridClear" xml:space="preserve">
     <value>Clear search</value>
-  </data>
-  <data name="MasterDataImportButton" xml:space="preserve">
-    <value>Import</value>
   </data>
   <data name="MasterDataExportButton" xml:space="preserve">
     <value>Export</value>

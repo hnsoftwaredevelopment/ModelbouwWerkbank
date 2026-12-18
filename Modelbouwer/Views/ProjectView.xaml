@@ -61,7 +61,6 @@
         CsvExportClick="ButtonCSVExport"
         DetailTitle="{Binding SelectedItem.ProjectName}"
         ExcelExportClick="ButtonExcelExport"
-        ImportClick="ButtonImport"
         PageTitle="{x:Static language:Language.metadataProjectHeaderTitel}"
         Subtitle="{x:Static language:Language.metadataProjectHeaderSubtitle}"
         WideDetail="True">
