@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Modelbouwer.ViewModels;
 
-public partial class TimeRegistrationViewModel : AsyncObservableObject
+public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGuard
 {
 	private readonly ITimeRegistrationService _timeRegistrationService;
 	private readonly IProjectService _projectService;
@@ -109,6 +109,59 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject
 	public string MaterialCostsDisplay => FormatCurrency( MaterialCosts );
 	public string HourRateDisplay => FormatCurrency( HourRate );
 	public string ProjectTotalCostsDisplay => FormatCurrency( ProjectTotalCosts );
+
+	#region Leaving the screen (KAN-405)
+	/// <summary>The question when leaving with unsaved changes; tests replace it, the app shows the standard window.</summary>
+	public Func<string, UnsavedChoice> AskUnsaved { get; set; } = UnsavedChangesDialog.Ask;
+
+	/// <summary>A warning of the save (message, title); tests replace it.</summary>
+	internal Action<string, string> ShowWarning { get; set; } =
+		( message, title ) => AppMessageBox.Show( message, title, MessageBoxButton.OK, MessageBoxImage.Warning );
+
+	/// <summary>
+	/// Called by the navigation before another screen opens. Hours or material that are not saved yet ask first, as
+	/// the other screens do: save (the next screen opens once both lists are saved), discard (the screen is made new
+	/// next time) or stay.
+	/// </summary>
+	public bool ConfirmLeave( Action continueLeaving )
+	{
+		if ( !HasUnsavedChanges )
+			return true;
+
+		// A save is running: stay until it is done
+		if ( IsSavingTimeEntries || IsSavingMaterialUsages )
+			return false;
+
+		switch ( AskUnsaved( Lang.generalUnsavedLeaveQuestion ) )
+		{
+			case UnsavedChoice.Discard:
+				HasUnsavedTimeChanges = false;
+				HasUnsavedMaterialChanges = false;
+				return true;
+
+			case UnsavedChoice.Save:
+				ObserveBackgroundTask( SaveThenLeaveAsync( continueLeaving ) );
+				return false;
+
+			default:
+				return false;
+		}
+	}
+
+	/// <summary>Saves the hours, then the material; leaves only when nothing is left unsaved.</summary>
+	private async Task SaveThenLeaveAsync( Action continueLeaving )
+	{
+		if ( HasUnsavedTimeChanges )
+			await SaveTimeEntriesAsync();
+
+		// A refused save of the hours keeps the screen; the material is not saved half
+		if ( !HasUnsavedTimeChanges && HasUnsavedMaterialChanges )
+			await SaveMaterialUsagesAsync();
+
+		if ( !HasUnsavedChanges )
+			continueLeaving();
+	}
+	#endregion
 
 	private async Task InitializeAsync()
 	{
@@ -328,7 +381,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject
 			{
 				if ( !TryValidateTimeInput( entry.WorkDate.Date, entry.StartTime, entry.EndTime, entry, out string validationMessage ) )
 				{
-					AppMessageBox.Show( validationMessage, Lang.TimeRegistrationTimeRegistrationTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+					ShowWarning( validationMessage, Lang.TimeRegistrationTimeRegistrationTitle );
 					return;
 				}
 			}
@@ -346,7 +399,11 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject
 			HasUnsavedTimeChanges = false;
 			SaveTimeEntriesCommand.NotifyCanExecuteChanged();
 			ProjectHours.RaiseChanged(); // a new forecast for the projects (PR #85 review)
-			await RefreshSelectedProjectDataAsync( CancellationToken.None );
+
+			// Only the hours are read again: material that is not saved yet stays as it is (KAN-405)
+			if ( SelectedProject != null )
+				ApplyTimeEntries( await _timeRegistrationService.GetTimeEntriesByProjectAsync( SelectedProject.ProjectId, CancellationToken.None ) );
+			RebuildCostLines();
 		}
 		finally
 		{
@@ -408,13 +465,13 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject
 			{
 				if ( usage.ProductId <= 0 )
 				{
-					AppMessageBox.Show( Lang.TimeRegistrationSelectProductWarning, Lang.TimeRegistrationMaterialRegistrationTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+					ShowWarning( Lang.TimeRegistrationSelectProductWarning, Lang.TimeRegistrationMaterialRegistrationTitle );
 					return;
 				}
 
 				if ( usage.Amount <= 0 )
 				{
-					AppMessageBox.Show( Lang.TimeRegistrationPositiveAmountWarning, Lang.TimeRegistrationMaterialRegistrationTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+					ShowWarning( Lang.TimeRegistrationPositiveAmountWarning, Lang.TimeRegistrationMaterialRegistrationTitle );
 					return;
 				}
 			}
