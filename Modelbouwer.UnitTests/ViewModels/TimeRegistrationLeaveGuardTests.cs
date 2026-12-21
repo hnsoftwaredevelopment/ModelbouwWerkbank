@@ -187,8 +187,8 @@ public class TimeRegistrationLeaveGuardTests
 		var other = _vm.Projects.Single( p => p.ProjectId == 4 );
 
 		_vm.SelectedProject = other;
-		await WaitUntilAsync( () => _vm.TimeEntries.Count == 0 );
 
+		Assert.AreEqual( 0, _vm.TimeEntries.Count, "PR #104 review: the discarded row goes at once, not only after the load." );
 		Assert.AreSame( other, _vm.SelectedProject );
 		Assert.IsFalse( _vm.HasUnsavedChanges );
 		_service.Verify( s => s.InsertTimeEntryAsync( It.IsAny<TimeEntryModel>() ), Times.Never );
@@ -224,6 +224,39 @@ public class TimeRegistrationLeaveGuardTests
 
 		Assert.AreSame( first, _vm.SelectedProject );
 		Assert.AreEqual( 1, _vm.TimeEntries.Count );
+	}
+
+	/// <summary>PR #104 review: discarded rows must not wait for a load that may fail, or a later save takes them along.</summary>
+	[TestMethod]
+	public async Task Refresh_DiscardAndTheLoadFails_LeavesNothingToSave()
+	{
+		_vm.AddTimeEntryCommand.Execute( null );
+		_service.Setup( s => s.GetTimeEntriesByProjectAsync( It.IsAny<int>(), It.IsAny<CancellationToken>() ) )
+			.ThrowsAsync( new InvalidOperationException( "connection lost" ) );
+		_vm.AskUnsaved = _ => UnsavedChoice.Discard;
+
+		await _vm.RefreshCommand.ExecuteAsync( null ).ContinueWith( _ => { } );
+
+		Assert.AreEqual( 0, _vm.TimeEntries.Count );
+		Assert.IsFalse( _vm.HasUnsavedChanges );
+	}
+
+	/// <summary>PR #104 review: a saved row loses its * and italics at once, also when the rest of the save stops.</summary>
+	[TestMethod]
+	public void SavedRow_LosesItsMarker()
+	{
+		var entry = new TimeEntryModel { State = TimeEntryModel.RecordState.Added };
+		var usage = new MaterialUsageModel { State = MaterialUsageModel.RecordState.Added };
+		var raised = new List<string?>();
+		entry.PropertyChanged += ( _, e ) => raised.Add( "time " + e.PropertyName );
+		usage.PropertyChanged += ( _, e ) => raised.Add( "material " + e.PropertyName );
+
+		entry.State = TimeEntryModel.RecordState.Unchanged;
+		usage.State = MaterialUsageModel.RecordState.Unchanged;
+
+		CollectionAssert.Contains( raised, "time " + nameof( TimeEntryModel.StatusMarker ) );
+		CollectionAssert.Contains( raised, "material " + nameof( MaterialUsageModel.StatusMarker ) );
+		Assert.AreEqual( string.Empty, entry.StatusMarker );
 	}
 
 	[TestMethod]

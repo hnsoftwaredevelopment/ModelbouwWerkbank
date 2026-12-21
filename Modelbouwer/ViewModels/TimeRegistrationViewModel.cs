@@ -263,8 +263,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		switch ( AskUnsaved( Lang.generalUnsavedLeaveQuestion ) )
 		{
 			case UnsavedChoice.Discard:
-				HasUnsavedTimeChanges = false;
-				HasUnsavedMaterialChanges = false;
+				DropUnsavedRows();
 				return true;
 
 			case UnsavedChoice.Save:
@@ -274,6 +273,19 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 			default:
 				return false;
 		}
+	}
+
+	/// <summary>
+	/// Discarded rows go at once, not only when the next load replaces them: a load that fails must not leave them for
+	/// a later save (PR #104 review). The load that follows fills the lists again.
+	/// </summary>
+	private void DropUnsavedRows()
+	{
+		ApplyTimeEntries( [ ] );
+		ApplyMaterialUsages( [ ] );
+		HasUnsavedTimeChanges = false;
+		HasUnsavedMaterialChanges = false;
+		RebuildCostLines();
 	}
 
 	private async Task SaveThenAsync( Action afterSave )
