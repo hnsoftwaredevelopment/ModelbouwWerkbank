@@ -9,7 +9,7 @@ public class ContactService : IContactService
 		_dataService = dataService;
 	}
 
-	public string CompleteContactList = $"" +
+	public string CompleteContactList { get; } = $"" +
 		$"SELECT " +
 		$"{ DBNames.SupplierContactFieldNameId}, " +
 		$"{ DBNames.SupplierContactFieldNameSupplierId}, " +
@@ -19,7 +19,7 @@ public class ContactService : IContactService
 		$"{ DBNames.SupplierContactFieldNamePhone}" +
 		$" FROM {DBNames.Database}.{DBNames.SupplierContactTable};";
 
-	public string AddNewContactQuery =
+	public string AddNewContactQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.SupplierContactTable} ( " +
 		$"{DBNames.SupplierContactFieldNameSupplierId}, " +
 		$"{DBNames.SupplierContactFieldNameTypeId}, " +
@@ -34,7 +34,7 @@ public class ContactService : IContactService
 		$"@{DBNames.SupplierContactFieldNamePhone} );" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateContactQuery =
+	public string UpdateContactQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.SupplierContactTable} " +
 		$"SET " +
 		$"{DBNames.SupplierContactFieldNameTypeId} = @{DBNames.SupplierContactFieldNameTypeId}, " +
@@ -43,11 +43,11 @@ public class ContactService : IContactService
 		$"{DBNames.SupplierContactFieldNamePhone} = @{DBNames.SupplierContactFieldNamePhone} " +
 		$"WHERE {DBNames.SupplierContactFieldNameId} = @{DBNames.SupplierContactFieldNameId};";
 
-	public string DeleteContactQuery =
+	public string DeleteContactQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.SupplierContactTable} " +
 		$"WHERE {DBNames.SupplierContactFieldNameId} = @{DBNames.SupplierContactFieldNameId};";
 
-	public string ContactNameExistsQuery =
+	public string ContactNameExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.SupplierContactFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.SupplierContactTable} " +
 		$"WHERE LOWER({DBNames.SupplierContactFieldNameName}) = LOWER(@{DBNames.SupplierContactFieldNameName})";
@@ -140,7 +140,7 @@ public class ContactService : IContactService
 		return count > 0;
 	}
 
-	public string ContactNameExistsForSupplierQuery =
+	public string ContactNameExistsForSupplierQuery { get; } =
 		$"SELECT COUNT({DBNames.SupplierContactFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.SupplierContactTable} " +
 		$"WHERE {DBNames.SupplierContactFieldNameSupplierId} = @{DBNames.SupplierContactFieldNameSupplierId} " +

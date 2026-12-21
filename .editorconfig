@@ -259,3 +259,20 @@ dotnet_naming_style.begins_with__.required_prefix = _
 dotnet_naming_style.begins_with__.required_suffix = 
 dotnet_naming_style.begins_with__.word_separator = 
 dotnet_naming_style.begins_with__.capitalization = camel_case
+
+# KAN-438: code analysis (AnalysisLevel latest-recommended, see Directory.Build.props).
+# Rules that are switched off on purpose, each with the reason.
+# Test names use underscores (Method_Situation_Result); that is the convention of this repository.
+dotnet_diagnostic.CA1707.severity = none
+# CompositeFormat for every resource string: a micro optimisation for texts that are shown once.
+dotnet_diagnostic.CA1863.severity = none
+# Constant arrays as arguments, mostly in tests: no measurable gain.
+dotnet_diagnostic.CA1861.severity = none
+# "Can be static": view models and services keep instance members for XAML bindings, tests and later use.
+dotnet_diagnostic.CA1822.severity = none
+# Interfaces for commands and collections are chosen on purpose (bindings, tests); the gain of a concrete type is negligible.
+dotnet_diagnostic.CA1859.severity = none
+# Names typed by the user (views, items) are compared the way the user reads them, in the culture of the user.
+dotnet_diagnostic.CA1309.severity = none
+# The neutral resources and Language.nl.resx are both Dutch; marking the assembly would change which file Dutch reads.
+dotnet_diagnostic.CA1824.severity = none

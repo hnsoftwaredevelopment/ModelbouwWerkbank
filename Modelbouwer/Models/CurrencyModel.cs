@@ -4,15 +4,15 @@ namespace Modelbouwer.Models;
 
 public partial class CurrencyModel : ObservableObject
 {
-	[ObservableProperty] public double _currencyConversionRate = 1.0;
+	[ObservableProperty] private double _currencyConversionRate = 1.0;
 
-	[ObservableProperty] public int _currencyId;
+	[ObservableProperty] private int _currencyId;
 
-	[ObservableProperty] public string? _currencyCode = string.Empty;
+	[ObservableProperty] private string? _currencyCode = string.Empty;
 
-	[ObservableProperty] public string? _currencyName = string.Empty;
+	[ObservableProperty] private string? _currencyName = string.Empty;
 
-	[ObservableProperty] public string? _currencySymbol = string.Empty;
+	[ObservableProperty] private string? _currencySymbol = string.Empty;
 
 	public override string? ToString() => CurrencySymbol;
 

@@ -47,7 +47,7 @@ public class BrandPageViewModelTests
 			.ReturnsAsync( [ ] );
 		var viewModel = CreateViewModel( brandService.Object );
 
-		Assert.IsInstanceOfType( viewModel.DeleteBrandCommand, typeof( CommunityToolkit.Mvvm.Input.IAsyncRelayCommand ) );
+		Assert.IsInstanceOfType<CommunityToolkit.Mvvm.Input.IAsyncRelayCommand>( viewModel.DeleteBrandCommand );
 	}
 
 	private static BrandPageViewModel CreateViewModel( IBrandService brandService )

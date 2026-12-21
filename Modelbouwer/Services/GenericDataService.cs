@@ -11,7 +11,7 @@ public class GenericDataService
 	private readonly string _connectionString;
 
 	#region Database query's
-	public string GetLastInsertIdQuery = "SELECT LAST_INSERT_ID();";
+	public string GetLastInsertIdQuery { get; } = "SELECT LAST_INSERT_ID();";
 	#endregion
 
 	public GenericDataService()
@@ -137,7 +137,7 @@ public class GenericDataService
 
 		Type targetType = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
 
-		object converted = Convert.ChangeType(result, targetType);
+		object converted = Convert.ChangeType( result, targetType, CultureInfo.InvariantCulture );
 
 		return ( T ) converted;
 	}
@@ -159,7 +159,7 @@ public class GenericDataService
 		if ( result == null || result == DBNull.Value )
 			return default;
 
-		return ( T ) Convert.ChangeType( result, typeof( T ) );
+		return ( T ) Convert.ChangeType( result, typeof( T ), CultureInfo.InvariantCulture );
 	}
 
 	/// <summary>
@@ -265,7 +265,7 @@ public class GenericDataService
 			Type targetType = Nullable.GetUnderlyingType(property.PropertyType)
 						  ?? property.PropertyType;
 
-			property.SetValue( result, Convert.ChangeType( value, targetType ) );
+			property.SetValue( result, Convert.ChangeType( value, targetType, CultureInfo.InvariantCulture ) );
 		}
 
 		return result;

@@ -38,6 +38,7 @@ public sealed record ProductFromUrlResult(
 /// The "product from URL" window (KAN-303): fetches the page once, proposes the values, and lets the user check and
 /// complete them. Nothing is saved here; the product screen takes the result over as a new, unsaved product.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage( "Design", "CA1001:Types that own disposable fields should be disposable", Justification = "A view model made by the DI container: IDisposable would make the container keep every instance until the app closes. The CancellationTokenSource uses no wait handle or timer, so it holds nothing that needs releasing (KAN-438)." )]
 public partial class ProductFromUrlViewModel : AsyncObservableObject
 {
 	private readonly IWebPageClient _client;

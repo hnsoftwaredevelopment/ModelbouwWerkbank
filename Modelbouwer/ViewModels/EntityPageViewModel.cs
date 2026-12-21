@@ -6,7 +6,7 @@ namespace Modelbouwer.ViewModels;
 
 public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IExcelExportSource<T>, ILeaveGuard, IInlineEditSource
 {
-	protected readonly IEntityValidator<T> Validator;
+	private protected readonly IEntityValidator<T> Validator;
 	private readonly IWhereUsedService? _whereUsedService;
 
 	protected EntityPageViewModel( IEntityValidator<T> validator, IWhereUsedService? whereUsedService = null )
@@ -212,12 +212,12 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 	// -----------------------------
 	// State
 	// -----------------------------
-	[ObservableProperty] protected bool _isLoading;
-	[ObservableProperty] protected bool _isSaving;
-	[ObservableProperty] protected bool _isDeleting;
-	[ObservableProperty] protected bool _isImporting;
-	[ObservableProperty] protected string _searchText = string.Empty;
-	[ObservableProperty] protected string _importStatus = string.Empty;
+	[ObservableProperty] private protected bool _isLoading;
+	[ObservableProperty] private protected bool _isSaving;
+	[ObservableProperty] private protected bool _isDeleting;
+	[ObservableProperty] private protected bool _isImporting;
+	[ObservableProperty] private protected string _searchText = string.Empty;
+	[ObservableProperty] private protected string _importStatus = string.Empty;
 	[ObservableProperty]
 	private bool hasUnsavedChanges;
 
@@ -609,7 +609,7 @@ public abstract partial class EntityPageViewModel<T> : AsyncObservableObject, IE
 			foreach ( var item in items )
 				Items.Add( item );
 
-			if ( Items.Any() )
+			if ( Items.Count > 0 )
 				SelectedItem = Items.First();
 
 			OnItemsLoaded();

@@ -6,6 +6,9 @@
     <BaseOutputPath>$(MSBuildThisFileDirectory)Builds\</BaseOutputPath>
     <!-- Never treat project-local build artifacts as source files -->
     <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildProjectDirectory)\Builds\**</DefaultItemExcludes>
+    <!-- KAN-438: the recommended .NET code analysis rules in every build; exceptions in .editorconfig -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
   <ItemGroup>

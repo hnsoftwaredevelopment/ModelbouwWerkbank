@@ -13,7 +13,7 @@ public class StockOrderService : IStockOrderService
 		_dataService = dataService;
 	}
 
-	public string CompleteOrderListQuery = $@"
+	public string CompleteOrderListQuery { get; } = $@"
 SELECT
 	{DBNames.OrderViewFieldNameId},
 	{DBNames.OrderViewFieldNameSupplierId},
@@ -40,7 +40,7 @@ SELECT
 FROM {DBNames.Database}.{DBNames.OrderView} o
 ORDER BY {DBNames.OrderViewFieldNameOrderDate} DESC, {DBNames.OrderViewFieldNameId} DESC;";
 
-	public string OrderLinesQuery = $@"
+	public string OrderLinesQuery { get; } = $@"
 SELECT
 	ol.{DBNames.OrderLineFieldNameId} AS {DBNames.OrderLineFieldNameId},
 	ol.{DBNames.OrderLineFieldNameSupplierOrderId} AS {DBNames.OrderLineViewFieldNameOrderId},
@@ -66,7 +66,7 @@ LEFT JOIN {DBNames.Database}.{DBNames.ProductSupplierTable} ps ON ps.{DBNames.Pr
 WHERE ol.{DBNames.OrderLineFieldNameSupplierOrderId} = @OrderId
 ORDER BY ol.{DBNames.OrderLineFieldNameId};";
 
-	public string InsertOrderQuery = $@"
+	public string InsertOrderQuery { get; } = $@"
 INSERT INTO {DBNames.Database}.{DBNames.OrderTable} (
 	{DBNames.OrderFieldNameSupplierId},
 	{DBNames.OrderFieldNameCurrencyId},
@@ -90,7 +90,7 @@ INSERT INTO {DBNames.Database}.{DBNames.OrderTable} (
 );
 {DBNames.SqlSelectLastId}";
 
-	public string UpdateOrderQuery = $@"
+	public string UpdateOrderQuery { get; } = $@"
 UPDATE {DBNames.Database}.{DBNames.OrderTable}
 SET
 	{DBNames.OrderFieldNameSupplierId} = @{DBNames.OrderFieldNameSupplierId},
@@ -136,11 +136,11 @@ SET
 	{DBNames.OrderFieldNameClosedDate} = @ClosedDate
 WHERE {DBNames.OrderFieldNameId} = @OrderId;";
 
-	public string DeleteOrderQuery = $@"
+	public string DeleteOrderQuery { get; } = $@"
 DELETE FROM {DBNames.Database}.{DBNames.OrderTable}
 WHERE {DBNames.OrderFieldNameId} = @{DBNames.OrderFieldNameId};";
 
-	public string InsertOrderLineQuery = $@"
+	public string InsertOrderLineQuery { get; } = $@"
 INSERT INTO {DBNames.Database}.{DBNames.OrderLineTable} (
 	{DBNames.OrderLineFieldNameSupplierOrderId},
 	{DBNames.OrderLineFieldNameProductId},
@@ -164,7 +164,7 @@ INSERT INTO {DBNames.Database}.{DBNames.OrderLineTable} (
 );
 {DBNames.SqlSelectLastId}";
 
-	public string UpdateOrderLineQuery = $@"
+	public string UpdateOrderLineQuery { get; } = $@"
 UPDATE {DBNames.Database}.{DBNames.OrderLineTable}
 SET
 	{DBNames.OrderLineFieldNameSupplierOrderId} = @{DBNames.OrderLineFieldNameSupplierOrderId},
@@ -178,11 +178,11 @@ SET
 	{DBNames.OrderLineFieldNameClosedDate} = @{DBNames.OrderLineFieldNameClosedDate}
 WHERE {DBNames.OrderLineFieldNameId} = @{DBNames.OrderLineFieldNameId};";
 
-	public string DeleteOrderLineQuery = $@"
+	public string DeleteOrderLineQuery { get; } = $@"
 DELETE FROM {DBNames.Database}.{DBNames.OrderLineTable}
 WHERE {DBNames.OrderLineFieldNameId} = @{DBNames.OrderLineFieldNameId};";
 
-	public string InsertProductSupplierQuery = $@"
+	public string InsertProductSupplierQuery { get; } = $@"
 INSERT INTO {DBNames.Database}.{DBNames.ProductSupplierTable} (
 	{DBNames.ProductSupplierFieldNameProductId},
 	{DBNames.ProductSupplierFieldNameSupplierId},
@@ -200,7 +200,7 @@ INSERT INTO {DBNames.Database}.{DBNames.ProductSupplierTable} (
 );
 {DBNames.SqlSelectLastId}";
 
-	public string UpdateProductSupplierQuery = $@"
+	public string UpdateProductSupplierQuery { get; } = $@"
 UPDATE {DBNames.Database}.{DBNames.ProductSupplierTable}
 SET
 	{DBNames.ProductSupplierFieldNameProductNumber} = @{DBNames.ProductSupplierFieldNameProductNumber},
@@ -209,7 +209,7 @@ SET
 	{DBNames.ProductSupplierFieldNameProductUrl} = @{DBNames.ProductSupplierFieldNameProductUrl}
 WHERE {DBNames.ProductSupplierFieldNameId} = @{DBNames.ProductSupplierFieldNameId};";
 
-	public string InsertStocklogReceiptQuery = $@"
+	public string InsertStocklogReceiptQuery { get; } = $@"
 INSERT INTO {DBNames.Database}.{DBNames.StockLogTable} (
 	{DBNames.StockLogFieldNameProductId},
 	{DBNames.StockLogFieldNameSupplyOrderId},
@@ -648,7 +648,7 @@ INSERT INTO {DBNames.Database}.{DBNames.StockLogTable} (
 	{
 		return value == null || value == DBNull.Value
 			? null
-			: Convert.ToDateTime( value );
+			: Convert.ToDateTime( value, CultureInfo.InvariantCulture );
 	}
 
 	private static async Task<T> ExecuteScalarInTransactionAsync<T>( MySqlConnection connection, MySqlTransaction transaction, string query, Dictionary<string, object> parameters, CancellationToken cancellationToken )
@@ -666,7 +666,7 @@ INSERT INTO {DBNames.Database}.{DBNames.StockLogTable} (
 			return default!;
 
 		Type targetType = Nullable.GetUnderlyingType( typeof( T ) ) ?? typeof( T );
-		object converted = Convert.ChangeType( result, targetType );
+		object converted = Convert.ChangeType( result, targetType, CultureInfo.InvariantCulture );
 		return ( T ) converted;
 	}
 

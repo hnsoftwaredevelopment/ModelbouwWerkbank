@@ -66,7 +66,7 @@ public class BulkEditProductsTests
 		var editor = Editor();
 
 		Assert.IsFalse( editor.CanApply );
-		Assert.AreEqual( string.Format( Lang.ProductBulkEditApply, 3 ), editor.ApplyText );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.ProductBulkEditApply, 3 ), editor.ApplyText );
 		Assert.IsNull( editor.Hide, "Neither Hide nor Show is chosen at first." );
 		Assert.IsFalse( editor.HideChosen || editor.Show, "No radio button looks chosen." );
 		Assert.IsFalse( editor.ProjectCostsChosen || editor.NoProjectCosts );
@@ -216,7 +216,7 @@ public class BulkEditProductsTests
 			It.Is<ProductBulkChanges>( c => c.MinimalStock == 3 && c.BrandId == null ) ), Times.Once );
 		products.Verify( s => s.GetAllProductsAsync( It.IsAny<CancellationToken>() ), Times.Exactly( 2 ), "Loaded, then reloaded." );
 		Assert.AreEqual( 2, vm.SelectedItem!.ProductId, "The open product stays open." );
-		Assert.AreEqual( string.Format( Lang.ProductBulkEditDone, 2 ), messages.Single().Text );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.ProductBulkEditDone, 2 ), messages.Single().Text );
 	}
 
 	[TestMethod]

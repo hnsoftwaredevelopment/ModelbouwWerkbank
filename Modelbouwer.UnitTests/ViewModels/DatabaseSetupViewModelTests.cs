@@ -70,7 +70,7 @@ public class DatabaseSetupViewModelTests
 	{
 		var vm = new Fake().Make( "nas.local", current: new StoredDatabaseConnection( "nas.local", 3306, "root", "x" ), databaseIncomplete: true );
 
-		Assert.AreEqual( string.Format( Lang.SetupStartupIncomplete, DBNames.Database, "nas.local" ), vm.StartupProblem );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.SetupStartupIncomplete, DBNames.Database, "nas.local" ), vm.StartupProblem );
 	}
 
 	[TestMethod]
@@ -188,7 +188,7 @@ public class DatabaseSetupViewModelTests
 		Assert.AreEqual( 0, fake.Created.Count );
 		Assert.IsFalse( closed );
 		Assert.IsNull( vm.Result );
-		Assert.AreEqual( string.Format( Lang.SetupServerUnreachable, "localhost" ), vm.StatusMessage );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.SetupServerUnreachable, "localhost" ), vm.StatusMessage );
 	}
 
 	[TestMethod]
@@ -202,7 +202,7 @@ public class DatabaseSetupViewModelTests
 
 		Assert.AreEqual( 0, fake.Saved.Count );
 		Assert.IsNull( vm.Result );
-		Assert.AreEqual( string.Format( Lang.SetupCreateFailed, "disk full" ), vm.StatusMessage );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.SetupCreateFailed, "disk full" ), vm.StatusMessage );
 		Assert.IsFalse( vm.IsBusy );
 	}
 
@@ -221,7 +221,7 @@ public class DatabaseSetupViewModelTests
 		Assert.AreEqual( 0, fake.Saved.Count );
 		Assert.IsNull( vm.Result );
 		Assert.IsTrue( vm.StatusIsError );
-		Assert.AreEqual( string.Format( Lang.SetupDatabaseIncomplete, DBNames.Database ), vm.StatusMessage );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.SetupDatabaseIncomplete, DBNames.Database ), vm.StatusMessage );
 	}
 
 	[TestMethod]
@@ -236,7 +236,7 @@ public class DatabaseSetupViewModelTests
 		Assert.AreEqual( 1, fake.Created.Count );
 		Assert.AreEqual( 0, fake.Saved.Count );
 		Assert.IsNull( vm.Result );
-		Assert.AreEqual( string.Format( Lang.SetupDatabaseIncomplete, DBNames.Database ), vm.StatusMessage );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.SetupDatabaseIncomplete, DBNames.Database ), vm.StatusMessage );
 	}
 
 	[TestMethod]

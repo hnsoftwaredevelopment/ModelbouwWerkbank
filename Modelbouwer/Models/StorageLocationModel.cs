@@ -5,9 +5,9 @@ namespace Modelbouwer.Models;
 
 public partial class StorageLocationModel : ObservableObject
 {
-	[ObservableProperty] public int _storageId;
+	[ObservableProperty] private int _storageId;
 
-	[ObservableProperty] public int? _parentId;
+	[ObservableProperty] private int? _parentId;
 
 	public ObservableCollection<StorageLocationModel> Children { get; set; } = [ ];
 

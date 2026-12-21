@@ -84,7 +84,7 @@ public class TimeRegistrationLeaveGuardTests
 
 		Assert.IsFalse( _vm.ConfirmLeave( () => left.TrySetResult() ), "The screen leaves itself once both lists are saved." );
 
-		Assert.AreSame( left.Task, await Task.WhenAny( left.Task, Task.Delay( 5000 ) ), "Left after the save." );
+		await left.Task.WaitAsync( TimeSpan.FromSeconds( 5 ) ); // left after the save
 		_service.Verify( s => s.InsertTimeEntryAsync( It.IsAny<TimeEntryModel>() ), Times.Once );
 		_service.Verify( s => s.InsertMaterialUsageAsync( It.IsAny<MaterialUsageModel>() ), Times.Once );
 		Assert.IsFalse( _vm.HasUnsavedChanges );
@@ -313,7 +313,7 @@ public class TimeRegistrationLeaveGuardTests
 		Assert.IsFalse( _vm.ConfirmLeave( () => Assert.Fail( "A second leave waits for the save." ) ) );
 
 		insert.SetResult( 1 );
-		Assert.AreSame( left.Task, await Task.WhenAny( left.Task, Task.Delay( 5000 ) ) );
+		await left.Task.WaitAsync( TimeSpan.FromSeconds( 5 ) );
 		Assert.IsTrue( _vm.IsEditable );
 		Assert.IsTrue( _vm.AddTimeEntryCommand.CanExecute( null ) );
 	}

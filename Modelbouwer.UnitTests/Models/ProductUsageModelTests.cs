@@ -312,10 +312,10 @@ public class ProductUsageModelTests
 	public void RecordState_Enum_HasAllExpectedValues()
 	{
 		// Assert
-		Assert.IsTrue( Enum.IsDefined( typeof( ProductUsageModel.RecordState ), ProductUsageModel.RecordState.Unchanged ) );
-		Assert.IsTrue( Enum.IsDefined( typeof( ProductUsageModel.RecordState ), ProductUsageModel.RecordState.Added ) );
-		Assert.IsTrue( Enum.IsDefined( typeof( ProductUsageModel.RecordState ), ProductUsageModel.RecordState.Modified ) );
-		Assert.IsTrue( Enum.IsDefined( typeof( ProductUsageModel.RecordState ), ProductUsageModel.RecordState.Deleted ) );
+		Assert.IsTrue( Enum.IsDefined( ProductUsageModel.RecordState.Unchanged ) );
+		Assert.IsTrue( Enum.IsDefined( ProductUsageModel.RecordState.Added ) );
+		Assert.IsTrue( Enum.IsDefined( ProductUsageModel.RecordState.Modified ) );
+		Assert.IsTrue( Enum.IsDefined( ProductUsageModel.RecordState.Deleted ) );
 	}
 
 	[TestMethod]

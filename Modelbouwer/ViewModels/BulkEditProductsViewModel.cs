@@ -26,8 +26,8 @@ public partial class BulkEditProductsViewModel : ObservableObject
 	}
 
 	public int ProductCount { get; }
-	public string Title => string.Format( Lang.ProductBulkEditTitle, ProductCount );
-	public string ApplyText => string.Format( Lang.ProductBulkEditApply, ProductCount );
+	public string Title => string.Format( CultureInfo.CurrentCulture, Lang.ProductBulkEditTitle, ProductCount );
+	public string ApplyText => string.Format( CultureInfo.CurrentCulture, Lang.ProductBulkEditApply, ProductCount );
 
 	public IReadOnlyList<BrandModel> Brands { get; }
 	public IReadOnlyList<UnitModel> Units { get; }

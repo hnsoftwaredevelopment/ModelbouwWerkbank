@@ -8,8 +8,8 @@ public interface IContactService
 	Task<int> InsertNewContactAsync( Dictionary<string, object?> queryParameters, CancellationToken cancellationToken );
 	Task UpdateContactAsync( Dictionary<string, object?> queryParameters );
 	Task UpdateContactAsync( Dictionary<string, object?> queryParameters, CancellationToken cancellationToken );
-	Task DeleteContactAsync( int supplierId );
-	Task DeleteContactAsync( int supplierId, CancellationToken cancellationToken );
+	Task DeleteContactAsync( int contactId );
+	Task DeleteContactAsync( int contactId, CancellationToken cancellationToken );
 	Task<bool> NameExistsAsync( string? contactName );
 	Task<bool> NameExistsAsync( string? contactName, CancellationToken cancellationToken );
 

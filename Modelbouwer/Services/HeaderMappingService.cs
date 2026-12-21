@@ -37,8 +37,8 @@ public static class HeaderMappingService
 	{
 		Type type = typeof(T);
 
-		if ( _headerToProperty.ContainsKey( type ) &&
-			_headerToProperty [ type ].TryGetValue( header, out var property ) )
+		if ( _headerToProperty.TryGetValue( type, out var headers ) &&
+			headers.TryGetValue( header, out var property ) )
 		{
 			return property;
 		}
@@ -53,8 +53,8 @@ public static class HeaderMappingService
 	{
 		Type type = typeof(T);
 
-		if ( _propertyToHeader.ContainsKey( type ) &&
-			_propertyToHeader [ type ].TryGetValue( propertyName, out var header ) )
+		if ( _propertyToHeader.TryGetValue( type, out var properties ) &&
+			properties.TryGetValue( propertyName, out var header ) )
 		{
 			return header;
 		}

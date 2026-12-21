@@ -24,15 +24,15 @@ public partial class ProjectModel : ObservableObject
 
 	[ObservableProperty] private string? _projectCode;
 
-	[ObservableProperty] public string? _projectAverageHoursPerDay;
+	[ObservableProperty] private string? _projectAverageHoursPerDay;
 
-	[ObservableProperty] public string? _projectAverageHoursPerDayLong;
+	[ObservableProperty] private string? _projectAverageHoursPerDayLong;
 
-	[ObservableProperty] public string? _projectBuildDays;
+	[ObservableProperty] private string? _projectBuildDays;
 
-	[ObservableProperty] public string? _projectCreated;
+	[ObservableProperty] private string? _projectCreated;
 
-	public DateOnly? _projectEndDate;
+	private DateOnly? _projectEndDate;
 	public DateOnly? ProjectEndDate
 	{
 		get => _projectEndDate;
@@ -48,9 +48,9 @@ public partial class ProjectModel : ObservableObject
 		}
 	}
 
-	[ObservableProperty] public int? _projectExpectedTime;
+	[ObservableProperty] private int? _projectExpectedTime;
 
-	[ObservableProperty] public DateOnly? _projectExpectedEndDate;
+	[ObservableProperty] private DateOnly? _projectExpectedEndDate;
 
 	// The forecast fills the end date column of an open project (PR #85 review)
 	partial void OnProjectExpectedEndDateChanged( DateOnly? value )
@@ -59,41 +59,41 @@ public partial class ProjectModel : ObservableObject
 		OnPropertyChanged( nameof( ProjectEndDateDisplay ) );
 	}
 
-	[ObservableProperty] public string? _projectExpectedWorkdays;
+	[ObservableProperty] private string? _projectExpectedWorkdays;
 
-	[ObservableProperty] public string? _projectExpectedWorkdaysText;
+	[ObservableProperty] private string? _projectExpectedWorkdaysText;
 
-	[ObservableProperty] public string? _projectLongestWorkday;
+	[ObservableProperty] private string? _projectLongestWorkday;
 
-	[ObservableProperty] public string? _projectLongestWorkdayHours;
+	[ObservableProperty] private string? _projectLongestWorkdayHours;
 
-	[ObservableProperty] public string? _projectMaterialCosts;
+	[ObservableProperty] private string? _projectMaterialCosts;
 
-	[ObservableProperty] public string? _projectModified;
+	[ObservableProperty] private string? _projectModified;
 
-	[ObservableProperty] public string? _projectName;
+	[ObservableProperty] private string? _projectName;
 
-	[ObservableProperty] public string? _projectSearchField;
+	[ObservableProperty] private string? _projectSearchField;
 
-	[ObservableProperty] public string? _projectShortestWorkday;
+	[ObservableProperty] private string? _projectShortestWorkday;
 
-	[ObservableProperty] public string? _projectShortestWorkdayHours;
+	[ObservableProperty] private string? _projectShortestWorkdayHours;
 
-	[ObservableProperty] public DateOnly? _projectStartDate;
+	[ObservableProperty] private DateOnly? _projectStartDate;
 
-	[ObservableProperty] public string? _projectTimeCosts;
+	[ObservableProperty] private string? _projectTimeCosts;
 
-	[ObservableProperty] public string? _projectTodoTime;
+	[ObservableProperty] private string? _projectTodoTime;
 
-	[ObservableProperty] public string? _projectTodoWorkdays;
+	[ObservableProperty] private string? _projectTodoWorkdays;
 
-	[ObservableProperty] public string? _projectTodoWorkdaysText;
+	[ObservableProperty] private string? _projectTodoWorkdaysText;
 
-	[ObservableProperty] public string? _projectTotalCosts;
+	[ObservableProperty] private string? _projectTotalCosts;
 
-	[ObservableProperty] public string? _projectTotalTimeInHours;
+	[ObservableProperty] private string? _projectTotalTimeInHours;
 
-	[ObservableProperty] public string? _projectTotalTimeInText;
+	[ObservableProperty] private string? _projectTotalTimeInText;
 
 	[ObservableProperty] private double _projectImageRotationAngle;
 

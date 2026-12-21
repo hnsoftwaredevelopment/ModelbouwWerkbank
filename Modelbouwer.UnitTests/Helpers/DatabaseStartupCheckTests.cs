@@ -21,7 +21,7 @@ public class DatabaseStartupCheckTests
 		DatabaseStartupCheck.FindMissing = ( _, database, _ ) =>
 		{
 			_checked.Add( database );
-			return Task.FromResult( _missing );
+			return Task.FromResult<IReadOnlyList<string>?>( _missing );
 		};
 	}
 

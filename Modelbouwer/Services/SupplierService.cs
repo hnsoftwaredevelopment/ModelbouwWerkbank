@@ -12,7 +12,7 @@ public class SupplierService : ISupplierService
 	}
 
 	#region Database query's
-	public string CompleteSupplierList = $"" +
+	public string CompleteSupplierList { get; } = $"" +
 		$"SELECT " +
 		$"{ DBNames.SupplierFieldNameId}, " +
 		$"{ DBNames.SupplierFieldNameCode}, " +
@@ -33,7 +33,7 @@ public class SupplierService : ISupplierService
 		$"{ DBNames.SupplierFieldNameMemo}" +
 		$" FROM {DBNames.Database}.{DBNames.SupplierTable};";
 
-	public string CompleteProductSupplierList = $"" +
+	public string CompleteProductSupplierList { get; } = $"" +
 		$"SELECT " +
 		$"ps.{DBNames.ProductSupplierFieldNameId}, " +
 		$"ps.{DBNames.ProductSupplierFieldNameProductId}, " +
@@ -51,7 +51,7 @@ public class SupplierService : ISupplierService
 		$"LEFT JOIN {DBNames.Database}.{DBNames.SupplierTable} s ON ps.{DBNames.ProductSupplierFieldNameSupplierId} = s.{DBNames.SupplierFieldNameId} " +
 		$"LEFT JOIN {DBNames.Database}.{DBNames.CurrencyTable} c ON s.{DBNames.SupplierFieldNameCurrencyId} = c.{DBNames.CurrencyFieldNameId};";
 
-	public string ProductSupplierBySupplierAndProductQuery = $"" +
+	public string ProductSupplierBySupplierAndProductQuery { get; } = $"" +
 		$"SELECT " +
 		$"ps.{DBNames.ProductSupplierFieldNameId}, " +
 		$"ps.{DBNames.ProductSupplierFieldNameProductId}, " +
@@ -72,7 +72,7 @@ public class SupplierService : ISupplierService
 		$"AND ps.{DBNames.ProductSupplierFieldNameProductId} = @ProductId " +
 		$"LIMIT 1;";
 
-	public string InsertProductSupplierQuery = $"" +
+	public string InsertProductSupplierQuery { get; } = $"" +
 		$"INSERT INTO {DBNames.Database}.{DBNames.ProductSupplierTable} ( " +
 		$"{DBNames.ProductSupplierFieldNameProductId}, " +
 		$"{DBNames.ProductSupplierFieldNameSupplierId}, " +
@@ -89,7 +89,7 @@ public class SupplierService : ISupplierService
 		$"@{DBNames.ProductSupplierFieldNameProductUrl} );" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateProductSupplierQuery = $"" +
+	public string UpdateProductSupplierQuery { get; } = $"" +
 		$"UPDATE {DBNames.Database}.{DBNames.ProductSupplierTable} SET " +
 		$"{DBNames.ProductSupplierFieldNameProductId} = @{DBNames.ProductSupplierFieldNameProductId}, " +
 		$"{DBNames.ProductSupplierFieldNameSupplierId} = @{DBNames.ProductSupplierFieldNameSupplierId}, " +
@@ -99,7 +99,7 @@ public class SupplierService : ISupplierService
 		$"{DBNames.ProductSupplierFieldNameProductUrl} = @{DBNames.ProductSupplierFieldNameProductUrl} " +
 		$"WHERE {DBNames.ProductSupplierFieldNameId} = @{DBNames.ProductSupplierFieldNameId};";
 
-	public string CompleteCountryList =
+	public string CompleteCountryList { get; } =
 		$"SELECT " +
 		$"{DBNames.CountryFieldNameId} AS {DBNames.CountryFieldNameId}, " +
 		$"{DBNames.CountryFieldNameCode} AS {DBNames.CountryFieldNameCode}, " +
@@ -108,7 +108,7 @@ public class SupplierService : ISupplierService
 		$"{DBNames.CountryFieldNameCurrencySymbol} AS {DBNames.CountryFieldNameCurrencySymbol} " +
 		$"FROM {DBNames.Database}.{DBNames.CountryTable};";
 
-	public string CompleteCurrencyList = $"" +
+	public string CompleteCurrencyList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.CurrencyFieldNameId} AS {DBNames.CurrencyFieldNameId}, " +
 		$"{DBNames.CurrencyFieldNameCode} AS {DBNames.CurrencyFieldNameCode}, " +
@@ -117,7 +117,7 @@ public class SupplierService : ISupplierService
 		$"{DBNames.CurrencyFieldNameRate} AS {DBNames.CurrencyFieldNameRate}" +
 		$" FROM {DBNames.Database}.{DBNames.CurrencyTable};";
 
-	public string AddNewSupplierQuery =
+	public string AddNewSupplierQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.SupplierTable} ( " +
 		$"{DBNames.SupplierFieldNameCode}, " +
 		$"{DBNames.SupplierFieldNameName}, " +
@@ -154,7 +154,7 @@ public class SupplierService : ISupplierService
 		$"@{DBNames.SupplierFieldNameMemo} );" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateSupplierQuery =
+	public string UpdateSupplierQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.SupplierTable} " +
 		$"SET " +
 		$"{DBNames.SupplierFieldNameCode} = @{DBNames.SupplierFieldNameCode}, " +
@@ -175,11 +175,11 @@ public class SupplierService : ISupplierService
 		$"{DBNames.SupplierFieldNameMemo} = @{DBNames.SupplierFieldNameMemo} " +
 		$"WHERE {DBNames.SupplierFieldNameId} = @{DBNames.SupplierFieldNameId};";
 
-	public string DeleteSupplierQuery =
+	public string DeleteSupplierQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.SupplierTable} " +
 		$"WHERE {DBNames.SupplierFieldNameId} = @{DBNames.SupplierFieldNameId};";
 
-	public string SupplierNameExistsQuery =
+	public string SupplierNameExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.SupplierFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.SupplierTable} " +
 		$"WHERE LOWER({DBNames.SupplierFieldNameName}) = LOWER(@{DBNames.SupplierFieldNameName})";

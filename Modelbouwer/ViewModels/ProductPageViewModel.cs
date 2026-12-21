@@ -905,7 +905,7 @@ public partial class ProductPageViewModel : EntityPageViewModel<ProductModel>
 		if ( openId != null && Items.FirstOrDefault( p => p.ProductId == openId ) is { } open )
 			SelectedItem = open;
 
-		ShowMessage( string.Format( Lang.ProductBulkEditDone, ids.Count ), MessageBoxImage.Information );
+		ShowMessage( string.Format( CultureInfo.CurrentCulture, Lang.ProductBulkEditDone, ids.Count ), MessageBoxImage.Information );
 	}
 
 	private static Window? ActiveWindow() =>

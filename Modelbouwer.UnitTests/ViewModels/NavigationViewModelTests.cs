@@ -29,7 +29,7 @@ public class NavigationViewModelTests
 		// Act & Assert
 		try
 		{
-			new NavigationViewModel( null! );
+			_ = new NavigationViewModel( null! );
 			Assert.Fail( "Expected ArgumentNullException was not thrown." );
 		}
 		catch ( ArgumentNullException )
@@ -184,7 +184,7 @@ public class NavigationViewModelTests
 	public void NavigationViewModel_ImplementsINotifyPropertyChanged()
 	{
 		// Assert
-		Assert.IsInstanceOfType( _viewModel, typeof( System.ComponentModel.INotifyPropertyChanged ) );
+		Assert.IsInstanceOfType<System.ComponentModel.INotifyPropertyChanged>( _viewModel );
 	}
 
 	[TestMethod]

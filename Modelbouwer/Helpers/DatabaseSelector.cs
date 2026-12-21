@@ -129,11 +129,11 @@ public static class DatabaseSelector
 		if ( !development )
 		{
 			if ( production == null )
-				return new( null, string.Format( Lang.StartupDatabasePasswordMissingMessage, DBConnect.PasswordVariable ) );
+				return new( null, string.Format( CultureInfo.CurrentCulture, Lang.StartupDatabasePasswordMissingMessage, DBConnect.PasswordVariable ) );
 
 			return await canConnect( production )
 				? new( production, null )
-				: new( null, string.Format( Lang.DatabaseNasUnreachable, production.Server ) );
+				: new( null, string.Format( CultureInfo.CurrentCulture, Lang.DatabaseNasUnreachable, production.Server ) );
 		}
 
 		var test = Test( getVariable );
@@ -141,18 +141,18 @@ public static class DatabaseSelector
 		{
 			case DatabaseChoice.Production:
 				if ( production == null )
-					return new( null, string.Format( Lang.DatabaseProductionNotConfigured, ProdPasswordVariable ) );
+					return new( null, string.Format( CultureInfo.CurrentCulture, Lang.DatabaseProductionNotConfigured, ProdPasswordVariable ) );
 				return await canConnect( production )
 					? new( production, null )
-					: new( null, string.Format( Lang.DatabaseNasUnreachable, production.Server ), production,
+					: new( null, string.Format( CultureInfo.CurrentCulture, Lang.DatabaseNasUnreachable, production.Server ), production,
 						await ReachableOrNullAsync( test, canConnect ) );
 
 			case DatabaseChoice.Test:
 				if ( test == null )
-					return new( null, string.Format( Lang.StartupDatabasePasswordMissingMessage, DBConnect.PasswordVariable ) );
+					return new( null, string.Format( CultureInfo.CurrentCulture, Lang.StartupDatabasePasswordMissingMessage, DBConnect.PasswordVariable ) );
 				return await canConnect( test )
 					? new( test, null )
-					: new( null, string.Format( Lang.DatabaseTestUnreachable, test.Server ), test,
+					: new( null, string.Format( CultureInfo.CurrentCulture, Lang.DatabaseTestUnreachable, test.Server ), test,
 						await ReachableOrNullAsync( production, canConnect ) );
 
 			default:
@@ -161,8 +161,8 @@ public static class DatabaseSelector
 				if ( test != null && await canConnect( test ) )
 					return new( test, null );
 				if ( production == null && test == null )
-					return new( null, string.Format( Lang.StartupDatabasePasswordMissingMessage, DBConnect.PasswordVariable ) );
-				return new( null, string.Format( Lang.DatabaseNoneReachable, production?.Server ?? "-", test?.Server ?? "-" ) );
+					return new( null, string.Format( CultureInfo.CurrentCulture, Lang.StartupDatabasePasswordMissingMessage, DBConnect.PasswordVariable ) );
+				return new( null, string.Format( CultureInfo.CurrentCulture, Lang.DatabaseNoneReachable, production?.Server ?? "-", test?.Server ?? "-" ) );
 		}
 	}
 
@@ -198,7 +198,7 @@ public static class DatabaseSelector
 	/// <summary>KAN-402: the question shown when the chosen database cannot be reached but the other one can.</summary>
 	public static string FallbackQuestion( DatabaseSelection selection ) =>
 		selection is { Unreachable: { } unreachable, Alternative: { } alternative }
-			? string.Format( Lang.DatabaseFallbackMessage, DisplayName( unreachable ), DisplayName( alternative ) )
+			? string.Format( CultureInfo.CurrentCulture, Lang.DatabaseFallbackMessage, DisplayName( unreachable ), DisplayName( alternative ) )
 			: selection.Problem ?? string.Empty;
 
 	/// <summary>

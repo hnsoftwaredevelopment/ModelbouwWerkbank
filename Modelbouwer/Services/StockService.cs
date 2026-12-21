@@ -5,7 +5,7 @@ public class StockService : IStockService
 	private readonly GenericDataService _dataService;
 
 	#region Database queries
-	public string CompleteInventoryList = $"" +
+	public string CompleteInventoryList { get; } = $"" +
 		$"SELECT " +
 		$"	p.{DBNames.ProductFieldNameId} AS Product_Id, " +
 		$"	p.{DBNames.ProductFieldNameCode} AS Code, " +
@@ -40,7 +40,7 @@ public class StockService : IStockService
 		$") so ON so.{DBNames.OrderLineFieldNameProductId} = p.{DBNames.ProductFieldNameId} " +
 		$"WHERE p.{DBNames.ProductFieldNameHide} = 0;";
 
-	public string InsertInventoryCorrection = $"" +
+	public string InsertInventoryCorrection { get; } = $"" +
 		$"INSERT INTO {DBNames.Database}.{DBNames.StockLogTable} ( " +
 		$"{DBNames.StockLogFieldNameProductId}, " +
 		$"{DBNames.StockLogFieldNameAmountCorrection}, " +
@@ -51,7 +51,7 @@ public class StockService : IStockService
 		$"{DBNames.SqlCurrentDate} " +
 		$");";
 
-	public string UpdateProductCorrection = $"" +
+	public string UpdateProductCorrection { get; } = $"" +
 		$"UPDATE {DBNames.Database}.{DBNames.ProductTable} " +
 		$"SET " +
 		$"{DBNames.ProductFieldNamePrice} = @{DBNames.ProductFieldNamePrice}, " +

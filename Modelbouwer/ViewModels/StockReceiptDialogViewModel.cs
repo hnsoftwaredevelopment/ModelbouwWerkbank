@@ -22,7 +22,7 @@ public class StockReceiptDialogViewModel
 		if ( Model.IsCorrection )
 		{
 			if ( Model.ReceiveAmount < 0d || Model.ReceiveAmount > Model.OrderedAmount )
-				return string.Format( Lang.StockReceiptCorrectAmountOutOfRange, Format( Model.OrderedAmount ) );
+				return string.Format( CultureInfo.CurrentCulture, Lang.StockReceiptCorrectAmountOutOfRange, Format( Model.OrderedAmount ) );
 
 			return null;
 		}
@@ -31,7 +31,7 @@ public class StockReceiptDialogViewModel
 			return Lang.StockReceiptReceiveAmountMustBePositive;
 
 		if ( Model.ReceiveAmount > Model.OpenAmount )
-			return string.Format( Lang.StockReceiptReceiveAmountTooHigh, Format( Model.OpenAmount ) );
+			return string.Format( CultureInfo.CurrentCulture, Lang.StockReceiptReceiveAmountTooHigh, Format( Model.OpenAmount ) );
 
 		return null;
 	}

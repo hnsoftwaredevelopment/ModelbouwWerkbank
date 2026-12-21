@@ -24,6 +24,7 @@ public sealed class SettingsGridLayoutStore( ISettingsService settings ) : IGrid
 /// KAN-307: the layout of one list. Remembers the standard layout from the XAML, applies the stored layout, keeps
 /// track of what the user changes (dragging, sorting, grouping, the column window) and of the named views.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage( "Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The SemaphoreSlim uses no wait handle, so it holds nothing that needs releasing; IDisposable would have to pass through every grid (KAN-438)." )]
 public sealed class GridLayoutController
 {
 	private readonly IGridColumnsAdapter _adapter;

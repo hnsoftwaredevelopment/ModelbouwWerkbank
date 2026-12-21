@@ -14,30 +14,30 @@ public class BrandService : IBrandService
 	}
 
 	#region Database query's
-	public string CompleteBrandList = $"" +
+	public string CompleteBrandList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.BrandFieldNameId} AS {DBNames.BrandFieldNameId}, " +
 		$"{DBNames.BrandFieldNameName} AS {DBNames.BrandFieldNameName}" +
 		$" FROM {DBNames.Database}.{DBNames.BrandTable};";
 
-	public string AddNewBrandQuery =
+	public string AddNewBrandQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.BrandTable} " +
 		$"({DBNames.BrandFieldNameName}) " +
 		$"VALUES " +
 		$"(@{DBNames.BrandFieldNameName});" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateBrandQuery =
+	public string UpdateBrandQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.BrandTable} " +
 		$"SET " +
 		$"{DBNames.BrandFieldNameName} = @{DBNames.BrandFieldNameName}" +
 		$" WHERE {DBNames.BrandFieldNameId} = @{DBNames.BrandFieldNameId};";
 
-	public string DeleteBrandQuery =
+	public string DeleteBrandQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.BrandTable} " +
 		$"WHERE {DBNames.BrandFieldNameId} = @{DBNames.BrandFieldNameId};";
 
-	public string BrandNameExistsQuery =
+	public string BrandNameExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.BrandFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.BrandTable} " +
 		$"WHERE LOWER({DBNames.BrandFieldNameName}) = LOWER(@{DBNames.BrandFieldNameName})";

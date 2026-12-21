@@ -14,30 +14,30 @@ public class UnitService : IUnitService
 	}
 
 	#region Database query's
-	public string CompleteUnitList = $"" +
+	public string CompleteUnitList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.UnitFieldNameUnitId} AS {DBNames.UnitFieldNameUnitId}, " +
 		$"{DBNames.UnitFieldNameUnitName} AS {DBNames.UnitFieldNameUnitName}" +
 		$" FROM {DBNames.Database}.{DBNames.UnitTable};";
 
-	public string AddNewUnitQuery =
+	public string AddNewUnitQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.UnitTable} " +
 		$"({DBNames.UnitFieldNameUnitName}) " +
 		$"VALUES " +
 		$"(@{DBNames.UnitFieldNameUnitName});" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateUnitQuery =
+	public string UpdateUnitQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.UnitTable} " +
 		$"SET " +
 		$"{DBNames.UnitFieldNameUnitName} = @{DBNames.UnitFieldNameUnitName}" +
 		$" WHERE {DBNames.UnitFieldNameUnitId} = @{DBNames.UnitFieldNameUnitId};";
 
-	public string DeleteUnitQuery =
+	public string DeleteUnitQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.UnitTable} " +
 		$"WHERE {DBNames.UnitFieldNameUnitId} = @{DBNames.UnitFieldNameUnitId};";
 
-	public string UnitNameExistsQuery =
+	public string UnitNameExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.UnitFieldNameUnitId}) " +
 		$"FROM {DBNames.Database}.{DBNames.UnitTable} " +
 		$"WHERE LOWER({DBNames.UnitFieldNameUnitName}) = LOWER(@{DBNames.UnitFieldNameUnitName})";

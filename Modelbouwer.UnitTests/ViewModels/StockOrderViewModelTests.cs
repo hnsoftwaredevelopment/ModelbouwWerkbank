@@ -121,7 +121,7 @@ public class StockOrderViewModelTests
 
 		Assert.IsFalse( _vm.ConfirmLeave( () => left.TrySetResult() ), "The screen leaves itself once the save is done." );
 
-		Assert.AreSame( left.Task, await Task.WhenAny( left.Task, Task.Delay( 5000 ) ), "Left after the save." );
+		await left.Task.WaitAsync( TimeSpan.FromSeconds( 5 ) ); // left after the save
 		_orders.Verify( s => s.SaveOrderAsync( It.IsAny<StockOrderModel>(), It.IsAny<IEnumerable<StockOrderLineModel>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<ProductSupplierModel>>() ), Times.Once );
 	}
 
@@ -717,7 +717,7 @@ public class StockOrderViewModelTests
 
 		await _vm.CloseOrderCommand.ExecuteAsync( null );
 
-		Assert.AreEqual( string.Format( Lang.StockOrderCloseOrderWithOpenLinesConfirm, "CW0132", "Cornwall", 1 ), asked );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.StockOrderCloseOrderWithOpenLinesConfirm, "CW0132", "Cornwall", 1 ), asked );
 		_orders.Verify( s => s.CloseOrderAsync( 25, DateTime.Today ), Times.Once );
 		Assert.IsTrue( _vm.EditableOrder.Closed );
 		Assert.IsFalse( _vm.CanEditOrder );
@@ -734,7 +734,7 @@ public class StockOrderViewModelTests
 
 		await _vm.CloseOrderCommand.ExecuteAsync( null );
 
-		Assert.AreEqual( string.Format( Lang.StockOrderCloseOrderConfirm, "CW0132", "Cornwall" ), asked );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.StockOrderCloseOrderConfirm, "CW0132", "Cornwall" ), asked );
 		_orders.Verify( s => s.CloseOrderAsync( It.IsAny<int>(), It.IsAny<DateTime>() ), Times.Never, "Not confirmed." );
 	}
 

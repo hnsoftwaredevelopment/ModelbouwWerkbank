@@ -344,7 +344,7 @@ public class StockReceiptViewModelTests
 	[TestMethod]
 	public void OpenLinesText_ShowsCountSingularOrClosed()
 	{
-		Assert.AreEqual( string.Format( Lang.OrderSelectorLinesOpen, 3 ), new StockOrderModel { OpenLineCount = 3 }.OpenLinesText );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.OrderSelectorLinesOpen, 3 ), new StockOrderModel { OpenLineCount = 3 }.OpenLinesText );
 		Assert.AreEqual( Lang.OrderSelectorOneLineOpen, new StockOrderModel { OpenLineCount = 1 }.OpenLinesText );
 		Assert.AreEqual( Lang.OrderSelectorClosed, new StockOrderModel { OpenLineCount = 0, Closed = true }.OpenLinesText );
 	}

@@ -519,7 +519,7 @@ public class ExcelExportService : IExportService
 		try
 		{
 			var message = _languageProvider?.GetTranslation("ExportGeneralSuccess")
-						  ?.Replace("{count}", recordCount.ToString(), StringComparison.Ordinal)
+						  ?.Replace("{count}", recordCount.ToString( CultureInfo.CurrentCulture ), StringComparison.Ordinal)
 						  ?.Replace("{file}", Path.GetFileName(filePath), StringComparison.Ordinal)
 						  ?? $"Exported {recordCount} records to {Path.GetFileName(filePath)}";
 

@@ -10,7 +10,7 @@ public partial class WhereUsedWindow : Window
 	public WhereUsedWindow( string itemName, List<WhereUsedItemModel> usages )
 	{
 		InitializeComponent();
-		Title = string.Format( Lang.WhereUsedWindowTitle, itemName );
+		Title = string.Format( CultureInfo.CurrentCulture, Lang.WhereUsedWindowTitle, itemName );
 		TitleText.Text = Title;
 		HintText.Text = usages.Count == 0 ? Lang.WhereUsedNone : Lang.WhereUsedHint;
 		UsageGrid.ItemsSource = usages;

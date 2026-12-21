@@ -82,7 +82,9 @@ public partial class SupplierPageViewModel : EntityPageViewModel<SupplierModel>
 				return;
 
 			// Leaving a contact with unsaved changes: ask first (KAN-299).
+#pragma warning disable CA2011 // The action runs later, after a save; not a recursion
 			if ( !_suppressContactQuestion && !ConfirmLeaveContact( () => SelectedContact = value ) )
+#pragma warning restore CA2011
 			{
 				// Stay: let the contacts grid select the old row again.
 				RunOnUi( () => OnPropertyChanged( nameof( SelectedContact ) ) );

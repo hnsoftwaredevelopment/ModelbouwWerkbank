@@ -272,7 +272,7 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 			await using ( var usageCommand = new MySqlCommand( sql, connection, transaction ) )
 			{
 				AddParameters( usageCommand, parameters );
-				entry.Id = Convert.ToInt32( await usageCommand.ExecuteScalarAsync() );
+				entry.Id = Convert.ToInt32( await usageCommand.ExecuteScalarAsync(), CultureInfo.InvariantCulture );
 			}
 
 			parameters [ "@ProductUsageId" ] = entry.Id;
@@ -457,7 +457,7 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 		await using var command = new MySqlCommand(sql, connection);
 		AddParameters( command, parameters );
 		var value = await command.ExecuteScalarAsync();
-		return Convert.ToInt32( value );
+		return Convert.ToInt32( value, CultureInfo.InvariantCulture );
 	}
 
 	private async Task<MySqlConnection> OpenConnectionAsync()
@@ -567,10 +567,10 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 	}
 
 	private static string GetString( object value ) => value == DBNull.Value ? string.Empty : value.ToString() ?? string.Empty;
-	private static int GetInt( object value ) => value == DBNull.Value ? 0 : Convert.ToInt32( value );
-	private static int? GetNullableInt( object value ) => value == DBNull.Value ? null : Convert.ToInt32( value );
+	private static int GetInt( object value ) => value == DBNull.Value ? 0 : Convert.ToInt32( value, CultureInfo.InvariantCulture );
+	private static int? GetNullableInt( object value ) => value == DBNull.Value ? null : Convert.ToInt32( value, CultureInfo.InvariantCulture );
 	private static int? NormalizeParentId( int? value ) => value is null or 0 ? null : value;
-	private static double GetDouble( object value ) => value == DBNull.Value ? 0 : Convert.ToDouble( value );
+	private static double GetDouble( object value ) => value == DBNull.Value ? 0 : Convert.ToDouble( value, CultureInfo.InvariantCulture );
 	private static DateTime GetDateTime( object value, DateTime fallback )
 	{
 		return TryGetDateTime( value, out var dateTime ) ? dateTime : fallback;
@@ -611,7 +611,7 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 			DateTime.TryParse( text, CultureInfo.GetCultureInfo( "nl-NL" ), DateTimeStyles.None, out dateTime ) ||
 			DateTime.TryParse( text, CultureInfo.InvariantCulture, DateTimeStyles.None, out dateTime );
 	}
-	private static string FormatTime( TimeSpan time ) => time.ToString( @"hh\:mm" );
+	private static string FormatTime( TimeSpan time ) => time.ToString( @"hh\:mm", CultureInfo.InvariantCulture );
 
 	private static TimeSpan ParseTime( object value )
 	{

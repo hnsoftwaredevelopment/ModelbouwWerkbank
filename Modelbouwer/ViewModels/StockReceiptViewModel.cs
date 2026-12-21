@@ -276,7 +276,7 @@ public partial class StockReceiptViewModel : AsyncObservableObject
 
 		var order = SelectedOrder!;
 		var line = SelectedOrderLine!;
-		string message = string.Format( Lang.StockReceiptCancelRemainderConfirm,
+		string message = string.Format( CultureInfo.CurrentCulture, Lang.StockReceiptCancelRemainderConfirm,
 			line.OpenAmount.ToString( "0.##", CultureInfo.CurrentCulture ), line.DisplayProductDescription );
 
 		bool confirmed = ConfirmAction?.Invoke( message )

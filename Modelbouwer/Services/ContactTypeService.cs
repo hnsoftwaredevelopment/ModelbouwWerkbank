@@ -14,30 +14,30 @@ public class ContactTypeService : IContactTypeService
 	}
 
 	#region Database query's
-	public string CompleteContactTypeList = $"" +
+	public string CompleteContactTypeList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.ContactTypeFieldNameId} AS {DBNames.ContactTypeFieldNameId}, " +
 		$"{DBNames.ContactTypeFieldNameName} AS {DBNames.ContactTypeFieldNameName}" +
 		$" FROM {DBNames.Database}.{DBNames.ContactTypeTable};";
 
-	public string AddNewContactTypeQuery =
+	public string AddNewContactTypeQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.ContactTypeTable} " +
 		$"({DBNames.ContactTypeFieldNameName}) " +
 		$"VALUES " +
 		$"(@{DBNames.ContactTypeFieldNameName});" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateContactTypeQuery =
+	public string UpdateContactTypeQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.ContactTypeTable} " +
 		$"SET " +
 		$"{DBNames.ContactTypeFieldNameName} = @{DBNames.ContactTypeFieldNameName}" +
 		$" WHERE {DBNames.ContactTypeFieldNameId} = @{DBNames.ContactTypeFieldNameId};";
 
-	public string DeleteContactTypeQuery =
+	public string DeleteContactTypeQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.ContactTypeTable} " +
 		$"WHERE {DBNames.ContactTypeFieldNameId} = @{DBNames.ContactTypeFieldNameId};";
 
-	public string ContactTypeNameExistsQuery =
+	public string ContactTypeNameExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.ContactTypeFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.ContactTypeTable} " +
 		$"WHERE LOWER({DBNames.ContactTypeFieldNameName}) = LOWER(@{DBNames.ContactTypeFieldNameName})";

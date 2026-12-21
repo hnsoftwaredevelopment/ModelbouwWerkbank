@@ -131,7 +131,7 @@ public partial class CurrencyPageViewModel : EntityPageViewModel<CurrencyModel>
 	private static Dictionary<string, object?> CreateParameters( CurrencyModel c ) => new()
 	{
 		{ $"@{DBNames.CurrencyFieldNameId}", c.CurrencyId },
-		{ $"@{DBNames.CurrencyFieldNameCode}", c.CurrencyCode?.Trim().ToUpper() },
+		{ $"@{DBNames.CurrencyFieldNameCode}", c.CurrencyCode?.Trim().ToUpperInvariant() },
 		{ $"@{DBNames.CurrencyFieldNameName}", c.CurrencyName?.Trim() },
 		{ $"@{DBNames.CurrencyFieldNameRate}", c.CurrencyConversionRate },
 		{ $"@{DBNames.CurrencyFieldNameSymbol}", c.CurrencySymbol }

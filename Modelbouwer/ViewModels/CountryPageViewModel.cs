@@ -59,7 +59,7 @@ public partial class CountryPageViewModel : EntityPageViewModel<CountryModel>
 
 		// A country without a stored currency gets the first one as a proposal. That does change the record, so it
 		// is set after the base class watches it and shows as an unsaved change.
-		if ( storedCurrency == null && Currencies.Any() )
+		if ( storedCurrency == null && Currencies.Count > 0 )
 			newValue.DefaultCurrency = Currencies.First();
 
 		OnPropertyChanged( nameof( SelectedCountry ) );
@@ -174,7 +174,7 @@ public partial class CountryPageViewModel : EntityPageViewModel<CountryModel>
 	private static Dictionary<string, object?> CreateParameters( CountryModel c ) => new()
 	{
 		{ $"@{DBNames.CountryFieldNameId}", c.CountryId },
-		{ $"@{DBNames.CountryFieldNameCode}", c.CountryCode?.Trim().ToUpper() },
+		{ $"@{DBNames.CountryFieldNameCode}", c.CountryCode?.Trim().ToUpperInvariant() },
 		{ $"@{DBNames.CountryFieldNameName}", c.CountryName?.Trim() },
 		{ $"@{DBNames.CountryFieldNameCurrencyId}", c.CountryCurrencyId },
 		{ $"@{DBNames.CountryFieldNameCurrencySymbol}", c.CountryCurrencySymbol }
