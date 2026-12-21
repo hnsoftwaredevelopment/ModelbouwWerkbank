@@ -23,8 +23,6 @@ updates:
       # The database connector is chosen first (KAN-440: MySql.Data or MySqlConnector)
       - dependency-name: "MySql.Data"
         update-types: ["version-update:semver-major"]
-      # Not used by the tests (MSTest); removed in KAN-439
-      - dependency-name: "NUnit"
     groups:
       nuget-minor-and-patch:
         update-types:
