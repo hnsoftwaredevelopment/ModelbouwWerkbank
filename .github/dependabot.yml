@@ -1,0 +1,41 @@
+# KAN-437: Dependabot opens pull requests for new versions of the NuGet packages and the GitHub Actions.
+# - Once a week; minor and patch updates come together in one pull request per ecosystem, a new major version alone.
+# - Syncfusion is never updated by Dependabot: a new Syncfusion version needs its own license key and is planned (KAN-87).
+# - Every pull request runs the same checks as other work (build and tests, CodeQL, GitGuardian, CodeRabbit).
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /Modelbouwer
+      - /Modelbouwer.UnitTests
+      - /Modelbouwer.Mobile
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "Syncfusion.*"
+    groups:
+      nuget-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: "Dependabot"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    groups:
+      actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: "Dependabot"
