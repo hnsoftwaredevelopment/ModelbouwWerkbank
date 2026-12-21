@@ -22,7 +22,10 @@ public enum ProvisionResult
 	SaveFailed = 7,
 
 	/// <summary>A database made here was incomplete and could not be removed; the saved logon was removed again.</summary>
-	CleanupFailed = 8
+	CleanupFailed = 8,
+
+	/// <summary>Made elsewhere during this run and incomplete: left alone, and the logon saved by this run removed again.</summary>
+	IncompleteElsewhere = 9
 }
 
 /// <summary>What the installer asks for: where the server is, how to log on and the language of the start data.</summary>
@@ -151,7 +154,7 @@ public static class DatabaseProvisioner
 
 		// Someone else made it in the meantime and it is incomplete: theirs, so left alone, and the app must not start on it
 		if ( !createdHere )
-			return Forget( ProvisionResult.Incomplete );
+			return Forget( ProvisionResult.IncompleteElsewhere );
 
 		// Made in this run but incomplete: removed again, so the setup window can make it anew at the first start
 		// with the saved logon. It was not there before, so no data of the user is lost.

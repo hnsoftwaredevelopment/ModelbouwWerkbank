@@ -131,7 +131,8 @@ public class DatabaseProvisionerTests
 		_checks.AddRange( [Missing, Incomplete] );
 		_createResult = DatabaseCreateResult.AlreadyExists;
 
-		Assert.AreEqual( ProvisionResult.Incomplete, await DatabaseProvisioner.RunAsync( Request ) );
+		Assert.AreEqual( ProvisionResult.IncompleteElsewhere, await DatabaseProvisioner.RunAsync( Request ),
+			"Its own code: only after this result may the installer remove the saved settings." );
 		Assert.AreEqual( 0, _dropped, "Not made in this run, so not ours to remove." );
 		Assert.AreEqual( 1, _deleted, "The app must not start on an incomplete database." );
 	}

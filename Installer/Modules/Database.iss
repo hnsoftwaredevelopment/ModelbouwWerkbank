@@ -200,9 +200,10 @@ begin
     ResultCode := -1;
   DeleteFile(RequestFile);
 
-  // 5 and 8: Modelbouwer removed the saved logon itself, so the app does not start on an incomplete database. This setup
-  // only sets up when the file was not there at its start, so it is ours: removed once more in case that failed.
-  if (ResultCode = 5) or (ResultCode = 8) then
+  // 8 and 9: Modelbouwer saved the logon and removed it again, so the app does not start on an incomplete database.
+  // Removed once more in case that failed. Not for other results: then this run saved nothing, and the file may hold
+  // settings saved meanwhile in the setup window of the app (PR #101 review).
+  if (ResultCode = 8) or (ResultCode = 9) then
     DeleteFile(ExpandConstant('{commonappdata}\Modelbouwer\database.dat'));
 
   // 0 ready; 6 not created: Modelbouwer saved the logon, the setup window makes the database at the first start.
@@ -215,7 +216,7 @@ begin
   case ResultCode of
     2: Message := CustomMessage('DbProvisionAccessDenied');
     3: Message := CustomMessage('DbProvisionUnreachable');
-    5: Message := CustomMessage('DbProvisionIncomplete');
+    5, 9: Message := CustomMessage('DbProvisionIncomplete');
   else
     Message := FmtMessage(CustomMessage('DbProvisionFailed'), [IntToStr(ResultCode)]);
   end;
