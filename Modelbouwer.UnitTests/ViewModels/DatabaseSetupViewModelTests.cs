@@ -16,9 +16,9 @@ public class DatabaseSetupViewModelTests
 		public ServerCheckResult? AfterCreate { get; set; } = new( ServerCheckProblem.None, DatabaseExists: true );
 		public Action? DuringCreate { get; set; }
 
-		public DatabaseSetupViewModel Make( string? unreachableServer = null, bool development = false, string? language = "NL", StoredDatabaseConnection? current = null )
+		public DatabaseSetupViewModel Make( string? unreachableServer = null, bool development = false, string? language = "NL", StoredDatabaseConnection? current = null, bool databaseIncomplete = false )
 		{
-			var vm = new DatabaseSetupViewModel( unreachableServer, development, language, current )
+			var vm = new DatabaseSetupViewModel( unreachableServer, development, language, current, databaseIncomplete )
 			{
 				// After a creation the server reports the database as made, unless a test says otherwise
 				CheckServer = ( _, _, _ ) =>
@@ -62,6 +62,15 @@ public class DatabaseSetupViewModelTests
 		Assert.AreEqual( "bouwer", vm.User );
 		Assert.AreEqual( "x", vm.Password );
 		StringAssert.Contains( vm.StartupProblem, "nas.local" );
+	}
+
+	/// <summary>KAN-433: the start reached the server, but its database is incomplete; the window says so.</summary>
+	[TestMethod]
+	public void New_WithAnIncompleteDatabase_SaysSo()
+	{
+		var vm = new Fake().Make( "nas.local", current: new StoredDatabaseConnection( "nas.local", 3306, "root", "x" ), databaseIncomplete: true );
+
+		Assert.AreEqual( string.Format( Lang.SetupStartupIncomplete, DBNames.Database, "nas.local" ), vm.StartupProblem );
 	}
 
 	[TestMethod]
@@ -266,5 +275,22 @@ public class DatabaseSetupViewModelTests
 
 		Assert.AreEqual( 2, fake.Checks );
 		Assert.AreEqual( "other", fake.Saved.Single().Server );
+	}
+
+	/// <summary>PR #105 review: a test that found the database incomplete is not reused; it may have been repaired since.</summary>
+	[TestMethod]
+	public async Task Start_AfterATestThatFoundItIncomplete_ChecksAgain()
+	{
+		var fake = new Fake { Check = new( ServerCheckProblem.None, DatabaseExists: true, DatabaseComplete: false ) };
+		var vm = fake.Make();
+		vm.UseSecret( "secret" );
+		await vm.TestConnectionCommand.ExecuteAsync( null );
+
+		fake.Check = new( ServerCheckProblem.None, DatabaseExists: true ); // repaired
+		await vm.StartCommand.ExecuteAsync( null );
+
+		Assert.AreEqual( 2, fake.Checks );
+		Assert.AreEqual( 1, fake.Saved.Count );
+		Assert.IsNotNull( vm.Result );
 	}
 }

@@ -45,9 +45,10 @@ public partial class DatabaseSetupViewModel : ObservableObject
 	/// <summary>Switches the language of the app (and of this window): language code, culture.</summary>
 	internal Action<string, string> ApplyLanguage { get; set; } = ( language, culture ) => App.ApplyCulture( culture, language );
 
-	public DatabaseSetupViewModel( string? startupProblem, bool development, string? language = null, StoredDatabaseConnection? current = null )
+	public DatabaseSetupViewModel( string? startupProblem, bool development, string? language = null, StoredDatabaseConnection? current = null, bool databaseIncomplete = false )
 	{
 		_development = development;
+		_databaseIncomplete = databaseIncomplete;
 		_unreachableServer = string.IsNullOrWhiteSpace( startupProblem ) ? null : startupProblem.Trim();
 		startupProblemText = DescribeStartupProblem();
 
@@ -68,6 +69,9 @@ public partial class DatabaseSetupViewModel : ObservableObject
 
 	private readonly string? _unreachableServer;
 
+	/// <summary>KAN-433: the start found the database on <see cref="_unreachableServer"/> incomplete.</summary>
+	private readonly bool _databaseIncomplete;
+
 	/// <summary>Why the app could not start with the saved settings; null at a first start.</summary>
 	public string? StartupProblem => StartupProblemText;
 
@@ -76,7 +80,9 @@ public partial class DatabaseSetupViewModel : ObservableObject
 	private string? startupProblemText;
 
 	private string? DescribeStartupProblem() =>
-		_unreachableServer == null ? null : string.Format( Lang.SetupStartupProblem, _unreachableServer );
+		_unreachableServer == null ? null
+		: _databaseIncomplete ? string.Format( Lang.SetupStartupIncomplete, DBNames.Database, _unreachableServer )
+		: string.Format( Lang.SetupStartupProblem, _unreachableServer );
 
 	[ObservableProperty] private DatabaseSetupTexts texts;
 	[ObservableProperty] private SetupLanguageOption selectedLanguage;
@@ -155,7 +161,8 @@ public partial class DatabaseSetupViewModel : ObservableObject
 		if ( ReadInput() is not { } input )
 			return;
 
-		var check = _checked != null && _checkedInput == input ? _checked : await CheckAsync( input );
+		// An incomplete result is checked again: the database may have been repaired in the meantime (PR #105 review)
+		var check = _checked is { DatabaseComplete: true } && _checkedInput == input ? _checked : await CheckAsync( input );
 		if ( check is not { Problem: ServerCheckProblem.None, DatabaseComplete: true } )
 			return;
 
