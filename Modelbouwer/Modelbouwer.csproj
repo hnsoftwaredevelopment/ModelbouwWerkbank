@@ -46,7 +46,7 @@
     <PackageReference Include="Syncfusion.Themes.FluentDark.WPF" Version="35.2.15" />
     <PackageReference Include="Syncfusion.Themes.FluentLight.WPF" Version="35.2.15" />
     <PackageReference Include="Syncfusion.Tools.WPF" Version="35.2.15" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
     <PackageReference Include="Syncfusion.XlsIO.Wpf" Version="35.2.15" />
   </ItemGroup>
