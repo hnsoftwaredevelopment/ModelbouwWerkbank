@@ -34,6 +34,11 @@
     <SolidColorBrush x:Key="App.Warning.Text" Color="#8A4B00" />
     <Color x:Key="App.Danger.Color">#B42318</Color>
     <SolidColorBrush x:Key="App.Danger" Color="#B42318" />
+    <!-- KAN-436: the "Niet opgeslagen" label: red on light themes, yellow on the dark theme -->
+    <Color x:Key="App.Unsaved.Background.Color">#C62828</Color>
+    <SolidColorBrush x:Key="App.Unsaved.Background" Color="#C62828" />
+    <Color x:Key="App.Unsaved.Text.Color">#FFFFFF</Color>
+    <SolidColorBrush x:Key="App.Unsaved.Text" Color="#FFFFFF" />
     <Color x:Key="Nav.Background.Color">#133A2E</Color>
     <SolidColorBrush x:Key="Nav.Background" Color="#133A2E" />
     <Color x:Key="Nav.Text.Color">#D6E8E0</Color>

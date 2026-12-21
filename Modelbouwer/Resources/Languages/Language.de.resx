@@ -3821,7 +3821,7 @@ Um eine neue Zeitregistrierung hinzufügen zu können, muss zuerst ein Datum und
     <value>Materialerfassung</value>
   </data>
   <data name="TimeRegistrationMaterialSaveTooltip" xml:space="preserve">
-    <value>Material speichern</value>
+    <value>Stunden und Material speichern</value>
   </data>
   <data name="TimeRegistrationMaterialsPrefix" xml:space="preserve">
     <value>   Materialien: </value>
@@ -3884,7 +3884,7 @@ Um eine neue Zeitregistrierung hinzufügen zu können, muss zuerst ein Datum und
     <value>Zeiterfassung</value>
   </data>
   <data name="TimeRegistrationTimeSaveTooltip" xml:space="preserve">
-    <value>Stunden speichern</value>
+    <value>Stunden und Material speichern</value>
   </data>
   <data name="TimeRegistrationTimeTabTitle" xml:space="preserve">
     <value>Zeiterfassung</value>

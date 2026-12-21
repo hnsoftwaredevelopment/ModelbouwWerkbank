@@ -31,7 +31,12 @@ public partial class MaterialUsageModel : ObservableObject
 	public RecordState State
 	{
 		get => _state;
-		set => SetProperty( ref _state, value );
+		set
+		{
+			// The * and the italic row follow the state, also after a save that stopped halfway (PR #104 review)
+			if ( SetProperty( ref _state, value ) )
+				OnPropertyChanged( nameof( StatusMarker ) );
+		}
 	}
 
 	public string StatusMarker => State == RecordState.Unchanged ? string.Empty : "*";

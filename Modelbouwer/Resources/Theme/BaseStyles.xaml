@@ -66,6 +66,15 @@
         <Setter Property="TextElement.FontSize" Value="{DynamicResource App.FontSize.Small}" />
         <Setter Property="TextElement.FontWeight" Value="SemiBold" />
     </Style>
+    <!-- KAN-436: "Niet opgeslagen" on every screen: larger, in the signal colour of the theme -->
+    <Style x:Key="App.UnsavedBadge" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource App.Unsaved.Background}" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource App.Unsaved.Text}" />
+        <Setter Property="TextElement.FontSize" Value="15" />
+        <Setter Property="TextElement.FontWeight" Value="Bold" />
+    </Style>
     <!--#endregion-->
 
     <!--#region Cards-->

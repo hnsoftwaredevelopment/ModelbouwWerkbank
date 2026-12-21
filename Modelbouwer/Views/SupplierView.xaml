@@ -283,7 +283,7 @@
                                                 <Border
                                                     Margin="8,0,0,0"
                                                     VerticalAlignment="Center"
-                                                    Style="{StaticResource App.WarningBadge}"
+                                                    Style="{StaticResource App.UnsavedBadge}"
                                                     Visibility="{Binding HasUnsavedContactChanges, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                     <TextBlock Text="{x:Static language:Language.MasterDataUnsavedBadge}" />
                                                 </Border>

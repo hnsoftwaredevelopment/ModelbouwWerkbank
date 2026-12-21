@@ -3818,7 +3818,7 @@ Om een nieuwe tijdsregistratie toe te kunnen voegen moet eerst een Datum en proj
     <value>Materiaalregistratie</value>
   </data>
   <data name="TimeRegistrationMaterialSaveTooltip" xml:space="preserve">
-    <value>Materiaal opslaan</value>
+    <value>Uren en materiaal opslaan</value>
   </data>
   <data name="TimeRegistrationMaterialsPrefix" xml:space="preserve">
     <value>   Materialen: </value>
@@ -3881,7 +3881,7 @@ Om een nieuwe tijdsregistratie toe te kunnen voegen moet eerst een Datum en proj
     <value>Tijdregistratie</value>
   </data>
   <data name="TimeRegistrationTimeSaveTooltip" xml:space="preserve">
-    <value>Uren opslaan</value>
+    <value>Uren en materiaal opslaan</value>
   </data>
   <data name="TimeRegistrationTimeTabTitle" xml:space="preserve">
     <value>Tijdregistratie</value>

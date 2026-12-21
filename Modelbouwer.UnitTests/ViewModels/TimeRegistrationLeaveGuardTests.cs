@@ -34,7 +34,8 @@ public class TimeRegistrationLeaveGuardTests
 		_warnings = [];
 		_vm = new TimeRegistrationViewModel( _service.Object, projects.Object, products.Object, worktypes.Object, categories.Object )
 		{
-			ShowWarning = ( message, _ ) => _warnings.Add( message )
+			ShowWarning = ( message, _ ) => _warnings.Add( message ),
+			Later = action => action()
 		};
 
 		await WaitUntilAsync( () => _vm.SelectedProject != null && _vm.SelectedWorktype != null && _vm.SelectedProduct != null );
@@ -104,26 +105,172 @@ public class TimeRegistrationLeaveGuardTests
 		await Task.Delay( 200 );
 
 		Assert.IsFalse( left, "A save the validation refuses keeps the screen." );
+		Assert.AreEqual( 0, _vm.SelectedTabIndex, "KAN-434: the tab of the wrong row opens." );
+		Assert.AreSame( _vm.TimeEntries.Single(), _vm.SelectedTimeEntry, "KAN-434: the wrong row is selected." );
 		Assert.IsTrue( _vm.HasUnsavedTimeChanges );
 		Assert.IsTrue( _vm.HasUnsavedMaterialChanges, "The material is not saved while the hours are refused." );
 		_service.Verify( s => s.InsertTimeEntryAsync( It.IsAny<TimeEntryModel>() ), Times.Never );
 		_service.Verify( s => s.InsertMaterialUsageAsync( It.IsAny<MaterialUsageModel>() ), Times.Never );
 	}
 
-	/// <summary>KAN-405: saving the hours read both lists again and dropped material that was not saved yet.</summary>
+	/// <summary>KAN-434: one save stores the hours and the material together.</summary>
 	[TestMethod]
-	public async Task SaveHours_KeepsMaterialThatIsNotSavedYet()
+	public async Task Save_StoresHoursAndMaterialTogether()
 	{
 		_vm.AddTimeEntryCommand.Execute( null );
 		_vm.MaterialAmount = 6;
 		await _vm.AddMaterialUsageCommand.ExecuteAsync( null );
 
-		await _vm.SaveTimeEntriesCommand.ExecuteAsync( null );
+		await _vm.SaveCommand.ExecuteAsync( null );
 
-		Assert.IsFalse( _vm.HasUnsavedTimeChanges );
+		_service.Verify( s => s.InsertTimeEntryAsync( It.IsAny<TimeEntryModel>() ), Times.Once );
+		_service.Verify( s => s.InsertMaterialUsageAsync( It.IsAny<MaterialUsageModel>() ), Times.Once );
+		Assert.IsFalse( _vm.HasUnsavedChanges );
+	}
+
+	/// <summary>KAN-434: all or nothing; a wrong material row keeps the hours unsaved too, and its tab and row show.</summary>
+	[TestMethod]
+	public async Task Save_WrongMaterial_SavesNothingAndShowsTheRow()
+	{
+		_vm.AddTimeEntryCommand.Execute( null );
+		_vm.MaterialAmount = 6;
+		await _vm.AddMaterialUsageCommand.ExecuteAsync( null );
+		var usage = _vm.MaterialUsages.Single();
+		_vm.MaterialAmount = 0; // the selected row follows the field
+		_vm.SelectedTabIndex = 0;
+
+		await _vm.SaveCommand.ExecuteAsync( null );
+
+		_service.Verify( s => s.InsertTimeEntryAsync( It.IsAny<TimeEntryModel>() ), Times.Never );
+		_service.Verify( s => s.InsertMaterialUsageAsync( It.IsAny<MaterialUsageModel>() ), Times.Never );
+		Assert.AreEqual( 1, _vm.SelectedTabIndex );
+		Assert.AreSame( usage, _vm.SelectedMaterialUsage );
+		Assert.AreEqual( 1, _warnings.Count );
+		Assert.IsTrue( _vm.HasUnsavedTimeChanges );
 		Assert.IsTrue( _vm.HasUnsavedMaterialChanges );
-		Assert.AreEqual( 1, _vm.MaterialUsages.Count );
-		Assert.AreEqual( 6, _vm.MaterialUsages [ 0 ].Amount );
+	}
+
+	// KAN-430: another project with hours or material that are not saved
+
+	[TestMethod]
+	public void OtherProject_WithoutChanges_DoesNotAsk()
+	{
+		var other = _vm.Projects.Single( p => p.ProjectId == 4 );
+		_vm.AskUnsaved = _ => { Assert.Fail( "Nothing to ask." ); return UnsavedChoice.Cancel; };
+
+		_vm.SelectedProject = other;
+
+		Assert.AreSame( other, _vm.SelectedProject );
+	}
+
+	[TestMethod]
+	public void OtherProject_Cancel_StaysWithTheRows()
+	{
+		var first = _vm.SelectedProject;
+		_vm.AddTimeEntryCommand.Execute( null );
+		_vm.AskUnsaved = _ => UnsavedChoice.Cancel;
+		var raised = new List<string?>();
+		_vm.PropertyChanged += ( _, e ) => raised.Add( e.PropertyName );
+
+		_vm.SelectedProject = _vm.Projects.Single( p => p.ProjectId == 4 );
+
+		Assert.AreSame( first, _vm.SelectedProject );
+		Assert.AreEqual( 1, _vm.TimeEntries.Count, "The new row is still there." );
+		CollectionAssert.Contains( raised, nameof( TimeRegistrationViewModel.SelectedProject ), "The list shows this project again." );
+	}
+
+	[TestMethod]
+	public async Task OtherProject_Discard_SwitchesWithoutSaving()
+	{
+		_vm.AddTimeEntryCommand.Execute( null );
+		_vm.AskUnsaved = _ => UnsavedChoice.Discard;
+		var other = _vm.Projects.Single( p => p.ProjectId == 4 );
+
+		_vm.SelectedProject = other;
+
+		Assert.AreEqual( 0, _vm.TimeEntries.Count, "PR #104 review: the discarded row goes at once, not only after the load." );
+		Assert.AreSame( other, _vm.SelectedProject );
+		Assert.IsFalse( _vm.HasUnsavedChanges );
+		_service.Verify( s => s.InsertTimeEntryAsync( It.IsAny<TimeEntryModel>() ), Times.Never );
+	}
+
+	[TestMethod]
+	public async Task OtherProject_Save_SavesFirstThenSwitches()
+	{
+		var first = _vm.SelectedProject!;
+		_vm.MaterialAmount = 6;
+		await _vm.AddMaterialUsageCommand.ExecuteAsync( null );
+		_vm.AskUnsaved = _ => UnsavedChoice.Save;
+		var other = _vm.Projects.Single( p => p.ProjectId == 4 );
+
+		_vm.SelectedProject = other;
+		await WaitUntilAsync( () => ReferenceEquals( _vm.SelectedProject, other ) );
+
+		_service.Verify( s => s.InsertMaterialUsageAsync( It.Is<MaterialUsageModel>( u => u.ProjectId == first.ProjectId ) ), Times.Once );
+		Assert.IsFalse( _vm.HasUnsavedChanges );
+	}
+
+	[TestMethod]
+	public async Task OtherProject_SaveRefused_StaysWithTheRows()
+	{
+		var first = _vm.SelectedProject;
+		_vm.AddTimeEntryCommand.Execute( null );
+		_vm.SelectedTimeEntry!.EndTime = "08:00";
+		_vm.AskUnsaved = _ => UnsavedChoice.Save;
+
+		_vm.SelectedProject = _vm.Projects.Single( p => p.ProjectId == 4 );
+		await WaitUntilAsync( () => _warnings.Count > 0 );
+		await WaitUntilAsync( () => _vm.IsEditable );
+
+		Assert.AreSame( first, _vm.SelectedProject );
+		Assert.AreEqual( 1, _vm.TimeEntries.Count );
+	}
+
+	/// <summary>PR #104 review: discarded rows must not wait for a load that may fail, or a later save takes them along.</summary>
+	[TestMethod]
+	public async Task Refresh_DiscardAndTheLoadFails_LeavesNothingToSave()
+	{
+		_vm.AddTimeEntryCommand.Execute( null );
+		_service.Setup( s => s.GetTimeEntriesByProjectAsync( It.IsAny<int>(), It.IsAny<CancellationToken>() ) )
+			.ThrowsAsync( new InvalidOperationException( "connection lost" ) );
+		_vm.AskUnsaved = _ => UnsavedChoice.Discard;
+
+		await _vm.RefreshCommand.ExecuteAsync( null ).ContinueWith( _ => { } );
+
+		Assert.AreEqual( 0, _vm.TimeEntries.Count );
+		Assert.IsFalse( _vm.HasUnsavedChanges );
+	}
+
+	/// <summary>PR #104 review: a saved row loses its * and italics at once, also when the rest of the save stops.</summary>
+	[TestMethod]
+	public void SavedRow_LosesItsMarker()
+	{
+		var entry = new TimeEntryModel { State = TimeEntryModel.RecordState.Added };
+		var usage = new MaterialUsageModel { State = MaterialUsageModel.RecordState.Added };
+		var raised = new List<string?>();
+		entry.PropertyChanged += ( _, e ) => raised.Add( "time " + e.PropertyName );
+		usage.PropertyChanged += ( _, e ) => raised.Add( "material " + e.PropertyName );
+
+		entry.State = TimeEntryModel.RecordState.Unchanged;
+		usage.State = MaterialUsageModel.RecordState.Unchanged;
+
+		CollectionAssert.Contains( raised, "time " + nameof( TimeEntryModel.StatusMarker ) );
+		CollectionAssert.Contains( raised, "material " + nameof( MaterialUsageModel.StatusMarker ) );
+		Assert.AreEqual( string.Empty, entry.StatusMarker );
+	}
+
+	[TestMethod]
+	public void Refresh_WithChanges_AsksAndCancelKeepsThem()
+	{
+		_vm.AddTimeEntryCommand.Execute( null );
+		var asked = false;
+		_vm.AskUnsaved = _ => { asked = true; return UnsavedChoice.Cancel; };
+
+		_vm.RefreshCommand.Execute( null );
+
+		Assert.IsTrue( asked );
+		Assert.AreEqual( 1, _vm.TimeEntries.Count );
+		Assert.IsTrue( _vm.HasUnsavedChanges );
 	}
 
 	// PR #100 review
@@ -172,21 +319,24 @@ public class TimeRegistrationLeaveGuardTests
 	}
 
 	[TestMethod]
-	public async Task SaveHours_ThenAnotherProject_ShowsOnlyTheHoursOfThatProject()
+	public async Task OtherProject_WhileSaving_IsRefusedAndTheListStaysWithThisProject()
 	{
 		var first = _vm.SelectedProject!;
 		var reload = new TaskCompletionSource<List<TimeEntryModel>>();
 		_service.Setup( s => s.GetTimeEntriesByProjectAsync( first.ProjectId, CancellationToken.None ) ).Returns( () => reload.Task );
 		_vm.AddTimeEntryCommand.Execute( null );
+		_vm.AskUnsaved = _ => { Assert.Fail( "No question while a save runs." ); return UnsavedChoice.Cancel; };
 
-		var save = _vm.SaveTimeEntriesCommand.ExecuteAsync( null );
+		var save = _vm.SaveCommand.ExecuteAsync( null );
+		await WaitUntilAsync( () => !_vm.IsEditable );
 		_vm.SelectedProject = _vm.Projects.Single( p => p.ProjectId != first.ProjectId );
-		await WaitUntilAsync( () => _vm.TimeEntries.Count == 0 );
+		Assert.AreSame( first, _vm.SelectedProject, "PR #100 review: no other project while the save runs." );
 
 		reload.SetResult( [new TimeEntryModel { ProjectId = first.ProjectId, WorkDate = DateTime.Today, StartTime = "09:00", EndTime = "10:00" }] );
 		await save;
 
-		Assert.AreEqual( 0, _vm.TimeEntries.Count, "The hours of the first project do not show under the second one." );
+		Assert.AreEqual( 1, _vm.TimeEntries.Count );
+		Assert.IsFalse( _vm.HasUnsavedChanges );
 	}
 
 	[TestMethod]

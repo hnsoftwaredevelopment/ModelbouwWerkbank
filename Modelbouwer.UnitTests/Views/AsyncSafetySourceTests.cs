@@ -65,7 +65,7 @@ public class AsyncSafetySourceTests
 		AssertMethodContains( aboutView, "private async void CommitGrid_SelectionChanged", "try" );
 
 		var timeRegistrationView = LoadSource( "Modelbouwer", "Views", "TimeRegistrationView.xaml.cs" );
-		AssertMethodContains( timeRegistrationView, "private async void SaveTimeEntriesButton_Click", "try" );
+		AssertMethodContains( timeRegistrationView, "private async void SaveButton_Click", "try" );
 	}
 
 	[TestMethod]
