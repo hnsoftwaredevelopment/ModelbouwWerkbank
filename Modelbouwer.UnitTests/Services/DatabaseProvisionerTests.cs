@@ -146,6 +146,17 @@ public class DatabaseProvisionerTests
 		Assert.AreEqual( 1, _deleted );
 	}
 
+	/// <summary>PR #101 review: removing the saved logon can fail too; the result still says it was not saved.</summary>
+	[TestMethod]
+	public async Task Run_SavedLogonCannotBeRemoved_StillReportsItAsNotSaved()
+	{
+		_checks.AddRange( [Missing, Incomplete] );
+		_dropFails = new InvalidOperationException( "connection lost" );
+		DatabaseProvisioner.DeleteSettings = () => throw new IOException( "in use" );
+
+		Assert.AreEqual( ProvisionResult.CleanupFailed, await DatabaseProvisioner.RunAsync( Request ),
+			"The installer removes database.dat itself once more for this result." );
+	}
 	[TestMethod]
 	public async Task Run_ConnectionLostAfterTheLogonWasSaved_SaysSo()
 	{

@@ -200,6 +200,11 @@ begin
     ResultCode := -1;
   DeleteFile(RequestFile);
 
+  // 5 and 8: Modelbouwer removed the saved logon itself, so the app does not start on an incomplete database. This setup
+  // only sets up when the file was not there at its start, so it is ours: removed once more in case that failed.
+  if (ResultCode = 5) or (ResultCode = 8) then
+    DeleteFile(ExpandConstant('{commonappdata}\Modelbouwer\database.dat'));
+
   // 0 ready; 6 not created: Modelbouwer saved the logon, the setup window makes the database at the first start.
   // (5, an incomplete database that was already there, only happens on a server this setup did not install.)
   if (ResultCode = 0) or (ResultCode = 6) then
