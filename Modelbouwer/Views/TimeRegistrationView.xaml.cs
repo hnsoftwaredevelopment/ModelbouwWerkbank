@@ -20,7 +20,8 @@ public partial class TimeRegistrationView : UserControl
 			viewModel.SelectProductNode( node );
 	}
 
-	private async void SaveTimeEntriesButton_Click( object sender, RoutedEventArgs e )
+	/// <summary>Both save buttons (KAN-434): the field or grid cell being edited hands over its value first.</summary>
+	private async void SaveButton_Click( object sender, RoutedEventArgs e )
 	{
 		try
 		{
@@ -28,7 +29,7 @@ public partial class TimeRegistrationView : UserControl
 			await Dispatcher.InvokeAsync( () => { }, System.Windows.Threading.DispatcherPriority.Background );
 
 			if ( DataContext is TimeRegistrationViewModel viewModel )
-				await viewModel.SaveTimeEntriesFromViewAsync();
+				await viewModel.SaveFromViewAsync();
 		}
 		catch ( Exception ex )
 		{

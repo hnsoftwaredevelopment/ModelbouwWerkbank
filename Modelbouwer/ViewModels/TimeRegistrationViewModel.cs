@@ -16,7 +16,6 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 	private CancellationTokenSource? _selectedProjectDataCancellationTokenSource;
 	private CultureInfo _displayCulture = CultureInfo.CurrentCulture;
 
-	[ObservableProperty] private ProjectModel? _selectedProject;
 	[ObservableProperty] private ProductModel? _selectedProduct;
 	[ObservableProperty] private WorkTypeModel? _selectedWorktype;
 	[ObservableProperty] private DateTime _selectedWorkDate = DateTime.Today;
@@ -30,8 +29,9 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 	[ObservableProperty] private double _hourRate;
 	[ObservableProperty] private bool _hasUnsavedTimeChanges;
 	[ObservableProperty] private bool _hasUnsavedMaterialChanges;
-	[ObservableProperty] private bool _isSavingTimeEntries;
-	[ObservableProperty] private bool _isSavingMaterialUsages;
+	[ObservableProperty] private bool _isSaving;
+	/// <summary>The open tab: 0 hours, 1 material, 2 costs. A refused save opens the tab of the row that is wrong (KAN-434).</summary>
+	[ObservableProperty] private int _selectedTabIndex;
 	[ObservableProperty] private TimeEntryModel? _selectedTimeEntry;
 	[ObservableProperty] private MaterialUsageModel? _selectedMaterialUsage;
 	[ObservableProperty] private bool _isProductPopupOpen;
@@ -47,9 +47,9 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 	public ObservableCollection<ProjectCostLineModel> CostLines { get; } = [ ];
 
 	public IRelayCommand AddTimeEntryCommand { get; }
-	public IAsyncRelayCommand SaveTimeEntriesCommand { get; }
+	/// <summary>KAN-434: one save for hours and material, from both tabs.</summary>
+	public IAsyncRelayCommand SaveCommand { get; }
 	public IAsyncRelayCommand AddMaterialUsageCommand { get; }
-	public IAsyncRelayCommand SaveMaterialUsagesCommand { get; }
 	public IAsyncRelayCommand RefreshCommand { get; }
 	public IRelayCommand ToggleWorktypePopupCommand { get; }
 	public IRelayCommand ToggleProductPopupCommand { get; }
@@ -80,10 +80,9 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		_categoryService = categoryService;
 
 		AddTimeEntryCommand = new RelayCommand( AddTimeEntry, CanAddTimeEntry );
-		SaveTimeEntriesCommand = new AsyncRelayCommand( SaveTimeEntriesAsync, CanSaveTimeEntries );
+		SaveCommand = new AsyncRelayCommand( SaveAsync, CanSave );
 		AddMaterialUsageCommand = new AsyncRelayCommand( AddMaterialUsageAsync, CanAddMaterialUsage );
-		SaveMaterialUsagesCommand = new AsyncRelayCommand( SaveMaterialUsagesAsync, CanSaveMaterialUsages );
-		RefreshCommand = new AsyncRelayCommand( StartRefreshSelectedProjectDataAsync, () => IsEditable );
+		RefreshCommand = new AsyncRelayCommand( RefreshAsync, () => IsEditable );
 		ToggleWorktypePopupCommand = new RelayCommand( () => IsWorktypePopupOpen = !IsWorktypePopupOpen );
 		ToggleProductPopupCommand = new RelayCommand( () => IsProductPopupOpen = !IsProductPopupOpen );
 		DeleteTimeEntryCommand = new AsyncRelayCommand( DeleteSelectedTimeEntryAsync, () => SelectedTimeEntry != null && IsEditable );
@@ -122,13 +121,11 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 	internal Action<string, string> ShowError { get; set; } =
 		( message, title ) => AppMessageBox.Show( message, title, MessageBoxButton.OK, MessageBoxImage.Error );
 
-	private bool _isSavingBeforeLeaving;
-
 	/// <summary>
-	/// False while hours or material are being saved, also between the two saves of leaving: the lists, the project
-	/// and the commands wait, so nothing is added after the snapshot of a save and lost by its reload (PR #100 review).
+	/// False while hours and material are being saved: the lists, the project and the commands wait, so nothing is
+	/// added after the snapshot of a save and lost by its reload (PR #100 review).
 	/// </summary>
-	public bool IsEditable => !IsSavingTimeEntries && !IsSavingMaterialUsages && !_isSavingBeforeLeaving;
+	public bool IsEditable => !IsSaving;
 
 	private void RaiseEditableChanged()
 	{
@@ -138,6 +135,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		DeleteTimeEntryCommand.NotifyCanExecuteChanged();
 		DeleteMaterialUsageCommand.NotifyCanExecuteChanged();
 		RefreshCommand.NotifyCanExecuteChanged();
+		SaveCommand.NotifyCanExecuteChanged();
 	}
 
 	/// <summary>
@@ -170,37 +168,118 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		}
 	}
 
-	/// <summary>
-	/// Saves the hours, then the material; leaves only when nothing is left unsaved. A database error shows as with
-	/// the save button and keeps the screen; rows saved before it keep their saved state, so a new try does not save
-	/// them twice (PR #100 review).
-	/// </summary>
+	/// <summary>Saves hours and material; leaves only when nothing is left unsaved.</summary>
 	private async Task SaveThenLeaveAsync( Action continueLeaving )
 	{
-		_isSavingBeforeLeaving = true;
-		RaiseEditableChanged();
+		if ( await TrySaveAsync() )
+			continueLeaving();
+	}
+
+	/// <summary>
+	/// Saves hours and material. A database error shows as with the save button and keeps the screen; rows saved before
+	/// it keep their saved state, so a new try does not save them twice (PR #100 review). True when nothing is left
+	/// unsaved.
+	/// </summary>
+	private async Task<bool> TrySaveAsync()
+	{
 		try
 		{
-			if ( HasUnsavedTimeChanges )
-				await SaveTimeEntriesAsync();
-
-			// A refused save of the hours keeps the screen; the material is not saved half
-			if ( !HasUnsavedTimeChanges && HasUnsavedMaterialChanges )
-				await SaveMaterialUsagesAsync();
+			await SaveAsync();
 		}
 		catch ( Exception ex ) when ( ex is not OutOfMemoryException )
 		{
 			ShowError( ex.Message, Lang.ExportGeneralFailedMessageboxTitle );
-			return;
-		}
-		finally
-		{
-			_isSavingBeforeLeaving = false;
-			RaiseEditableChanged();
+			return false;
 		}
 
-		if ( !HasUnsavedChanges )
-			continueLeaving();
+		return !HasUnsavedChanges;
+	}
+	#endregion
+
+	#region Another project or a refresh (KAN-430)
+	private ProjectModel? _selectedProject;
+
+	/// <summary>
+	/// The chosen project. Choosing another one with hours or material that are not saved asks first, as leaving the
+	/// screen does (KAN-430): save (the other project opens once all is saved), discard or stay with this project.
+	/// </summary>
+	public ProjectModel? SelectedProject
+	{
+		get => _selectedProject;
+		set
+		{
+			if ( ReferenceEquals( _selectedProject, value ) )
+				return;
+
+			// No other project while a save runs: its reload belongs to this one (PR #100 review)
+			if ( !IsEditable || ( _selectedProject != null && HasUnsavedChanges && !ConfirmDroppingChanges( () => UseProject( value ) ) ) )
+			{
+				// The list already shows the other project: it gets this one back once the change is handled
+				Later( () => OnPropertyChanged( nameof( SelectedProject ) ) );
+				return;
+			}
+
+			UseProject( value );
+		}
+	}
+
+	/// <summary>Runs an action on the UI thread after the current one, so a list shows a refused choice again; tests run it at once.</summary>
+	internal Action<Action> Later { get; set; } = action =>
+	{
+		if ( Application.Current?.Dispatcher is { } dispatcher )
+			dispatcher.BeginInvoke( action );
+		else
+			action();
+	};
+
+	private void UseProject( ProjectModel? value )
+	{
+		if ( ReferenceEquals( _selectedProject, value ) )
+			return;
+
+		_selectedProject = value;
+		OnPropertyChanged( nameof( SelectedProject ) );
+		OnSelectedProjectChanged( value );
+	}
+
+	/// <summary>Refresh reads both lists again: unsaved hours or material ask first, as with another project (KAN-430).</summary>
+	private Task RefreshAsync()
+	{
+		if ( HasUnsavedChanges && !ConfirmDroppingChanges( () => ObserveBackgroundTask( StartRefreshSelectedProjectDataAsync() ) ) )
+			return Task.CompletedTask;
+
+		return StartRefreshSelectedProjectDataAsync();
+	}
+
+	/// <summary>
+	/// True when the changes may go now (discarded). Save saves first and then runs <paramref name="afterSave"/> itself;
+	/// cancel and a running save stay.
+	/// </summary>
+	private bool ConfirmDroppingChanges( Action afterSave )
+	{
+		if ( !IsEditable )
+			return false;
+
+		switch ( AskUnsaved( Lang.generalUnsavedLeaveQuestion ) )
+		{
+			case UnsavedChoice.Discard:
+				HasUnsavedTimeChanges = false;
+				HasUnsavedMaterialChanges = false;
+				return true;
+
+			case UnsavedChoice.Save:
+				ObserveBackgroundTask( SaveThenAsync( afterSave ) );
+				return false;
+
+			default:
+				return false;
+		}
+	}
+
+	private async Task SaveThenAsync( Action afterSave )
+	{
+		if ( await TrySaveAsync() )
+			afterSave();
 	}
 	#endregion
 
@@ -247,7 +326,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		SelectedWorktype = Worktypes.FirstOrDefault();
 	}
 
-	partial void OnSelectedProjectChanged( ProjectModel? value )
+	private void OnSelectedProjectChanged( ProjectModel? value )
 	{
 		OnPropertyChanged( nameof( IsProjectSelected ) );
 		ObserveBackgroundTask( StartRefreshSelectedProjectDataAsync() );
@@ -289,18 +368,17 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		OnPropertyChanged( nameof( HourRateDisplay ) );
 		RebuildCostLines();
 	}
-	partial void OnHasUnsavedTimeChangesChanged( bool value ) => OnPropertyChanged( nameof( HasUnsavedChanges ) );
-	partial void OnHasUnsavedMaterialChangesChanged( bool value ) => OnPropertyChanged( nameof( HasUnsavedChanges ) );
-	partial void OnIsSavingTimeEntriesChanged( bool value )
+	partial void OnHasUnsavedTimeChangesChanged( bool value )
 	{
-		SaveTimeEntriesCommand.NotifyCanExecuteChanged();
-		RaiseEditableChanged();
+		OnPropertyChanged( nameof( HasUnsavedChanges ) );
+		SaveCommand.NotifyCanExecuteChanged();
 	}
-	partial void OnIsSavingMaterialUsagesChanged( bool value )
+	partial void OnHasUnsavedMaterialChangesChanged( bool value )
 	{
-		SaveMaterialUsagesCommand.NotifyCanExecuteChanged();
-		RaiseEditableChanged();
+		OnPropertyChanged( nameof( HasUnsavedChanges ) );
+		SaveCommand.NotifyCanExecuteChanged();
 	}
+	partial void OnIsSavingChanged( bool value ) => RaiseEditableChanged();
 	partial void OnSelectedTimeEntryChanged( TimeEntryModel? value )
 	{
 		DeleteTimeEntryCommand.NotifyCanExecuteChanged();
@@ -362,14 +440,6 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		RaiseTimeTotals();
 	}
 
-	private async Task LoadMaterialUsageAsync( int projectId, CancellationToken cancellationToken )
-	{
-		var usages = await _timeRegistrationService.GetMaterialUsageByProjectAsync( projectId, cancellationToken );
-		cancellationToken.ThrowIfCancellationRequested();
-
-		ApplyMaterialUsages( usages );
-	}
-
 	private void ApplyMaterialUsages( IEnumerable<MaterialUsageModel> usages )
 	{
 		foreach ( var usage in MaterialUsages )
@@ -406,31 +476,55 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		SortTimeEntries();
 		SelectedTimeEntry = entry;
 		HasUnsavedTimeChanges = true;
-		SaveTimeEntriesCommand.NotifyCanExecuteChanged();
+		SaveCommand.NotifyCanExecuteChanged();
 		RaiseTimeTotals();
 		RebuildCostLines();
 	}
 
-	private async Task SaveTimeEntriesAsync()
+	/// <summary>
+	/// KAN-434: saves hours and material together, all or nothing. Every changed row is checked first; when one is wrong
+	/// nothing is saved, its tab opens with the row selected and the reason shows. Afterwards only the same project is
+	/// read again, never another one chosen in the meantime (PR #100 review).
+	/// </summary>
+	private async Task SaveAsync()
 	{
-		if ( IsSavingTimeEntries )
+		if ( IsSaving )
 			return;
 
-		IsSavingTimeEntries = true;
+		IsSaving = true;
 		try
 		{
-			var changedEntries = TimeEntries
-				.Where( e => e.State != TimeEntryModel.RecordState.Unchanged )
-				.ToList();
+			var changedEntries = TimeEntries.Where( entry => entry.State != TimeEntryModel.RecordState.Unchanged ).ToList();
+			var changedUsages = MaterialUsages.Where( usage => usage.State != MaterialUsageModel.RecordState.Unchanged ).ToList();
 
-			if ( changedEntries.Count == 0 )
+			if ( changedEntries.Count == 0 && changedUsages.Count == 0 )
+			{
+				HasUnsavedTimeChanges = false;
+				HasUnsavedMaterialChanges = false;
 				return;
+			}
 
 			foreach ( var entry in changedEntries )
 			{
 				if ( !TryValidateTimeInput( entry.WorkDate.Date, entry.StartTime, entry.EndTime, entry, out string validationMessage ) )
 				{
+					SelectedTabIndex = 0;
+					SelectedTimeEntry = entry;
 					ShowWarning( validationMessage, Lang.TimeRegistrationTimeRegistrationTitle );
+					return;
+				}
+			}
+
+			foreach ( var usage in changedUsages )
+			{
+				var problem = usage.ProductId <= 0 ? Lang.TimeRegistrationSelectProductWarning
+					: usage.Amount <= 0 ? Lang.TimeRegistrationPositiveAmountWarning
+					: null;
+				if ( problem != null )
+				{
+					SelectedTabIndex = 1;
+					SelectedMaterialUsage = usage;
+					ShowWarning( problem, Lang.TimeRegistrationMaterialRegistrationTitle );
 					return;
 				}
 			}
@@ -444,28 +538,41 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 
 				entry.State = TimeEntryModel.RecordState.Unchanged;
 			}
-
 			HasUnsavedTimeChanges = false;
-			SaveTimeEntriesCommand.NotifyCanExecuteChanged();
-			ProjectHours.RaiseChanged(); // a new forecast for the projects (PR #85 review)
+			if ( changedEntries.Count > 0 )
+				ProjectHours.RaiseChanged(); // a new forecast for the projects (PR #85 review)
 
-			// Only the hours are read again: material that is not saved yet stays as it is (KAN-405). They are shown only
-			// when the same project is still chosen, never under another one (PR #100 review).
+			foreach ( var usage in changedUsages )
+			{
+				if ( usage.State == MaterialUsageModel.RecordState.Added )
+					usage.ProductUsageId = await _timeRegistrationService.InsertMaterialUsageAsync( usage );
+				else if ( usage.State == MaterialUsageModel.RecordState.Modified )
+					await _timeRegistrationService.UpdateMaterialUsageAsync( usage );
+
+				usage.State = MaterialUsageModel.RecordState.Unchanged;
+			}
+			HasUnsavedMaterialChanges = false;
+
 			if ( SelectedProject is { } savedProject )
 			{
 				var timeEntries = await _timeRegistrationService.GetTimeEntriesByProjectAsync( savedProject.ProjectId, CancellationToken.None );
+				var materialUsages = await _timeRegistrationService.GetMaterialUsageByProjectAsync( savedProject.ProjectId, CancellationToken.None );
 				if ( SelectedProject?.ProjectId == savedProject.ProjectId )
+				{
 					ApplyTimeEntries( timeEntries );
+					ApplyMaterialUsages( materialUsages );
+				}
 			}
 			RebuildCostLines();
 		}
 		finally
 		{
-			IsSavingTimeEntries = false;
+			IsSaving = false;
 		}
 	}
 
-	public Task SaveTimeEntriesFromViewAsync() => SaveTimeEntriesAsync();
+	/// <summary>The save buttons, after the grid and the fields have handed over their last edit.</summary>
+	public Task SaveFromViewAsync() => SaveAsync();
 
 	private async Task AddMaterialUsageAsync()
 	{
@@ -491,68 +598,13 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		SortMaterialUsages();
 		SelectedMaterialUsage = usage;
 		HasUnsavedMaterialChanges = true;
-		SaveMaterialUsagesCommand.NotifyCanExecuteChanged();
+		SaveCommand.NotifyCanExecuteChanged();
 		RebuildCostLines();
 	}
 
 	private bool CanAddTimeEntry() => SelectedProject != null && SelectedWorktype != null && IsEditable;
 	private bool CanAddMaterialUsage() => SelectedProject != null && SelectedProduct != null && MaterialAmount > 0 && IsEditable;
-	private bool CanSaveTimeEntries() => HasUnsavedTimeChanges && !IsSavingTimeEntries;
-	private bool CanSaveMaterialUsages() => HasUnsavedMaterialChanges && !IsSavingMaterialUsages;
-
-	private async Task SaveMaterialUsagesAsync()
-	{
-		if ( IsSavingMaterialUsages )
-			return;
-
-		IsSavingMaterialUsages = true;
-		try
-		{
-			var changedUsages = MaterialUsages
-				.Where( usage => usage.State != MaterialUsageModel.RecordState.Unchanged )
-				.ToList();
-
-			if ( changedUsages.Count == 0 )
-				return;
-
-			foreach ( var usage in changedUsages )
-			{
-				if ( usage.ProductId <= 0 )
-				{
-					ShowWarning( Lang.TimeRegistrationSelectProductWarning, Lang.TimeRegistrationMaterialRegistrationTitle );
-					return;
-				}
-
-				if ( usage.Amount <= 0 )
-				{
-					ShowWarning( Lang.TimeRegistrationPositiveAmountWarning, Lang.TimeRegistrationMaterialRegistrationTitle );
-					return;
-				}
-			}
-
-			foreach ( var usage in changedUsages )
-			{
-				if ( usage.State == MaterialUsageModel.RecordState.Added )
-					usage.ProductUsageId = await _timeRegistrationService.InsertMaterialUsageAsync( usage );
-				else if ( usage.State == MaterialUsageModel.RecordState.Modified )
-					await _timeRegistrationService.UpdateMaterialUsageAsync( usage );
-
-				usage.State = MaterialUsageModel.RecordState.Unchanged;
-			}
-
-			HasUnsavedMaterialChanges = false;
-			SaveMaterialUsagesCommand.NotifyCanExecuteChanged();
-
-			if ( SelectedProject != null )
-				await LoadMaterialUsageAsync( SelectedProject.ProjectId, CancellationToken.None );
-
-			RebuildCostLines();
-		}
-		finally
-		{
-			IsSavingMaterialUsages = false;
-		}
-	}
+	private bool CanSave() => HasUnsavedChanges && IsEditable;
 
 	public void SelectWorktype( WorkTypeModel worktype )
 	{
@@ -600,7 +652,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		TimeEntries.Remove( entry );
 		SelectedTimeEntry = TimeEntries.FirstOrDefault();
 		HasUnsavedTimeChanges = TimeEntries.Any( item => item.State != TimeEntryModel.RecordState.Unchanged );
-		SaveTimeEntriesCommand.NotifyCanExecuteChanged();
+		SaveCommand.NotifyCanExecuteChanged();
 		RaiseTimeTotals();
 		RebuildCostLines();
 	}
@@ -626,7 +678,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 		MaterialUsages.Remove( usage );
 		SelectedMaterialUsage = MaterialUsages.FirstOrDefault();
 		HasUnsavedMaterialChanges = MaterialUsages.Any( item => item.State != MaterialUsageModel.RecordState.Unchanged );
-		SaveMaterialUsagesCommand.NotifyCanExecuteChanged();
+		SaveCommand.NotifyCanExecuteChanged();
 		OnPropertyChanged( nameof( MaterialUsageCount ) );
 		RebuildCostLines();
 	}
@@ -718,7 +770,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 			RebuildCostLines();
 		}
 
-		SaveTimeEntriesCommand.NotifyCanExecuteChanged();
+		SaveCommand.NotifyCanExecuteChanged();
 	}
 
 	private void MaterialUsage_PropertyChanged( object? sender, PropertyChangedEventArgs e )
@@ -736,7 +788,7 @@ public partial class TimeRegistrationViewModel : AsyncObservableObject, ILeaveGu
 			RebuildCostLines();
 		}
 
-		SaveMaterialUsagesCommand.NotifyCanExecuteChanged();
+		SaveCommand.NotifyCanExecuteChanged();
 	}
 
 	private void SyncMaterialDetailFields( MaterialUsageModel? usage )

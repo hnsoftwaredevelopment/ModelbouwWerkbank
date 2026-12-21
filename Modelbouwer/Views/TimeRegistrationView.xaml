@@ -7,6 +7,7 @@
              xmlns:helpers="clr-namespace:Modelbouwer.Helpers"
              xmlns:language="clr-namespace:Modelbouwer.Resources.Languages"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:sfgrid="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
              xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
              xmlns:viewmodels="clr-namespace:Modelbouwer.ViewModels"
              d:DataContext="{d:DesignInstance Type=viewmodels:TimeRegistrationViewModel, IsDesignTimeCreatable=False}"
@@ -35,6 +36,15 @@
             <Setter Property="RowHeight" Value="34" />
             <Setter Property="RowSelectionBrush" Value="{DynamicResource App.AccentSoft}" />
             <Setter Property="ShowGroupDropArea" Value="True" />
+        </Style>
+
+        <!-- KAN-435: hours and material that are not saved yet are italic, next to the * in the first column -->
+        <Style x:Key="UnsavedRowStyle" TargetType="sfgrid:VirtualizingCellsControl">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusMarker}" Value="*">
+                    <Setter Property="FontStyle" Value="Italic" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <!-- A figure in the project summary: small label above a large value -->
@@ -173,7 +183,8 @@
 
             <Border Grid.Row="2" Padding="20,8,20,16" Style="{StaticResource App.Card}">
                 <!-- PR #100 review: hours and material stay as they are while a save runs -->
-                <TabControl IsEnabled="{Binding IsEditable}" Style="{StaticResource App.TabControl}">
+                <!-- KAN-434: a refused save opens the tab of the row that is wrong -->
+                <TabControl IsEnabled="{Binding IsEditable}" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" Style="{StaticResource App.TabControl}">
 
                     <!--#region Hours-->
                     <TabItem Header="{x:Static language:Language.TimeRegistrationTimeTabTitle}">
@@ -269,8 +280,8 @@
                                                         ToolTip="{x:Static language:Language.TimeRegistrationTimeDeleteTooltip}">
                                                     <Image Style="{DynamicResource ToolBarDeleteIcon}" />
                                                 </Button>
-                                                <Button x:Name="SaveTimeEntriesButton"
-                                                        Click="SaveTimeEntriesButton_Click"
+                                                <!-- KAN-434: saves hours and material together -->
+                                                <Button Click="SaveButton_Click"
                                                         Style="{DynamicResource ActionBarButtonStyle}"
                                                         ToolTip="{x:Static language:Language.TimeRegistrationTimeSaveTooltip}">
                                                     <Image Style="{DynamicResource ToolBarSaveIcon}" />
@@ -283,6 +294,7 @@
                                                            helpers:GridColumns.Key="TimeEntries"
                                                            ItemsSource="{Binding TimeEntries}"
                                                            SelectedItem="{Binding SelectedTimeEntry, Mode=TwoWay}"
+                                                           RowStyle="{StaticResource UnsavedRowStyle}"
                                                            SelectionMode="Single"
                                                            Style="{StaticResource TimeGrid}">
                                         <syncfusion:SfDataGrid.SortColumnDescriptions>
@@ -386,7 +398,8 @@
                                                         ToolTip="{x:Static language:Language.TimeRegistrationMaterialDeleteTooltip}">
                                                     <Image Style="{DynamicResource ToolBarDeleteIcon}" />
                                                 </Button>
-                                                <Button Command="{Binding SaveMaterialUsagesCommand}"
+                                                <!-- KAN-434: saves hours and material together -->
+                                                <Button Click="SaveButton_Click"
                                                         Style="{DynamicResource ActionBarButtonStyle}"
                                                         ToolTip="{x:Static language:Language.TimeRegistrationMaterialSaveTooltip}">
                                                     <Image Style="{DynamicResource ToolBarSaveIcon}" />
@@ -398,6 +411,7 @@
                                     <syncfusion:SfDataGrid ItemsSource="{Binding MaterialUsages}"
                                                            helpers:GridColumns.Key="TimeMaterialUsages"
                                                            SelectedItem="{Binding SelectedMaterialUsage, Mode=TwoWay}"
+                                                           RowStyle="{StaticResource UnsavedRowStyle}"
                                                            SelectionMode="Single"
                                                            Style="{StaticResource TimeGrid}">
                                         <syncfusion:SfDataGrid.SortColumnDescriptions>

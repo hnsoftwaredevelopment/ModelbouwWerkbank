@@ -39,26 +39,19 @@ public class TimeRegistrationViewModelTests
 		AssertMethodContains( source, "private async Task RefreshSelectedProjectDataAsync( CancellationToken cancellationToken )", "var materialUsagesTask = _timeRegistrationService.GetMaterialUsageByProjectAsync( selectedProject.ProjectId, cancellationToken );" );
 		AssertMethodContains( source, "private async Task RefreshSelectedProjectDataAsync( CancellationToken cancellationToken )", "PerformanceTrace.MeasureAsync(" );
 		AssertMethodContains( source, "private async Task RefreshSelectedProjectDataAsync( CancellationToken cancellationToken )", "Task.WhenAll( timeEntriesTask, materialUsagesTask )" );
-		StringAssert.Contains( source, "GetMaterialUsageByProjectAsync( projectId, cancellationToken )" );
 	}
 
 	[TestMethod]
-	public void TimeRegistrationViewModel_SaveCommandsAreGuardedAgainstParallelExecution()
+	public void TimeRegistrationViewModel_SaveIsGuardedAgainstParallelExecution()
 	{
 		var source = LoadSource( "Modelbouwer", "ViewModels", "TimeRegistrationViewModel.cs" );
 
-		StringAssert.Contains( source, "[ObservableProperty] private bool _isSavingTimeEntries;" );
-		StringAssert.Contains( source, "[ObservableProperty] private bool _isSavingMaterialUsages;" );
-		StringAssert.Contains( source, "SaveTimeEntriesCommand = new AsyncRelayCommand( SaveTimeEntriesAsync, CanSaveTimeEntries );" );
-		StringAssert.Contains( source, "SaveMaterialUsagesCommand = new AsyncRelayCommand( SaveMaterialUsagesAsync, CanSaveMaterialUsages );" );
-		StringAssert.Contains( source, "private bool CanSaveTimeEntries() => HasUnsavedTimeChanges && !IsSavingTimeEntries;" );
-		StringAssert.Contains( source, "private bool CanSaveMaterialUsages() => HasUnsavedMaterialChanges && !IsSavingMaterialUsages;" );
-		AssertMethodContains( source, "private async Task SaveTimeEntriesAsync()", "if ( IsSavingTimeEntries )" );
-		AssertMethodContains( source, "private async Task SaveTimeEntriesAsync()", "IsSavingTimeEntries = true;" );
-		AssertMethodContains( source, "private async Task SaveTimeEntriesAsync()", "finally" );
-		AssertMethodContains( source, "private async Task SaveMaterialUsagesAsync()", "if ( IsSavingMaterialUsages )" );
-		AssertMethodContains( source, "private async Task SaveMaterialUsagesAsync()", "IsSavingMaterialUsages = true;" );
-		AssertMethodContains( source, "private async Task SaveMaterialUsagesAsync()", "finally" );
+		StringAssert.Contains( source, "[ObservableProperty] private bool _isSaving;" );
+		StringAssert.Contains( source, "SaveCommand = new AsyncRelayCommand( SaveAsync, CanSave );" );
+		StringAssert.Contains( source, "private bool CanSave() => HasUnsavedChanges && IsEditable;" );
+		AssertMethodContains( source, "private async Task SaveAsync()", "if ( IsSaving )" );
+		AssertMethodContains( source, "private async Task SaveAsync()", "IsSaving = true;" );
+		AssertMethodContains( source, "private async Task SaveAsync()", "finally" );
 	}
 
 	[TestMethod]

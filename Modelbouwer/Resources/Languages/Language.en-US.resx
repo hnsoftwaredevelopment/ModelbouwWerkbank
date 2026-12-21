@@ -3821,7 +3821,7 @@ In order to be able to add a new time registration, a date and project must firs
     <value>Material registration</value>
   </data>
   <data name="TimeRegistrationMaterialSaveTooltip" xml:space="preserve">
-    <value>Save material</value>
+    <value>Save hours and material</value>
   </data>
   <data name="TimeRegistrationMaterialsPrefix" xml:space="preserve">
     <value>   Materials: </value>
@@ -3884,7 +3884,7 @@ In order to be able to add a new time registration, a date and project must firs
     <value>Time registration</value>
   </data>
   <data name="TimeRegistrationTimeSaveTooltip" xml:space="preserve">
-    <value>Save hours</value>
+    <value>Save hours and material</value>
   </data>
   <data name="TimeRegistrationTimeTabTitle" xml:space="preserve">
     <value>Time registration</value>

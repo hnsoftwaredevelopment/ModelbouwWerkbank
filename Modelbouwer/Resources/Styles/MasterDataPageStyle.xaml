@@ -164,7 +164,8 @@
                                         CornerRadius="{DynamicResource App.Radius.Card}">
                                     <DockPanel>
                                         <DockPanel DockPanel.Dock="Top" Margin="20,18,20,8" LastChildFill="True">
-                                            <Border DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource App.WarningBadge}"
+                                            <!-- KAN-436: in the header of the detail card where the edit happens, larger and in the signal colour -->
+                                            <Border DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource App.UnsavedBadge}"
                                                     Visibility="{Binding HasUnsavedChanges, Converter={StaticResource MdBoolToVisibility}}">
                                                 <TextBlock Text="{x:Static language:Language.MasterDataUnsavedBadge}" />
                                             </Border>
