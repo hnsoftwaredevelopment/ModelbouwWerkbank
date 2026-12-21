@@ -33,7 +33,7 @@
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="MySql.Data" Version="9.7.0" />
+    <PackageReference Include="MySql.Data" Version="26.10.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     <PackageReference Include="Syncfusion.DataGridExcelExport.Wpf" Version="35.2.15" />
     <PackageReference Include="Syncfusion.GridExcelExport.Wpf" Version="35.2.15" />
