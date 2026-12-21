@@ -276,4 +276,21 @@ public class DatabaseSetupViewModelTests
 		Assert.AreEqual( 2, fake.Checks );
 		Assert.AreEqual( "other", fake.Saved.Single().Server );
 	}
+
+	/// <summary>PR #105 review: a test that found the database incomplete is not reused; it may have been repaired since.</summary>
+	[TestMethod]
+	public async Task Start_AfterATestThatFoundItIncomplete_ChecksAgain()
+	{
+		var fake = new Fake { Check = new( ServerCheckProblem.None, DatabaseExists: true, DatabaseComplete: false ) };
+		var vm = fake.Make();
+		vm.UseSecret( "secret" );
+		await vm.TestConnectionCommand.ExecuteAsync( null );
+
+		fake.Check = new( ServerCheckProblem.None, DatabaseExists: true ); // repaired
+		await vm.StartCommand.ExecuteAsync( null );
+
+		Assert.AreEqual( 2, fake.Checks );
+		Assert.AreEqual( 1, fake.Saved.Count );
+		Assert.IsNotNull( vm.Result );
+	}
 }

@@ -161,7 +161,8 @@ public partial class DatabaseSetupViewModel : ObservableObject
 		if ( ReadInput() is not { } input )
 			return;
 
-		var check = _checked != null && _checkedInput == input ? _checked : await CheckAsync( input );
+		// An incomplete result is checked again: the database may have been repaired in the meantime (PR #105 review)
+		var check = _checked is { DatabaseComplete: true } && _checkedInput == input ? _checked : await CheckAsync( input );
 		if ( check is not { Problem: ServerCheckProblem.None, DatabaseComplete: true } )
 			return;
 
