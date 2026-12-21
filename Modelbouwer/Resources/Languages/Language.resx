@@ -5296,4 +5296,10 @@ Starten met {1}: deze database wordt je vaste keuze. Je kunt dat later wijzigen 
   <data name="SetupDatabaseIncomplete" xml:space="preserve">
     <value>Verbonden, maar de database {0} is onvolledig: er ontbreken onderdelen of startgegevens. Laat de database herstellen. Verwijder hem alleen als er nog geen gegevens van jou in staan: verwijderen wist alles wat erin staat.</value>
   </data>
+  <data name="SetupStartupIncomplete" xml:space="preserve">
+    <value>De app kan niet starten: de database {0} op {1} is onvolledig. Er ontbreken onderdelen of startgegevens. Kies hieronder een andere database, of laat deze database herstellen.</value>
+  </data>
+  <data name="StartupDatabaseIncompleteWarning" xml:space="preserve">
+    <value>De database {0} op {1} is onvolledig. Ontbreekt: {2}. De app start toch, maar onderdelen die dit gebruiken kunnen fouten geven.</value>
+  </data>
 </root>

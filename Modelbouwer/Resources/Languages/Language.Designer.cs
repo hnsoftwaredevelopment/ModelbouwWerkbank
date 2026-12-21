@@ -15663,6 +15663,22 @@ namespace Modelbouwer.Resources.Languages {
             }
         }
         /// <summary>
+        ///   Looks up a localized string similar to De app kan niet starten: de database {0} op {1} is onvolledig..
+        /// </summary>
+        public static string SetupStartupIncomplete {
+            get {
+                return ResourceManager.GetString("SetupStartupIncomplete", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to De database {0} op {1} is onvolledig. Ontbreekt: {2}..
+        /// </summary>
+        public static string StartupDatabaseIncompleteWarning {
+            get {
+                return ResourceManager.GetString("StartupDatabaseIncompleteWarning", resourceCulture);
+            }
+        }
+        /// <summary>
         ///   Looks up a localized string similar to Taal.
         /// </summary>
         public static string SetupLanguageLabel {

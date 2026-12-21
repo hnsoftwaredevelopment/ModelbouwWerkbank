@@ -253,7 +253,37 @@ public partial class App : Application
 			return;
 		}
 
-		DBConnect.Use( selection.Connection );
+		// KAN-433: an installed version does not start on an incomplete database
+		var chosen = selection.Connection;
+		var check = await DatabaseStartupCheck.CheckAsync( chosen, DatabaseSelector.IsDevelopmentBuild, useVariables );
+		if ( check.Outcome == StartupDatabaseOutcome.WarnAndStart )
+		{
+			// The message is the only window: closing it must not end the application (PR #83 review)
+			var shutdownMode = ShutdownMode;
+			ShutdownMode = ShutdownMode.OnExplicitShutdown;
+			AppMessageBox.Show(
+				string.Format( Lang.StartupDatabaseIncompleteWarning, DatabaseStartupCheck.DatabaseName( chosen ),
+					chosen.Server, string.Join( ", ", check.Missing ) ),
+				Lang.generalMessageboxWarningTitle, MessageBoxButton.OK, MessageBoxImage.Warning );
+			ShutdownMode = shutdownMode;
+		}
+		else if ( check.Outcome == StartupDatabaseOutcome.AskSetup )
+		{
+			var shutdownMode = ShutdownMode;
+			ShutdownMode = ShutdownMode.OnExplicitShutdown;
+			ThemeService.Apply( AppTheme.Light );
+			var connection = DatabaseSetupWindow.Ask( chosen.Server, DatabaseSelector.IsDevelopmentBuild, databaseIncomplete: true );
+			if ( connection == null )
+			{
+				Shutdown( 0 );
+				return;
+			}
+
+			chosen = connection;
+			ShutdownMode = shutdownMode;
+		}
+
+		DBConnect.Use( chosen );
 
 		try
 		{

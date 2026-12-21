@@ -5296,4 +5296,10 @@ Mit {1} starten: Diese Datenbank wird Ihre feste Auswahl. Sie können das späte
   <data name="SetupDatabaseIncomplete" xml:space="preserve">
     <value>Verbunden, aber die Datenbank {0} ist unvollständig: es fehlen Teile oder Startdaten. Lass die Datenbank reparieren. Lösche sie nur, wenn noch keine Daten von dir darin stehen: das Löschen entfernt alles, was sie enthält.</value>
   </data>
+  <data name="SetupStartupIncomplete" xml:space="preserve">
+    <value>Die App kann nicht starten: Die Datenbank {0} auf {1} ist unvollständig. Es fehlen Teile oder Startdaten. Wähle unten eine andere Datenbank oder lass diese Datenbank reparieren.</value>
+  </data>
+  <data name="StartupDatabaseIncompleteWarning" xml:space="preserve">
+    <value>Die Datenbank {0} auf {1} ist unvollständig. Es fehlt: {2}. Die App startet trotzdem, aber Teile, die dies verwenden, können Fehler zeigen.</value>
+  </data>
 </root>
