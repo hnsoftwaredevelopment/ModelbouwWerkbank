@@ -108,6 +108,21 @@ public static partial class DatabaseCreator
 		return DatabaseCreateResult.Created;
 	}
 
+	/// <summary>
+	/// Removes <paramref name="databaseName"/>. Only for a database that was made in the same run and turned out
+	/// incomplete, so no data of the user is in it (KAN-406, PR #101 review).
+	/// </summary>
+	public static async Task DropAsync( string serverConnectionString, string databaseName, CancellationToken cancellationToken = default )
+	{
+		ArgumentNullException.ThrowIfNull( serverConnectionString );
+		if ( !DatabaseNamePattern().IsMatch( databaseName ) )
+			throw new ArgumentException( "A database name may only hold letters, digits and underscores.", nameof( databaseName ) );
+
+		using var connection = new MySqlConnection( WithoutDatabase( serverConnectionString ) );
+		await connection.OpenAsync( cancellationToken );
+		await ExecuteAsync( connection, $"DROP DATABASE IF EXISTS `{databaseName}`", cancellationToken );
+	}
+
 	internal static async Task SeedAsync( MySqlConnection connection, DatabaseSeed seed, CancellationToken cancellationToken )
 	{
 		using var transaction = await connection.BeginTransactionAsync( cancellationToken );

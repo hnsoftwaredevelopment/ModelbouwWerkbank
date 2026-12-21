@@ -5,4 +5,5 @@
 #include "Modules\Localization.iss"
 #include "Modules\Files.iss"
 #include "Modules\Shortcuts.iss"
+#include "Modules\Database.iss"
 #include "Modules\Prerequisites.iss"

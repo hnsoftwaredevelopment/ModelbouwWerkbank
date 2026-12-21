@@ -238,6 +238,31 @@ public class DatabaseSelectorTests
 		Assert.IsNull( IpHelper.Decode( "not an address" ) );
 	}
 
+	/// <summary>PR #101 review: without a config file (new installs ship none) this pc is used and nothing is written.</summary>
+	[TestMethod]
+	public void ConfigFileMissing_GivesThisPcWithoutWriting()
+	{
+		var path = Path.Combine( Path.GetTempPath(), "mbw-" + Guid.NewGuid().ToString( "N" ), "modelbouwer.config" );
+
+		Assert.AreEqual( "127.0.0.1", IpHelper.ReadConfiguredIP( path ) );
+		Assert.IsFalse( File.Exists( path ) );
+	}
+
+	[TestMethod]
+	public void ConfigFile_IsRead()
+	{
+		var path = Path.Combine( Path.GetTempPath(), "mbw-" + Guid.NewGuid().ToString( "N" ) + ".config" );
+		File.WriteAllText( path, "3924, 2400, 2400, 2412" );
+		try
+		{
+			Assert.AreEqual( "127.0.0.1", IpHelper.ReadConfiguredIP( path ) );
+		}
+		finally
+		{
+			File.Delete( path );
+		}
+	}
+
 	[TestMethod]
 	public void Choice_IsKeptOnThisComputer()
 	{

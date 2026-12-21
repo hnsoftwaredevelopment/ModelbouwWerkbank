@@ -3,7 +3,8 @@
 # - Started by hand (Actions > Release > Run workflow), or automatically when a pull request is merged into master.
 # - On an open pull request the same build runs as a check (tests, publish, installer as artifact), without a release.
 # - Version YY.MM.DD.xxx (Dutch date, sequence number per day from the existing tags), see Tools/Get-ReleaseVersion.ps1.
-# - The Syncfusion license key is not part of the build or the release; each pc keeps its own key.
+# - KAN-432: the Syncfusion license key comes from the repository secret SYNCFUSION_LICENSE_KEY. It is compiled into
+#   the exe (never shipped as a file), and the unit tests check it. A release without the secret fails.
 name: Release
 
 on:
@@ -52,6 +53,9 @@ jobs:
 
       - name: Unit tests
         shell: pwsh
+        env:
+          # Lets LocalKey_IsValidForTheSyncfusionVersionInUse check the key against this Syncfusion version
+          MODELBOUWER_SYNCFUSION_LICENSE_KEY: ${{ secrets.SYNCFUSION_LICENSE_KEY }}
         run: dotnet test Modelbouwer.UnitTests/Modelbouwer.UnitTests.csproj --configuration Release -v:minimal
 
       # KAN-386: the same Inno Setup 7 and Installer/Build-Installer.ps1 as a local installer build.
@@ -91,16 +95,24 @@ jobs:
       # Publishes (Release, win-x64, single file) with the release version, then builds the installer.
       - name: Publish and installer
         shell: pwsh
+        env:
+          # Read by Modelbouwer.csproj as a property (KAN-432); not on the command line, so not in the log
+          EmbedSyncfusionLicenseKey: ${{ secrets.SYNCFUSION_LICENSE_KEY }}
         run: >
           ./Installer/Build-Installer.ps1
           -InnoCompilerPath '${{ steps.inno.outputs.iscc }}'
           -Version '${{ steps.version.outputs.number }}'
           -VersionName '${{ steps.version.outputs.name }}'
 
-      # A local build ships the license file on purpose (KAN-78); a public build never may.
-      - name: Check that no license key is shipped
+      # The key goes into the exe only (KAN-432), never as a file (KAN-387).
+      - name: Check the license key
         shell: pwsh
+        env:
+          HAS_LICENSE_KEY: ${{ secrets.SYNCFUSION_LICENSE_KEY != '' }}
         run: |
+          if ($env:RELEASE -eq 'true' -and $env:HAS_LICENSE_KEY -ne 'true') {
+            throw 'The repository secret SYNCFUSION_LICENSE_KEY is missing; a release would show the Syncfusion trial notice.'
+          }
           if (Get-ChildItem Builds/Publish -Recurse -Filter 'SyncfusionLicense*' -ErrorAction SilentlyContinue) {
             throw 'A Syncfusion license file is in the publish output; it must not go into a public release.'
           }
