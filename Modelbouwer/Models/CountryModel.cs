@@ -2,15 +2,15 @@
 
 public partial class CountryModel : ObservableObject
 {
-	[ObservableProperty] public int _countryCurrencyId;
+	[ObservableProperty] private int _countryCurrencyId;
 
-	[ObservableProperty] public int _countryId;
+	[ObservableProperty] private int _countryId;
 
-	[ObservableProperty] public string? _countryCode;
+	[ObservableProperty] private string? _countryCode;
 
-	[ObservableProperty] public string? _countryCurrencySymbol;
+	[ObservableProperty] private string? _countryCurrencySymbol;
 
-	[ObservableProperty] public string? _countryName;
+	[ObservableProperty] private string? _countryName;
 
 	private CurrencyModel? _defaultCurrency;
 

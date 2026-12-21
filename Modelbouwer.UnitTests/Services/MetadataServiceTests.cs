@@ -210,15 +210,21 @@ public class MetadataServiceTests
 	{
 		var dataService = new ServiceQueryProbe().DataService.Object;
 		var checkedQueries = 0;
-		foreach ( var type in typeof( GenericDataService ).Assembly.GetTypes().Where( t => t.Namespace == "Modelbouwer.Services" && t.IsClass && !t.IsAbstract && t.Name.EndsWith( "Service" ) ) )
+		foreach ( var type in typeof( GenericDataService ).Assembly.GetTypes().Where( t => t.Namespace == "Modelbouwer.Services" && t.IsClass && !t.IsAbstract && t.Name.EndsWith( "Service", StringComparison.Ordinal ) ) )
 		{
 			var constructor = type.GetConstructor( [ typeof( GenericDataService ) ] );
 			object? instance = constructor?.Invoke( [ dataService ] );
-			foreach ( var field in type.GetFields( System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance ).Where( f => f.FieldType == typeof( string ) ) )
+			// KAN-438: the queries are read-only properties now; fields are still read for queries that stay fields
+			const System.Reflection.BindingFlags members = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance;
+			var texts = type.GetFields( members ).Where( f => f.FieldType == typeof( string ) )
+				.Select( f => (IsStatic: f.IsStatic, Read: (Func<object?, object?>) f.GetValue) )
+				.Concat( type.GetProperties( members ).Where( p => p.PropertyType == typeof( string ) && p.CanRead && p.GetIndexParameters().Length == 0 )
+					.Select( p => (IsStatic: p.GetMethod!.IsStatic, Read: (Func<object?, object?>) p.GetValue) ) );
+			foreach ( var text in texts )
 			{
-				if ( !field.IsStatic && instance == null )
+				if ( !text.IsStatic && instance == null )
 					continue;
-				if ( field.GetValue( field.IsStatic ? null : instance ) is not string query || !query.Contains( "SELECT" ) && !query.Contains( "UPDATE" ) && !query.Contains( "INSERT" ) && !query.Contains( "DELETE" ) )
+				if ( text.Read( text.IsStatic ? null : instance ) is not string query || !query.Contains( "SELECT" ) && !query.Contains( "UPDATE" ) && !query.Contains( "INSERT" ) && !query.Contains( "DELETE" ) )
 					continue;
 
 				AssertKeywordsSeparated( query );

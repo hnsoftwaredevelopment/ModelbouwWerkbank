@@ -10,32 +10,32 @@ public class WorkTypeService : IWorkTypeService
 	}
 
 	#region Database query's
-	public string CompleteWorkTypeList = $"" +
+	public string CompleteWorkTypeList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.WorkTypeFieldNameId} AS {DBNames.WorkTypeFieldNameId}, " +
 		$"{DBNames.WorkTypeFieldNameParentId} AS {DBNames.WorkTypeFieldNameParentId}, " +
 		$"{DBNames.WorkTypeFieldNameName} AS {DBNames.WorkTypeFieldNameName}" +
 		$" FROM {DBNames.Database}.{DBNames.WorkTypeTable};";
 
-	public string AddNewWorkTypeQuery =
+	public string AddNewWorkTypeQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.WorkTypeTable} " +
 		$"({DBNames.WorkTypeFieldNameParentId}, {DBNames.WorkTypeFieldNameName}) " +
 		$"VALUES " +
 		$"(@{DBNames.WorkTypeFieldNameParentId}, @{DBNames.WorkTypeFieldNameName});" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateWorkTypeQuery =
+	public string UpdateWorkTypeQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.WorkTypeTable} " +
 		$"SET " +
 		$"{DBNames.WorkTypeFieldNameParentId} = @{DBNames.WorkTypeFieldNameParentId}, " +
 		$"{DBNames.WorkTypeFieldNameName} = @{DBNames.WorkTypeFieldNameName}" +
 		$" WHERE {DBNames.WorkTypeFieldNameId} = @{DBNames.WorkTypeFieldNameId};";
 
-	public string DeleteWorkTypeQuery =
+	public string DeleteWorkTypeQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.WorkTypeTable} " +
 		$"WHERE {DBNames.WorkTypeFieldNameId} = @{DBNames.WorkTypeFieldNameId};";
 
-	public string WorkTypeNameExistsQuery =
+	public string WorkTypeNameExistsQuery { get; } =
 		$"SELECT COUNT(*) " +
 		$"FROM {DBNames.Database}.{DBNames.WorkTypeTable} " +
 		$"WHERE {DBNames.WorkTypeFieldNameName} = @{DBNames.WorkTypeFieldNameName} " +

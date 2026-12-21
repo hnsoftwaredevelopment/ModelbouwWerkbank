@@ -20,7 +20,7 @@ public class EntityPageViewModelTests
 	{
 		var source = LoadSource( "Modelbouwer", "ViewModels", "EntityPageViewModel.cs" );
 
-		StringAssert.Contains( source, "[ObservableProperty] protected bool _isDeleting;" );
+		StringAssert.Contains( source, "[ObservableProperty] private protected bool _isDeleting;" );
 		StringAssert.Contains( source, "new AsyncRelayCommand( DeleteCommandAsync, CanDelete )" );
 		StringAssert.Contains( source, "partial void OnIsDeletingChanged( bool value ) => NotifyDeleteCommandsCanExecuteChanged();" );
 		StringAssert.Contains( source, "private bool CanDelete() => SelectedItem != null && !IsDeleting;" );
@@ -34,8 +34,8 @@ public class EntityPageViewModelTests
 	{
 		var source = LoadSource( "Modelbouwer", "ViewModels", "EntityPageViewModel.cs" );
 
-		StringAssert.Contains( source, "[ObservableProperty] protected bool _isImporting;" );
-		StringAssert.Contains( source, "[ObservableProperty] protected string _importStatus = string.Empty;" );
+		StringAssert.Contains( source, "[ObservableProperty] private protected bool _isImporting;" );
+		StringAssert.Contains( source, "[ObservableProperty] private protected string _importStatus = string.Empty;" );
 	}
 
 	private static string LoadSource( params string [ ] relativeSegments )

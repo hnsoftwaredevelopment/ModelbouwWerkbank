@@ -14,7 +14,7 @@ namespace Modelbouwer.Services
 		public string GetTranslation( string key, params object [ ] args )
 		{
 			var format = GetTranslation(key);
-			return string.Format( format, args );
+			return string.Format( CultureInfo.CurrentCulture, format, args );
 		}
 	}
 }

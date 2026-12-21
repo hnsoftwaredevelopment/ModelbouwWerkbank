@@ -103,7 +103,7 @@ public class DatabaseSelectorTests
 		var selection = await Select( DatabaseChoice.Production, true, Both, DatabaseTarget.Test );
 
 		Assert.IsNull( selection.Connection );
-		Assert.AreEqual( string.Format( Lang.DatabaseNasUnreachable, Nas ), selection.Problem );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.DatabaseNasUnreachable, Nas ), selection.Problem );
 	}
 
 	// ---- KAN-402: the chosen database is gone, the other one can be reached ----
@@ -219,7 +219,7 @@ public class DatabaseSelectorTests
 		var selection = await Select( DatabaseChoice.Automatic, false, Both, DatabaseTarget.Test );
 
 		Assert.IsNull( selection.Connection );
-		Assert.AreEqual( string.Format( Lang.DatabaseNasUnreachable, Nas ), selection.Problem );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.DatabaseNasUnreachable, Nas ), selection.Problem );
 	}
 
 	[TestMethod]

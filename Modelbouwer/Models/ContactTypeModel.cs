@@ -2,9 +2,9 @@
 
 public partial class ContactTypeModel : ObservableObject
 {
-	[ObservableProperty] public string? _contactTypeName;
+	[ObservableProperty] private string? _contactTypeName;
 
-	[ObservableProperty] public int _contactTypeId;
+	[ObservableProperty] private int _contactTypeId;
 
 	// Define the property that you want to use in TLists (for example in the errorList
 	public string? Name => ContactTypeName;

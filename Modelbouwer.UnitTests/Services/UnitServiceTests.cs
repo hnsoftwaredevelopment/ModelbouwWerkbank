@@ -207,7 +207,7 @@ public class UnitServiceTests
 		};
 	}
 
-	private class TestMySqlException : Exception
+	private sealed class TestMySqlException : Exception
 	{
 		public int Number { get; }
 

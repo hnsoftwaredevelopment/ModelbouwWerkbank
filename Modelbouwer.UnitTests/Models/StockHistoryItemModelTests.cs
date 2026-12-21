@@ -54,7 +54,7 @@ public class StockHistoryItemModelTests
 		] ).Single();
 
 		Assert.AreEqual( StockHistoryKind.Correction, item.Kind );
-		Assert.AreEqual( string.Format( Lang.StockHistoryOrderCorrection, "CW0099 (Cornwall)" ), item.Description );
+		Assert.AreEqual( string.Format( System.Globalization.CultureInfo.CurrentCulture, Lang.StockHistoryOrderCorrection, "CW0099 (Cornwall)" ), item.Description );
 	}
 
 	[TestMethod]

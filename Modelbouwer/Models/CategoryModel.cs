@@ -2,13 +2,13 @@
 
 public partial class CategoryModel : ObservableObject
 {
-	[ObservableProperty] public int _categoryId;
+	[ObservableProperty] private int _categoryId;
 
-	[ObservableProperty] public int? _parentId;
+	[ObservableProperty] private int? _parentId;
 
-	[ObservableProperty] public CategoryModel? _parent = null;
+	[ObservableProperty] private CategoryModel? _parent = null;
 
-	[ObservableProperty] public string _categoryName = string.Empty;
+	[ObservableProperty] private string _categoryName = string.Empty;
 
 	public ObservableCollection<CategoryModel> Children { get; set; } = [ ];
 

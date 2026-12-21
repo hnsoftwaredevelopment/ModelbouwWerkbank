@@ -7,7 +7,7 @@ public class CountryService( GenericDataService dataService ) : ICountryService
 	private readonly GenericDataService _dataService = dataService;
 
 	#region Database queries
-	public string CompleteCountryList =
+	public string CompleteCountryList { get; } =
 		$"SELECT " +
 		$"{DBNames.CountryFieldNameId} AS {DBNames.CountryFieldNameId}, " +
 		$"{DBNames.CountryFieldNameCode} AS {DBNames.CountryFieldNameCode}, " +
@@ -16,14 +16,14 @@ public class CountryService( GenericDataService dataService ) : ICountryService
 		$"{DBNames.CountryFieldNameCurrencySymbol} AS {DBNames.CountryFieldNameCurrencySymbol} " +
 		$"FROM {DBNames.Database}.{DBNames.CountryTable};";
 
-	public string AddNewCountryQuery =
+	public string AddNewCountryQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.CountryTable} " +
 		$"({DBNames.CountryFieldNameCode}, {DBNames.CountryFieldNameCurrencyId}, {DBNames.CountryFieldNameCurrencySymbol}, {DBNames.CountryFieldNameName}) " +
 		$"VALUES " +
 		$"(@{DBNames.CountryFieldNameCode}, @{DBNames.CountryFieldNameCurrencyId}, @{DBNames.CountryFieldNameCurrencySymbol}, @{DBNames.CountryFieldNameName});" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateCountryQuery =
+	public string UpdateCountryQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.CountryTable} " +
 		$"SET " +
 		$"{DBNames.CountryFieldNameCode} = @{DBNames.CountryFieldNameCode}, " +
@@ -32,16 +32,16 @@ public class CountryService( GenericDataService dataService ) : ICountryService
 		$"{DBNames.CountryFieldNameName} = @{DBNames.CountryFieldNameName} " +
 		$"WHERE {DBNames.CountryFieldNameId} = @{DBNames.CountryFieldNameId};";
 
-	public string DeleteCountryQuery =
+	public string DeleteCountryQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.CountryTable} " +
 		$"WHERE {DBNames.CountryFieldNameId} = @{DBNames.CountryFieldNameId};";
 
-	public string CountryCodeExistsQuery =
+	public string CountryCodeExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.CountryFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.CountryTable} " +
 		$"WHERE LOWER({DBNames.CountryFieldNameCode}) = LOWER(@{DBNames.CountryFieldNameCode})";
 
-	public string CountryNameExistsQuery =
+	public string CountryNameExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.CountryFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.CountryTable} " +
 		$"WHERE LOWER({DBNames.CountryFieldNameName}) = LOWER(@{DBNames.CountryFieldNameName})";
@@ -64,37 +64,37 @@ public class CountryService( GenericDataService dataService ) : ICountryService
 		}, null, cancellationToken );
 	}
 
-	public Task<int> InsertNewCountryAsync( Dictionary<string, object?> queryParameters ) => InsertNewCountryAsync( queryParameters, CancellationToken.None );
+	public Task<int> InsertNewCountryAsync( Dictionary<string, object?> parameters ) => InsertNewCountryAsync( parameters, CancellationToken.None );
 
-	public async Task<int> InsertNewCountryAsync( Dictionary<string, object?> queryParameters, CancellationToken cancellationToken )
+	public async Task<int> InsertNewCountryAsync( Dictionary<string, object?> parameters, CancellationToken cancellationToken )
 	{
-		Dictionary<string, object> parameters = new()
+		Dictionary<string, object> queryParameters = new()
 		{
-			{ $"@{DBNames.CountryFieldNameCode}", queryParameters[$"@{DBNames.CountryFieldNameCode}"] ?? DBNull.Value },
-			{ $"@{DBNames.CountryFieldNameCurrencyId}", queryParameters[$"@{DBNames.CountryFieldNameCurrencyId}"] ?? DBNull.Value },
-			{ $"@{DBNames.CountryFieldNameCurrencySymbol}", queryParameters[$"@{DBNames.CountryFieldNameCurrencySymbol}"] ?? DBNull.Value },
-			{ $"@{DBNames.CountryFieldNameName}", queryParameters[$"@{DBNames.CountryFieldNameName}"] ?? DBNull.Value }
+			{ $"@{DBNames.CountryFieldNameCode}", parameters[$"@{DBNames.CountryFieldNameCode}"] ?? DBNull.Value },
+			{ $"@{DBNames.CountryFieldNameCurrencyId}", parameters[$"@{DBNames.CountryFieldNameCurrencyId}"] ?? DBNull.Value },
+			{ $"@{DBNames.CountryFieldNameCurrencySymbol}", parameters[$"@{DBNames.CountryFieldNameCurrencySymbol}"] ?? DBNull.Value },
+			{ $"@{DBNames.CountryFieldNameName}", parameters[$"@{DBNames.CountryFieldNameName}"] ?? DBNull.Value }
 		};
 
-		uint newId = await _dataService.ExecuteScalarAsync<uint>( AddNewCountryQuery, parameters, cancellationToken );
+		uint newId = await _dataService.ExecuteScalarAsync<uint>( AddNewCountryQuery, queryParameters, cancellationToken );
 
 		return ( int ) newId;
 	}
 
-	public Task UpdateCountryAsync( Dictionary<string, object?> queryParameters ) => UpdateCountryAsync( queryParameters, CancellationToken.None );
+	public Task UpdateCountryAsync( Dictionary<string, object?> parameters ) => UpdateCountryAsync( parameters, CancellationToken.None );
 
-	public async Task UpdateCountryAsync( Dictionary<string, object?> queryParameters, CancellationToken cancellationToken )
+	public async Task UpdateCountryAsync( Dictionary<string, object?> parameters, CancellationToken cancellationToken )
 	{
-		Dictionary<string, object> parameters = new()
+		Dictionary<string, object> queryParameters = new()
 		{
-			{ $"@{DBNames.CountryFieldNameCode}", queryParameters[$"@{DBNames.CountryFieldNameCode}"] ?? DBNull.Value },
-			{ $"@{DBNames.CountryFieldNameCurrencyId}", queryParameters[$"@{DBNames.CountryFieldNameCurrencyId}"] ?? DBNull.Value },
-			{ $"@{DBNames.CountryFieldNameCurrencySymbol}", queryParameters[$"@{DBNames.CountryFieldNameCurrencySymbol}"] ?? DBNull.Value },
-			{ $"@{DBNames.CountryFieldNameName}", queryParameters[$"@{DBNames.CountryFieldNameName}"] ?? DBNull.Value },
-			{ $"@{DBNames.CountryFieldNameId}", queryParameters[$"@{DBNames.CountryFieldNameId}"] ?? DBNull.Value }
+			{ $"@{DBNames.CountryFieldNameCode}", parameters[$"@{DBNames.CountryFieldNameCode}"] ?? DBNull.Value },
+			{ $"@{DBNames.CountryFieldNameCurrencyId}", parameters[$"@{DBNames.CountryFieldNameCurrencyId}"] ?? DBNull.Value },
+			{ $"@{DBNames.CountryFieldNameCurrencySymbol}", parameters[$"@{DBNames.CountryFieldNameCurrencySymbol}"] ?? DBNull.Value },
+			{ $"@{DBNames.CountryFieldNameName}", parameters[$"@{DBNames.CountryFieldNameName}"] ?? DBNull.Value },
+			{ $"@{DBNames.CountryFieldNameId}", parameters[$"@{DBNames.CountryFieldNameId}"] ?? DBNull.Value }
 		};
 
-		await _dataService.ExecuteScalarAsync<uint>( UpdateCountryQuery, parameters, cancellationToken );
+		await _dataService.ExecuteScalarAsync<uint>( UpdateCountryQuery, queryParameters, cancellationToken );
 	}
 
 	public Task DeleteCountryAsync( int countryId ) => DeleteCountryAsync( countryId, CancellationToken.None );

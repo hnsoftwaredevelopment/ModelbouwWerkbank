@@ -76,7 +76,7 @@ public partial class DatabaseSetupViewModel : ObservableObject
 	private string? startupProblemText;
 
 	private string? DescribeStartupProblem() =>
-		_unreachableServer == null ? null : string.Format( Lang.SetupStartupProblem, _unreachableServer );
+		_unreachableServer == null ? null : string.Format( CultureInfo.CurrentCulture, Lang.SetupStartupProblem, _unreachableServer );
 
 	[ObservableProperty] private DatabaseSetupTexts texts;
 	[ObservableProperty] private SetupLanguageOption selectedLanguage;
@@ -172,7 +172,7 @@ public partial class DatabaseSetupViewModel : ObservableObject
 				if ( made is not { Problem: ServerCheckProblem.None, DatabaseExists: true, DatabaseComplete: true } )
 				{
 					if ( made.Problem == ServerCheckProblem.None )
-						ShowStatus( string.Format( Lang.SetupDatabaseIncomplete, DBNames.Database ), error: true );
+						ShowStatus( string.Format( CultureInfo.CurrentCulture, Lang.SetupDatabaseIncomplete, DBNames.Database ), error: true );
 					else
 						ShowCheck( made );
 					return;
@@ -181,7 +181,7 @@ public partial class DatabaseSetupViewModel : ObservableObject
 		}
 		catch ( Exception ex ) when ( ex is MySqlException or InvalidOperationException or IOException )
 		{
-			ShowStatus( string.Format( Lang.SetupCreateFailed, ex.Message ), error: true );
+			ShowStatus( string.Format( CultureInfo.CurrentCulture, Lang.SetupCreateFailed, ex.Message ), error: true );
 			return;
 		}
 		finally
@@ -195,7 +195,7 @@ public partial class DatabaseSetupViewModel : ObservableObject
 		}
 		catch ( Exception ex ) when ( ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException )
 		{
-			ShowStatus( string.Format( Lang.SetupSaveFailed, ex.Message ), error: true );
+			ShowStatus( string.Format( CultureInfo.CurrentCulture, Lang.SetupSaveFailed, ex.Message ), error: true );
 			return;
 		}
 
@@ -226,7 +226,7 @@ public partial class DatabaseSetupViewModel : ObservableObject
 		switch ( result.Problem )
 		{
 			case ServerCheckProblem.None when result.DatabaseExists && !result.DatabaseComplete:
-				ShowStatus( string.Format( Lang.SetupDatabaseIncomplete, DBNames.Database ), error: true );
+				ShowStatus( string.Format( CultureInfo.CurrentCulture, Lang.SetupDatabaseIncomplete, DBNames.Database ), error: true );
 				break;
 			case ServerCheckProblem.None:
 				ShowStatus( result.DatabaseExists ? Lang.SetupDatabaseExists : Lang.SetupDatabaseMissing, error: false );
@@ -235,10 +235,10 @@ public partial class DatabaseSetupViewModel : ObservableObject
 				ShowStatus( Lang.SetupAccessDenied, error: true );
 				break;
 			case ServerCheckProblem.Unreachable:
-				ShowStatus( string.Format( Lang.SetupServerUnreachable, Server.Trim() ), error: true );
+				ShowStatus( string.Format( CultureInfo.CurrentCulture, Lang.SetupServerUnreachable, Server.Trim() ), error: true );
 				break;
 			default:
-				ShowStatus( string.Format( Lang.SetupConnectionFailed, result.Detail ), error: true );
+				ShowStatus( string.Format( CultureInfo.CurrentCulture, Lang.SetupConnectionFailed, result.Detail ), error: true );
 				break;
 		}
 	}

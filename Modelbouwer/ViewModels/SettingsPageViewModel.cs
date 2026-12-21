@@ -4,6 +4,7 @@ namespace Modelbouwer.ViewModels;
 /// The settings screen. Every setting is saved as soon as it is chosen (KAN-349): theme, region and language when they
 /// change, the hour rate when the field is left and holds a valid amount. There is no save or reload button.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage( "Design", "CA1001:Types that own disposable fields should be disposable", Justification = "A view model made by the DI container: IDisposable would make the container keep every instance until the app closes. The SemaphoreSlim uses no wait handle or timer, so it holds nothing that needs releasing (KAN-438)." )]
 public partial class SettingsPageViewModel : AsyncObservableObject
 {
 	private readonly ISettingsService _settingsService;

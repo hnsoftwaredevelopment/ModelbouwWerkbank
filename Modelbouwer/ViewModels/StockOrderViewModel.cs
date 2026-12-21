@@ -771,7 +771,7 @@ public partial class StockOrderViewModel : AsyncObservableObject, ILeaveGuard
 			{
 				if ( line.Amount < line.Received )
 				{
-					Message( string.Format( Lang.StockOrderAmountBelowReceived, line.Received.ToString( "0.##", CultureInfo.CurrentCulture ) ) );
+					Message( string.Format( CultureInfo.CurrentCulture, Lang.StockOrderAmountBelowReceived, line.Received.ToString( "0.##", CultureInfo.CurrentCulture ) ) );
 					line.Amount = line.Received;
 				}
 				else if ( line.Amount <= 0d )
@@ -1029,7 +1029,7 @@ public partial class StockOrderViewModel : AsyncObservableObject, ILeaveGuard
 			return;
 		}
 
-		if ( !Confirm( string.Format( Lang.StockOrderDeleteOrderConfirm, EditableOrder.OrderNumber, EditableOrder.SupplierName ) ) )
+		if ( !Confirm( string.Format( CultureInfo.CurrentCulture, Lang.StockOrderDeleteOrderConfirm, EditableOrder.OrderNumber, EditableOrder.SupplierName ) ) )
 			return;
 
 		// Fixed before the first await, and the screen is locked while deleting.
@@ -1074,7 +1074,7 @@ public partial class StockOrderViewModel : AsyncObservableObject, ILeaveGuard
 		// Fixed before the dialog: a load of another order can finish while it is open. The action only runs on the
 		// order the user confirmed.
 		int orderId = EditableOrder.Id;
-		if ( !Confirm( string.Format( Lang.StockOrderReopenOrderConfirm, EditableOrder.OrderNumber, EditableOrder.SupplierName ) ) )
+		if ( !Confirm( string.Format( CultureInfo.CurrentCulture, Lang.StockOrderReopenOrderConfirm, EditableOrder.OrderNumber, EditableOrder.SupplierName ) ) )
 			return;
 
 		if ( EditableOrder.Id != orderId || !CanReopenOrder() )
@@ -1122,8 +1122,8 @@ public partial class StockOrderViewModel : AsyncObservableObject, ILeaveGuard
 		int orderId = EditableOrder.Id;
 		int openLines = OrderLines.Count( line => !line.Closed );
 		string message = openLines > 0
-			? string.Format( Lang.StockOrderCloseOrderWithOpenLinesConfirm, EditableOrder.OrderNumber, EditableOrder.SupplierName, openLines )
-			: string.Format( Lang.StockOrderCloseOrderConfirm, EditableOrder.OrderNumber, EditableOrder.SupplierName );
+			? string.Format( CultureInfo.CurrentCulture, Lang.StockOrderCloseOrderWithOpenLinesConfirm, EditableOrder.OrderNumber, EditableOrder.SupplierName, openLines )
+			: string.Format( CultureInfo.CurrentCulture, Lang.StockOrderCloseOrderConfirm, EditableOrder.OrderNumber, EditableOrder.SupplierName );
 		if ( !Confirm( message ) )
 			return;
 

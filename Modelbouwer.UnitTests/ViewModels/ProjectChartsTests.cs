@@ -231,7 +231,7 @@ public class ProjectChartsTests
 
 		var products = declarations.Take( ProjectReportCharts.DeclarationTopProducts ).Select( s => s.ColorKey ).ToList();
 		CollectionAssert.AllItemsAreUnique( products, "Each product has its own theme colour." );
-		Assert.IsTrue( products.All( key => key!.StartsWith( "App.Chart." ) && key != ProjectReportCharts.HoursKey ) );
+		Assert.IsTrue( products.All( key => key!.StartsWith( "App.Chart.", StringComparison.Ordinal ) && key != ProjectReportCharts.HoursKey ) );
 	}
 
 	[TestMethod]

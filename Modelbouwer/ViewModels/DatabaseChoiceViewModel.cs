@@ -27,7 +27,7 @@ public partial class DatabaseChoiceViewModel : ObservableObject
 		_selectedChoice = saved;
 		CurrentText = current == null
 			? string.Empty
-			: string.Format( Lang.DatabaseCurrentConnection, DatabaseSelector.DisplayName( current ) );
+			: string.Format( CultureInfo.CurrentCulture, Lang.DatabaseCurrentConnection, DatabaseSelector.DisplayName( current ) );
 	}
 
 	public bool IsVisible { get; }

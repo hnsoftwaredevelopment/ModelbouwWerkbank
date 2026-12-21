@@ -664,7 +664,9 @@ public class ProductFromUrlTests
 		var client = new Mock<IWebPageClient>();
 		client.Setup( c => c.GetPageAsync( OccreUrl, It.IsAny<CancellationToken>() ) ).ThrowsAsync( new WebPageException( "geweigerd.", HttpStatusCode.TooManyRequests ) );
 		var browser = new Mock<IBrowserPageLoader>();
+#pragma warning disable CA2201 // WebView2 throws exactly this when no browser is installed
 		browser.Setup( b => b.GetPageAsync( OccreUrl, It.IsAny<CancellationToken>() ) ).ThrowsAsync( new System.Runtime.InteropServices.COMException( "geen browser" ) );
+#pragma warning restore CA2201
 		var vm = WindowWithBrowser( client, browser );
 		vm.Url = OccreUrl;
 

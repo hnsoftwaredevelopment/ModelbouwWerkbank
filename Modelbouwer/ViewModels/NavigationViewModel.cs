@@ -10,6 +10,7 @@ namespace Modelbouwer.ViewModels;
 /// The navigation menu on the left (KAN-315): groups that open and close, the active screen marked, and a narrow
 /// mode with icons only. Which groups are open and whether the menu is narrow is kept in the settings.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage( "Design", "CA1001:Types that own disposable fields should be disposable", Justification = "A view model made by the DI container: IDisposable would make the container keep every instance until the app closes. The SemaphoreSlim uses no wait handle or timer, so it holds nothing that needs releasing (KAN-438)." )]
 public class NavigationViewModel : INotifyPropertyChanged
 {
 	internal const string ExpandedGroupsSetting = "NavigationExpandedGroups";
@@ -44,7 +45,9 @@ public class NavigationViewModel : INotifyPropertyChanged
 			if ( _currentView is FrameworkElement { DataContext: ILeaveGuard guard } && !guard.ConfirmLeave( () =>
 				{
 					if ( attempt == _navigationAttempt )
+#pragma warning disable CA2011 // Runs later, after a save; not a recursion
 						CurrentView = value;
+#pragma warning restore CA2011
 				} ) )
 				return;
 

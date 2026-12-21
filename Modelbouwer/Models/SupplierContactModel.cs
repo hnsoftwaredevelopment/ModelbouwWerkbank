@@ -2,9 +2,9 @@
 
 public partial class SupplierContactModel : ObservableObject
 {
-	[ObservableProperty] public int _supplierContactId;
-	[ObservableProperty] public int _supplierId;
-	[ObservableProperty] public int _contactId;
+	[ObservableProperty] private int _supplierContactId;
+	[ObservableProperty] private int _supplierId;
+	[ObservableProperty] private int _contactId;
 
 	private int _contactTypeId;
 	public int ContactTypeId
@@ -19,12 +19,12 @@ public partial class SupplierContactModel : ObservableObject
 			}
 		}
 	}
-	[ObservableProperty] public string? _name;
-	[ObservableProperty] public string? _mail;
-	[ObservableProperty] public string? _phone;
+	[ObservableProperty] private string? _name;
+	[ObservableProperty] private string? _mail;
+	[ObservableProperty] private string? _phone;
 
 	// Lookup voor contacttypes
-	[ObservableProperty] public IReadOnlyList<ContactTypeModel>? _contactTypeList;
+	[ObservableProperty] private IReadOnlyList<ContactTypeModel>? _contactTypeList;
 
 	public string? ContactTypeName => ContactTypeList?.FirstOrDefault( ct => ct.ContactTypeId == ContactTypeId )?.ContactTypeName;
 

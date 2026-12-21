@@ -10,32 +10,32 @@ public class StorageLocationService : IStorageLocationService
 	}
 
 	#region Database query's
-	public string CompleteStorageLocationList = $"" +
+	public string CompleteStorageLocationList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.StorageFieldNameId} AS {DBNames.StorageFieldNameId}, " +
 		$"{DBNames.StorageFieldNameParentId} AS {DBNames.StorageFieldNameParentId}, " +
 		$"{DBNames.StorageFieldNameName} AS {DBNames.StorageFieldNameName}" +
 		$" FROM {DBNames.Database}.{DBNames.StorageTable};";
 
-	public string AddNewStorageLocationQuery =
+	public string AddNewStorageLocationQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.StorageTable} " +
 		$"({DBNames.StorageFieldNameParentId}, {DBNames.StorageFieldNameName}) " +
 		$"VALUES " +
 		$"(@{DBNames.StorageFieldNameParentId}, @{DBNames.StorageFieldNameName});" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateStorageLocationQuery =
+	public string UpdateStorageLocationQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.StorageTable} " +
 		$"SET " +
 		$"{DBNames.StorageFieldNameParentId} = @{DBNames.StorageFieldNameParentId}, " +
 		$"{DBNames.StorageFieldNameName} = @{DBNames.StorageFieldNameName}" +
 		$" WHERE {DBNames.StorageFieldNameId} = @{DBNames.StorageFieldNameId};";
 
-	public string DeleteStorageLocationQuery =
+	public string DeleteStorageLocationQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.StorageTable} " +
 		$"WHERE {DBNames.StorageFieldNameId} = @{DBNames.StorageFieldNameId};";
 
-	public string StorageNameExistsQuery =
+	public string StorageNameExistsQuery { get; } =
 		$"SELECT COUNT(*) " +
 		$"FROM {DBNames.Database}.{DBNames.StorageTable} " +
 		$"WHERE {DBNames.StorageFieldNameName} = @{DBNames.StorageFieldNameName} " +

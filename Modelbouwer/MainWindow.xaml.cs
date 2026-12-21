@@ -48,7 +48,7 @@ public partial class MainWindow : Window
 		if ( database.Target != DatabaseTarget.Test )
 			return;
 
-		DatabaseBannerText.Text = string.Format( Lang.DatabaseTestBanner, database.Server );
+		DatabaseBannerText.Text = string.Format( CultureInfo.CurrentCulture, Lang.DatabaseTestBanner, database.Server );
 		DatabaseSwitchButton.Content = Lang.DatabaseSwitchToProduction;
 		DatabaseBanner.Visibility = Visibility.Visible;
 

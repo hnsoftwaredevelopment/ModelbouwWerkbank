@@ -105,8 +105,8 @@ public class AppMessageBoxTests
 		var start = source.IndexOf( "protected override async void OnStartup", StringComparison.Ordinal );
 		var body = source.Substring( start, source.IndexOf( "protected override async void OnExit", StringComparison.Ordinal ) - start );
 
-		var messages = System.Text.RegularExpressions.Regex.Matches( body, @"AppMessageBox\.Show\(" ).Count;
-		var explicitShutdowns = System.Text.RegularExpressions.Regex.Matches( body, @"ShutdownMode = ShutdownMode\.OnExplicitShutdown;\s*(//[^\n]*)?\s*AppMessageBox\.Show\(" ).Count;
+		var messages = System.Text.RegularExpressions.Regex.Count( body, @"AppMessageBox\.Show\(" );
+		var explicitShutdowns = System.Text.RegularExpressions.Regex.Count( body, @"ShutdownMode = ShutdownMode\.OnExplicitShutdown;\s*(//[^\n]*)?\s*AppMessageBox\.Show\(" );
 		Assert.AreEqual( messages, explicitShutdowns, "Every start-up message first switches to explicit shutdown." );
 	}
 

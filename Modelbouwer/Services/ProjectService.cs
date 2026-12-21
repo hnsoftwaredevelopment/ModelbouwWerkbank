@@ -10,7 +10,7 @@ public class ProjectService : IProjectService
 	}
 
 	#region Database query's
-	public string CompleteProjectList = $"" +
+	public string CompleteProjectList { get; } = $"" +
 		$"SELECT " +
 		$"{ DBNames.ProjectFieldNameId} AS {DBNames.ProjectFieldNameId}, " +
 		$"{ DBNames.ProjectFieldNameCode}, " +
@@ -24,7 +24,7 @@ public class ProjectService : IProjectService
 		$"{ DBNames.ProjectFieldNameMemo}" +
 		$" FROM {DBNames.Database}.{DBNames.ProjectTable};";
 
-	public string AddNewProjectQuery =
+	public string AddNewProjectQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.ProjectTable} " +
 		$"( {DBNames.ProjectFieldNameName}, " +
 		$"{DBNames.ProjectFieldNameName}, " +
@@ -48,7 +48,7 @@ public class ProjectService : IProjectService
 		$"@{DBNames.ProjectFieldNameMemo} )" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateProjectQuery =
+	public string UpdateProjectQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.ProjectTable} " +
 		$"SET " +
 		$"{DBNames.ProjectFieldNameName} = @{DBNames.ProjectFieldNameName}, " +
@@ -62,30 +62,30 @@ public class ProjectService : IProjectService
 		$"{DBNames.ProjectFieldNameMemo} = @{DBNames.ProjectFieldNameMemo} " +
 		$"WHERE {DBNames.ProjectFieldNameId} = @{DBNames.ProjectFieldNameId};";
 
-	public string DeleteProjectQuery =
+	public string DeleteProjectQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.ProjectTable} " +
 		$"WHERE {DBNames.ProjectFieldNameId} = @{DBNames.ProjectFieldNameId};";
 
-	public string ProjectNameExistsQuery =
+	public string ProjectNameExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.ProjectFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.ProjectTable} " +
 		$"WHERE LOWER({DBNames.ProjectFieldNameName}) = LOWER(@{DBNames.ProjectFieldNameName})";
 
-	public string LastWorkDateOnProjectQuery =
+	public string LastWorkDateOnProjectQuery { get; } =
 		$"SELECT MAX( {DBNames.TimeFieldNameWorkDate} ) " +
 		$"FROM {DBNames.Database}.{DBNames.TimeTable} WHERE {DBNames.TimeFieldNameProjectId} =  @{DBNames.TimeFieldNameProjectId};";
 
-	public string FirstWorkDateAndHourTotalsOnProjectQueryWithProjectId =
+	public string FirstWorkDateAndHourTotalsOnProjectQueryWithProjectId { get; } =
 		$"SELECT MIN( {DBNames.TimeViewFieldNameWorkDate} ) AS StartDate, " +
 		$"IFNULL(SUM({DBNames.TimeViewFieldNameElapsedMinutes}), 0) / 60 AS TotalHours " +
 		$"FROM {DBNames.Database}.{DBNames.TimeView} " +
 		$"WHERE {DBNames.TimeViewFieldNameProjectId} =  @{DBNames.TimeViewFieldNameProjectId};";
 
-	public string HoursPerProjectQuery =
+	public string HoursPerProjectQuery { get; } =
 		$"SELECT {DBNames.TimeViewFieldNameProjectId} AS ProjectId, IFNULL(SUM({DBNames.TimeViewFieldNameElapsedMinutes}), 0) / 60 AS TotalHours " +
 		$"FROM {DBNames.Database}.{DBNames.TimeView} GROUP BY {DBNames.TimeViewFieldNameProjectId};";
 
-	public string GetProjectExpectedEndDateQuery = $"CALL {DBNames.Database}.{DBNames.SPProjectExpectedEndDate}(@ProjectId);";
+	public string GetProjectExpectedEndDateQuery { get; } = $"CALL {DBNames.Database}.{DBNames.SPProjectExpectedEndDate}(@ProjectId);";
 	#endregion
 
 	public Task<List<ProjectModel>> GetAllProjectsAsync() => GetAllProjectsAsync( CancellationToken.None );

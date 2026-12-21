@@ -10,32 +10,32 @@ public class CategoryService : ICategoryService
 	}
 
 	#region Database query's
-	public string CompleteCategoryList = $"" +
+	public string CompleteCategoryList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.CategoryFieldNameId} AS {DBNames.CategoryFieldNameId}, " +
 		$"{DBNames.CategoryFieldNameParentId} AS {DBNames.CategoryFieldNameParentId}, " +
 		$"{DBNames.CategoryFieldNameName} AS {DBNames.CategoryFieldNameName}" +
 		$" FROM {DBNames.Database}.{DBNames.CategoryTable};";
 
-	public string AddNewCategoryQuery =
+	public string AddNewCategoryQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.CategoryTable} " +
 		$"({DBNames.CategoryFieldNameParentId}, {DBNames.CategoryFieldNameName}) " +
 		$"VALUES " +
 		$"(@{DBNames.CategoryFieldNameParentId}, @{DBNames.CategoryFieldNameName});" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateCategoryQuery =
+	public string UpdateCategoryQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.CategoryTable} " +
 		$"SET " +
 		$"{DBNames.CategoryFieldNameParentId} = @{DBNames.CategoryFieldNameParentId}, " +
 		$"{DBNames.CategoryFieldNameName} = @{DBNames.CategoryFieldNameName}" +
 		$" WHERE {DBNames.CategoryFieldNameId} = @{DBNames.CategoryFieldNameId};";
 
-	public string DeleteCategoryQuery =
+	public string DeleteCategoryQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.CategoryTable} " +
 		$"WHERE {DBNames.CategoryFieldNameId} = @{DBNames.CategoryFieldNameId};";
 
-	public string CategoryNameExistsQuery =
+	public string CategoryNameExistsQuery { get; } =
 		$"SELECT COUNT(*) " +
 		$"FROM {DBNames.Database}.{DBNames.CategoryTable} " +
 		$"WHERE {DBNames.CategoryFieldNameName} = @{DBNames.CategoryFieldNameName} " +

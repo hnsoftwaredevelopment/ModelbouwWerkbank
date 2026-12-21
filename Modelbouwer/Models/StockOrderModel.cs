@@ -28,7 +28,7 @@ public partial class StockOrderModel : ObservableObject
 		? Lang.OrderSelectorClosed
 		: OpenLineCount == 1
 			? Lang.OrderSelectorOneLineOpen
-			: string.Format( Lang.OrderSelectorLinesOpen, OpenLineCount );
+			: string.Format( CultureInfo.CurrentCulture, Lang.OrderSelectorLinesOpen, OpenLineCount );
 
 	partial void OnClosedChanged( bool value ) => OnPropertyChanged( nameof( OpenLinesText ) );
 

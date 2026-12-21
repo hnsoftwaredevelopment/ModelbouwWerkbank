@@ -140,7 +140,7 @@ public partial class ColumnChooserViewModel : ObservableObject
 		var view = new GridNamedView { Name = name, Layout = BuildLayout() };
 		if ( WorkingSettings.FindView( name ) is { } existing )
 		{
-			if ( !Confirm( string.Format( Lang.ColumnChooserOverwriteView, existing.Name ) ) )
+			if ( !Confirm( string.Format( CultureInfo.CurrentCulture, Lang.ColumnChooserOverwriteView, existing.Name ) ) )
 				return;
 
 			view = new GridNamedView { Name = existing.Name, Layout = view.Layout };
@@ -164,7 +164,7 @@ public partial class ColumnChooserViewModel : ObservableObject
 	private void DeleteView()
 	{
 		if ( WorkingSettings.FindView( SelectedView ) is not { } view
-			|| !Confirm( string.Format( Lang.ColumnChooserDeleteView, view.Name ) ) )
+			|| !Confirm( string.Format( CultureInfo.CurrentCulture, Lang.ColumnChooserDeleteView, view.Name ) ) )
 			return;
 
 		WorkingSettings.Views.Remove( view );

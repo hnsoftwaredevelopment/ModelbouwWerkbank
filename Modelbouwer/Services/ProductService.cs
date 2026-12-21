@@ -10,7 +10,7 @@ public class ProductService : IProductService
 	}
 
 	#region Database query's
-	public string CompleteProductList = $"" +
+	public string CompleteProductList { get; } = $"" +
 		$"SELECT " +
 		$"{ DBNames.ProductFieldNameBrandId}, " +
 		$"{ DBNames.ProductFieldNameCategoryId}, " +
@@ -30,26 +30,26 @@ public class ProductService : IProductService
 		$"{ DBNames.ProductFieldNameUnitId}" +
 		$" FROM {DBNames.Database}.{DBNames.ProductTable};";
 
-	public string CompleteBrandList = $"" +
+	public string CompleteBrandList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.BrandFieldNameId} AS {DBNames.BrandFieldNameId}, " +
 		$"{DBNames.BrandFieldNameName} AS {DBNames.BrandFieldNameName}" +
 		$" FROM {DBNames.Database}.{DBNames.BrandTable};";
 
-	public string CompleteUnitList = $"" +
+	public string CompleteUnitList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.UnitFieldNameUnitId} AS {DBNames.UnitFieldNameUnitId}, " +
 		$"{DBNames.UnitFieldNameUnitName} AS {DBNames.UnitFieldNameUnitName}" +
 		$" FROM {DBNames.Database}.{DBNames.UnitTable};";
 
-	public string CompleteCategoryList = $"" +
+	public string CompleteCategoryList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.CategoryFieldNameId} AS {DBNames.CategoryFieldNameId}, " +
 		$"{DBNames.CategoryFieldNameParentId} AS {DBNames.CategoryFieldNameParentId}, " +
 		$"{DBNames.CategoryFieldNameName} AS {DBNames.CategoryFieldNameName}" +
 		$" FROM {DBNames.Database}.{DBNames.CategoryTable};";
 
-	public string AddNewProductQuery =
+	public string AddNewProductQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.ProductTable} ( " +
 		$"{ DBNames.ProductFieldNameBrandId}, " +
 		$"{ DBNames.ProductFieldNameCategoryId}, " +
@@ -84,7 +84,7 @@ public class ProductService : IProductService
 		$"@{ DBNames.ProductFieldNameUnitId} " +
 		$"); { DBNames.SqlSelectLastId};";
 
-	public string UpdateProductQuery =
+	public string UpdateProductQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.ProductTable} " +
 		$"SET " +
 		$"{DBNames.ProductFieldNameBrandId} = @{DBNames.ProductFieldNameBrandId}, " +
@@ -104,11 +104,11 @@ public class ProductService : IProductService
 		$"{DBNames.ProductFieldNameUnitId} = @{DBNames.ProductFieldNameUnitId} " +
 		$"WHERE {DBNames.ProductFieldNameId} = @{DBNames.ProductFieldNameId};";
 
-	public string DeleteProductQuery =
+	public string DeleteProductQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.ProductTable} " +
 		$"WHERE {DBNames.ProductFieldNameId} = @{DBNames.ProductFieldNameId};";
 
-	public string ProductNameExistsQuery =
+	public string ProductNameExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.ProductFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.ProductTable} " +
 		$"WHERE LOWER({DBNames.ProductFieldNameName}) = LOWER(@{DBNames.ProductFieldNameName})";

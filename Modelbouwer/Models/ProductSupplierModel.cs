@@ -2,29 +2,29 @@
 
 public partial class ProductSupplierModel : ObservableObject
 {
-	[ObservableProperty] public int _productSupplierId;
+	[ObservableProperty] private int _productSupplierId;
 
-	[ObservableProperty] public int _productId;
+	[ObservableProperty] private int _productId;
 
-	[ObservableProperty] public int _supplierId;
+	[ObservableProperty] private int _supplierId;
 
-	[ObservableProperty] public int _currencyId;
+	[ObservableProperty] private int _currencyId;
 
-	[ObservableProperty] public string? _supplierName;
+	[ObservableProperty] private string? _supplierName;
 
-	[ObservableProperty] public string? _productNumber;
+	[ObservableProperty] private string? _productNumber;
 
-	[ObservableProperty] public string? _productName;
+	[ObservableProperty] private string? _productName;
 
-	[ObservableProperty] public double _price;
+	[ObservableProperty] private double _price;
 
-	[ObservableProperty] public string? _uRL;
+	[ObservableProperty] private string? _uRL;
 
-	[ObservableProperty] public bool? _defaultSupplier;
+	[ObservableProperty] private bool? _defaultSupplier;
 
-	[ObservableProperty] public bool? _defaultSupplierCheck;
+	[ObservableProperty] private bool? _defaultSupplierCheck;
 
-	[ObservableProperty] public string? _currencySymbol;
+	[ObservableProperty] private string? _currencySymbol;
 
 	// Define the property that you want to use in TLists (for example in the errorList
 	public string? Name => ProductName;

@@ -86,7 +86,7 @@ public sealed class StockHistoryItemModel
 
 		// Corrections linked to an order line were written by orders before KAN-100.
 		return entry.SupplyOrderLineId.HasValue
-			? (StockHistoryKind.Correction, Lang.StockHistoryKindCorrection, string.Format( Lang.StockHistoryOrderCorrection, order ))
+			? (StockHistoryKind.Correction, Lang.StockHistoryKindCorrection, string.Format( CultureInfo.CurrentCulture, Lang.StockHistoryOrderCorrection, order ))
 			: (StockHistoryKind.Correction, Lang.StockHistoryKindCorrection, string.Empty);
 	}
 }

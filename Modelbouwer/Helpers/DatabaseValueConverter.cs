@@ -53,7 +53,7 @@ public static class DatabaseValueConverter
 	public static DateOnly GetDateOnly( object value ) =>
 		value == null || value == DBNull.Value
 			? DateOnly.MinValue
-			: DateOnly.FromDateTime( Convert.ToDateTime( value ) );
+			: DateOnly.FromDateTime( Convert.ToDateTime( value, CultureInfo.InvariantCulture ) );
 
 	/// <summary>
 	/// A date that may be empty: database NULL stays null instead of 01-01-0001 (CodeRabbit, PR #94). A stored
@@ -64,28 +64,28 @@ public static class DatabaseValueConverter
 		if ( value == null || value == DBNull.Value )
 			return null;
 
-		var date = DateOnly.FromDateTime( Convert.ToDateTime( value ) );
+		var date = DateOnly.FromDateTime( Convert.ToDateTime( value, CultureInfo.InvariantCulture ) );
 		return date == DateOnly.MinValue ? null : date;
 	}
 
 	public static TimeOnly GetTimeOnly( object value ) =>
 		value == null || value == DBNull.Value
 		? TimeOnly.MinValue
-		: TimeOnly.FromDateTime( Convert.ToDateTime( value ) );
+		: TimeOnly.FromDateTime( Convert.ToDateTime( value, CultureInfo.InvariantCulture ) );
 
 	public static int GetInt( object value ) =>
-		value == null || value == DBNull.Value ? 0 : Convert.ToInt32( value );
+		value == null || value == DBNull.Value ? 0 : Convert.ToInt32( value, CultureInfo.InvariantCulture );
 
 	public static double GetDouble( object value ) =>
-		value == null || value == DBNull.Value ? 0.0 : Convert.ToDouble( value );
+		value == null || value == DBNull.Value ? 0.0 : Convert.ToDouble( value, CultureInfo.InvariantCulture );
 
 	public static decimal GetDecimal( object value ) =>
-	value == null || value == DBNull.Value ? 0.000000M : Convert.ToDecimal( value );
+	value == null || value == DBNull.Value ? 0.000000M : Convert.ToDecimal( value, CultureInfo.InvariantCulture );
 
 
 	public static float GetFloat( object value ) =>
-		value == null || value == DBNull.Value ? 0.0f : Convert.ToSingle( value );
+		value == null || value == DBNull.Value ? 0.0f : Convert.ToSingle( value, CultureInfo.InvariantCulture );
 
 	public static sbyte GetSByte( object value ) =>
-		value == null || value == DBNull.Value ? ( sbyte ) 0 : Convert.ToSByte( value );
+		value == null || value == DBNull.Value ? ( sbyte ) 0 : Convert.ToSByte( value, CultureInfo.InvariantCulture );
 }

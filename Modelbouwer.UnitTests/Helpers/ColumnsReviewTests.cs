@@ -12,7 +12,7 @@ public class ColumnsReviewTests
 		// 10 days since the start, 20 of 100 hours done: 2 hours a day, 80 hours to go = 40 days
 		var expected = ProjectForecast.ExpectedEndDate( DateOnly.FromDateTime( Now.AddDays( -10 ) ), 100, 20, Now );
 
-		Assert.AreEqual( Now.AddDays( 40 ), expected );
+		Assert.AreEqual( expected, Now.AddDays( 40 ) );
 	}
 
 	[TestMethod]

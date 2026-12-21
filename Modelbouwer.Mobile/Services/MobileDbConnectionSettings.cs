@@ -71,7 +71,7 @@ public sealed class MobileDbConnectionSettings
 	{
 		var parts = encoded
 			.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-			.Select(value => ((int.Parse(value) / 2) - 1200) / 6)
+			.Select(value => ((int.Parse(value, System.Globalization.CultureInfo.InvariantCulture) / 2) - 1200) / 6)
 			.ToArray();
 
 		if ( parts.Length != 4 )

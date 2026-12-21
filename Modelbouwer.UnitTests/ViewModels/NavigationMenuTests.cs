@@ -38,7 +38,7 @@ public class NavigationMenuTests
 		Assert.IsFalse( Group( vm, "Projects" ).IsGroup );
 
 		var all = vm.NavigationItems.Concat( vm.FooterItems ).SelectMany( i => i.IsGroup ? i.SubItems!.Prepend( i ) : [ i ] ).ToList();
-		Assert.IsTrue( all.All( i => !string.IsNullOrWhiteSpace( i.NavigationItem ) && i.IconKey.StartsWith( "NavIcon." ) ) );
+		Assert.IsTrue( all.All( i => !string.IsNullOrWhiteSpace( i.NavigationItem ) && i.IconKey.StartsWith( "NavIcon.", StringComparison.Ordinal ) ) );
 		Assert.IsTrue( all.Where( i => !i.IsGroup ).All( i => i.Command != null && i.ViewType != null ) );
 	}
 

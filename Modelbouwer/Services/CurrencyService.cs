@@ -15,7 +15,7 @@ public class CurrencyService : ICurrencyService
 	}
 
 	#region Database query's
-	public string CompleteCurrencyList = $"" +
+	public string CompleteCurrencyList { get; } = $"" +
 		$"SELECT " +
 		$"{DBNames.CurrencyFieldNameId} AS {DBNames.CurrencyFieldNameId}, " +
 		$"{DBNames.CurrencyFieldNameCode} AS {DBNames.CurrencyFieldNameCode}, " +
@@ -24,14 +24,14 @@ public class CurrencyService : ICurrencyService
 		$"{DBNames.CurrencyFieldNameRate} AS {DBNames.CurrencyFieldNameRate}" +
 		$" FROM {DBNames.Database}.{DBNames.CurrencyTable};";
 
-	public string AddNewCurrencyQuery =
+	public string AddNewCurrencyQuery { get; } =
 		$"INSERT INTO {DBNames.Database}.{DBNames.CurrencyTable} " +
 		$"({DBNames.CurrencyFieldNameCode}, {DBNames.CurrencyFieldNameSymbol}, {DBNames.CurrencyFieldNameName}, {DBNames.CurrencyFieldNameRate}) " +
 		$"VALUES " +
 		$"(@{DBNames.CurrencyFieldNameCode}, @{DBNames.CurrencyFieldNameSymbol}, @{DBNames.CurrencyFieldNameName}, @{DBNames.CurrencyFieldNameRate});" +
 		$"{DBNames.SqlSelectLastId}";
 
-	public string UpdateCurrencyQuery =
+	public string UpdateCurrencyQuery { get; } =
 		$"UPDATE {DBNames.Database}.{DBNames.CurrencyTable} " +
 		$"SET " +
 		$"{DBNames.CurrencyFieldNameCode} = @{DBNames.CurrencyFieldNameCode}, " +
@@ -40,16 +40,16 @@ public class CurrencyService : ICurrencyService
 		$"{DBNames.CurrencyFieldNameRate} = @{DBNames.CurrencyFieldNameRate} " +
 		$"WHERE {DBNames.CurrencyFieldNameId} = @{DBNames.CurrencyFieldNameId};";
 
-	public string DeleteCurrencyQuery =
+	public string DeleteCurrencyQuery { get; } =
 		$"DELETE FROM {DBNames.Database}.{DBNames.CurrencyTable} " +
 		$"WHERE {DBNames.CurrencyFieldNameId} = @{DBNames.CurrencyFieldNameId};";
 
-	public string CurrencyCodeExistsQuery =
+	public string CurrencyCodeExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.CurrencyFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.CurrencyTable} " +
 		$"WHERE LOWER({DBNames.CurrencyFieldNameCode}) = LOWER(@{DBNames.CurrencyFieldNameCode})";
 
-	public string CurrencyNameExistsQuery =
+	public string CurrencyNameExistsQuery { get; } =
 		$"SELECT COUNT({DBNames.CurrencyFieldNameId}) " +
 		$"FROM {DBNames.Database}.{DBNames.CurrencyTable} " +
 		$"WHERE LOWER({DBNames.CurrencyFieldNameName}) = LOWER(@{DBNames.CurrencyFieldNameName})";

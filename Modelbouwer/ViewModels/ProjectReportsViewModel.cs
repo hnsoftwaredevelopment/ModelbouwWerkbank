@@ -4,6 +4,7 @@ using Syncfusion.UI.Xaml.Charts;
 
 namespace Modelbouwer.ViewModels;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage( "Design", "CA1001:Types that own disposable fields should be disposable", Justification = "A view model made by the DI container: IDisposable would make the container keep every instance until the app closes. The CancellationTokenSource uses no wait handle or timer, so it holds nothing that needs releasing (KAN-438)." )]
 public partial class ProjectReportsViewModel : AsyncObservableObject
 {
 	private readonly IProjectService _projectService;

@@ -31,10 +31,10 @@ public class IpHelper
 			foreach ( string line in lines )
 			{
 				string[] data = line.Split(", ");
-				ipPart [ 0 ] = ( ( int.Parse( data [ 0 ] ) / 2 ) - 1200 ) / 6;
-				ipPart [ 1 ] = ( ( int.Parse( data [ 1 ] ) / 2 ) - 1200 ) / 6;
-				ipPart [ 2 ] = ( ( int.Parse( data [ 2 ] ) / 2 ) - 1200 ) / 6;
-				ipPart [ 3 ] = ( ( int.Parse( data [ 3 ] ) / 2 ) - 1200 ) / 6;
+				ipPart [ 0 ] = ( ( int.Parse( data [ 0 ], CultureInfo.InvariantCulture ) / 2 ) - 1200 ) / 6;
+				ipPart [ 1 ] = ( ( int.Parse( data [ 1 ], CultureInfo.InvariantCulture ) / 2 ) - 1200 ) / 6;
+				ipPart [ 2 ] = ( ( int.Parse( data [ 2 ], CultureInfo.InvariantCulture ) / 2 ) - 1200 ) / 6;
+				ipPart [ 3 ] = ( ( int.Parse( data [ 3 ], CultureInfo.InvariantCulture ) / 2 ) - 1200 ) / 6;
 			}
 		}
 		return $"{ipPart [ 0 ]}.{ipPart [ 1 ]}.{ipPart [ 2 ]}.{ipPart [ 3 ]}";
@@ -63,6 +63,6 @@ public class IpHelper
 		if ( data.Length != 4 || !data.All( d => int.TryParse( d, out _ ) ) )
 			return null;
 
-		return string.Join( ".", data.Select( d => ( ( int.Parse( d ) / 2 ) - 1200 ) / 6 ) );
+		return string.Join( ".", data.Select( d => ( ( int.Parse( d, CultureInfo.InvariantCulture ) / 2 ) - 1200 ) / 6 ) );
 	}
 }

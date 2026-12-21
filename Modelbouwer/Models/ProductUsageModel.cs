@@ -5,13 +5,13 @@ namespace Modelbouwer.Model;
 
 public partial class ProductUsageModel : ObservableObject
 {
-	[ObservableProperty] public int _productUsageId;
+	[ObservableProperty] private int _productUsageId;
 
-	[ObservableProperty] public int _productUsageProjectId;
+	[ObservableProperty] private int _productUsageProjectId;
 
-	[ObservableProperty] public int _productUsageProductId;
+	[ObservableProperty] private int _productUsageProductId;
 
-	[ObservableProperty] public int _productUsageCategoryId;
+	[ObservableProperty] private int _productUsageCategoryId;
 
 	private string? _productUsageProjectName;
 	public string? ProductUsageProjectName { get => _productUsageProjectName; set => SetProperty( ref _productUsageProjectName, value ); }

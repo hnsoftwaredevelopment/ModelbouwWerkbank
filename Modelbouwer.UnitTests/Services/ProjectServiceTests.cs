@@ -342,7 +342,7 @@ public class ProjectServiceTests
 	}
 
 	// Small test exception that mimics MySqlException's Number property
-	private class TestMySqlException : Exception
+	private sealed class TestMySqlException : Exception
 	{
 		public int Number { get; }
 		public TestMySqlException( int number, string? message = null ) : base( message )

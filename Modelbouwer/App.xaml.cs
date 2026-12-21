@@ -7,6 +7,7 @@ using Modelbouwer.Validators;
 
 namespace Modelbouwer;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage( "Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The lifetime token lives as long as the application; OnExit cancels it and the process ends (KAN-438)." )]
 public partial class App : Application
 {
 	private readonly IHost _host;
@@ -171,7 +172,7 @@ public partial class App : Application
 	private static DatabaseFallbackAnswer AskDatabaseFallback( DatabaseSelection selection )
 	{
 		var alternative = DatabaseSelector.DisplayName( selection.Alternative! );
-		var useAlternative = string.Format( Lang.DatabaseFallbackUseAlternative, alternative );
+		var useAlternative = string.Format( CultureInfo.CurrentCulture, Lang.DatabaseFallbackUseAlternative, alternative );
 		var hint = $"{Lang.DialogButtonYes}: {Lang.DatabaseFallbackAutomatic}\n{Lang.DialogButtonNo}: {useAlternative}\n{Lang.DialogButtonCancel}: {Lang.DatabaseFallbackClose}";
 
 		return AppMessageBox.ShowChoice( DatabaseSelector.FallbackQuestion( selection ), Lang.DatabaseFallbackTitle,
