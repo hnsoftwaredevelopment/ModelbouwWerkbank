@@ -17,6 +17,14 @@ updates:
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "Syncfusion.*"
+      # Major versions follow the .NET version of the app; moving to .NET 11 is a choice of its own
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      # The database connector is chosen first (KAN-440: MySql.Data or MySqlConnector)
+      - dependency-name: "MySql.Data"
+        update-types: ["version-update:semver-major"]
+      # Not used by the tests (MSTest); removed in KAN-439
+      - dependency-name: "NUnit"
     groups:
       nuget-minor-and-patch:
         update-types:
