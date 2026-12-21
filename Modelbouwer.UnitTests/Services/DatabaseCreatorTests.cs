@@ -316,4 +316,38 @@ public class DatabaseCreatorTests
 			await ScalarAsync( connection, $"DROP DATABASE IF EXISTS `{name}`" );
 		}
 	}
+
+	/// <summary>KAN-433: what the start checks, against a real server.</summary>
+	[TestMethod]
+	public async Task FindMissingParts_OnARealServer_ListsTheMissingParts()
+	{
+		var server = Environment.GetEnvironmentVariable( CreateTestServerVariable );
+		if ( string.IsNullOrWhiteSpace( server ) )
+			Assert.Inconclusive( $"Set {CreateTestServerVariable} to run this test against a server." );
+
+		var connectionString = new MySqlConnectionStringBuilder( DBConnect.Build( DBConnect.ReadVariable, () => server ) )
+		{
+			Server = server,
+			Database = string.Empty
+		}.ConnectionString;
+		var name = "mbw_check_test_" + Guid.NewGuid().ToString( "N" ) [ ..12 ];
+
+		Assert.IsNull( await DatabaseCreator.FindMissingPartsAsync( connectionString, name ), "No database: nothing to check." );
+		try
+		{
+			await DatabaseCreator.CreateAsync( connectionString, name, "NL" );
+			Assert.AreEqual( 0, ( await DatabaseCreator.FindMissingPartsAsync( connectionString, name ) )!.Count );
+
+			using var connection = new MySqlConnection( connectionString );
+			await connection.OpenAsync();
+			await ScalarAsync( connection, $"DROP VIEW `{name}`.`{DatabaseCreator.SchemaViews [ 0 ]}`" );
+
+			CollectionAssert.AreEqual( new [ ] { $"view {DatabaseCreator.SchemaViews [ 0 ]}" },
+				( await DatabaseCreator.FindMissingPartsAsync( connectionString, name ) )!.ToList() );
+		}
+		finally
+		{
+			await DatabaseCreator.DropAsync( connectionString, name );
+		}
+	}
 }

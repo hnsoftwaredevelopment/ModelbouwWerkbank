@@ -206,6 +206,31 @@ public static partial class DatabaseCreator
 		}
 	}
 
+	/// <summary>
+	/// KAN-433: the parts of <paramref name="databaseName"/> that are missing (empty when it is complete). Null when the
+	/// database is not there or cannot be checked; the start then goes on as before.
+	/// </summary>
+	public static async Task<IReadOnlyList<string>?> FindMissingPartsAsync( string serverConnectionString, string databaseName, CancellationToken cancellationToken = default )
+	{
+		if ( !DatabaseNamePattern().IsMatch( databaseName ) )
+			throw new ArgumentException( "A database name may only hold letters, digits and underscores.", nameof( databaseName ) );
+
+		var builder = new MySqlConnectionStringBuilder( WithoutDatabase( serverConnectionString ) ) { ConnectionTimeout = 5 };
+		try
+		{
+			using var connection = new MySqlConnection( builder.ConnectionString );
+			await connection.OpenAsync( cancellationToken );
+			return await ExistsAsync( connection, databaseName, cancellationToken )
+				? await MissingPartsAsync( connection, databaseName, cancellationToken )
+				: null;
+		}
+		catch ( Exception ex ) when ( ex is MySqlException or System.Net.Sockets.SocketException or TimeoutException or OperationCanceledException )
+		{
+			Trace.TraceWarning( $"Database {databaseName} could not be checked: {ex.Message}" );
+			return null;
+		}
+	}
+
 	/// <summary>The tables the schema script creates, in its order.</summary>
 	public static IReadOnlyList<string> SchemaTables => _schemaTables.Value;
 

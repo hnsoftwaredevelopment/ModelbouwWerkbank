@@ -5296,4 +5296,10 @@ Start with {1}: this database becomes your fixed choice. You can change that lat
   <data name="SetupDatabaseIncomplete" xml:space="preserve">
     <value>Connected, but the database {0} is incomplete: parts or start data are missing. Have the database repaired. Only remove it when none of your data is in it yet: removing it erases everything it holds.</value>
   </data>
+  <data name="SetupStartupIncomplete" xml:space="preserve">
+    <value>The app cannot start: the database {0} on {1} is incomplete. Parts or start data are missing. Choose another database below, or have this database repaired.</value>
+  </data>
+  <data name="StartupDatabaseIncompleteWarning" xml:space="preserve">
+    <value>The database {0} on {1} is incomplete. Missing: {2}. The app starts anyway, but parts that use this may give errors.</value>
+  </data>
 </root>

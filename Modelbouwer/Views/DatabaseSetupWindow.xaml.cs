@@ -22,10 +22,11 @@ public partial class DatabaseSetupWindow : Window
 	/// the user stops. <paramref name="unreachableServer"/> is the saved server that could not be reached at start-up;
 	/// the window then fills in the saved settings and checks them at once, so the reason shows.
 	/// </summary>
-	public static DatabaseConnection? Ask( string? unreachableServer, bool development )
+	/// <param name="databaseIncomplete">KAN-433: the server was reached but its database is incomplete.</param>
+	public static DatabaseConnection? Ask( string? unreachableServer, bool development, bool databaseIncomplete = false )
 	{
 		var saved = unreachableServer == null ? null : DatabaseCredentialStore.Load();
-		var viewModel = new DatabaseSetupViewModel( unreachableServer, development, current: saved );
+		var viewModel = new DatabaseSetupViewModel( unreachableServer, development, current: saved, databaseIncomplete: databaseIncomplete );
 		viewModel.ApplySelectedLanguage();
 		return new DatabaseSetupWindow( viewModel ).ShowDialog() == true ? viewModel.Result : null;
 	}
