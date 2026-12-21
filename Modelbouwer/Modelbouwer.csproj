@@ -93,7 +93,18 @@
     folder: it must never end up in an installer (KAN-387). A build in this repository finds it in docs\ through the
     parent folders (SyncfusionLicenseKeyResolver); an installed version uses MODELBOUWER_SYNCFUSION_LICENSE_KEY or a
     SyncfusionLicense.txt placed next to the exe on that pc.
+
+    KAN-432: an installer build compiles the key into the exe instead. Installer\Build-Installer.ps1 (and the release
+    workflow, from the repository secret SYNCFUSION_LICENSE_KEY) sets the environment variable EmbedSyncfusionLicenseKey,
+    which MSBuild reads as a property. It is not passed on the command line, so it stays out of logs.
+    A normal build leaves it empty and embeds nothing.
   -->
+  <ItemGroup Condition="'$(EmbedSyncfusionLicenseKey)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>SyncfusionLicenseKey</_Parameter1>
+      <_Parameter2>$(EmbedSyncfusionLicenseKey.Trim())</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
 
   <!-- Exclude temporary generated files from SDK globs to avoid duplicate compilation -->
   <ItemGroup>
