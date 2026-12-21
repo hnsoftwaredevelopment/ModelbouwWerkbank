@@ -188,6 +188,16 @@ public partial class App : Application
 
 	protected override async void OnStartup( StartupEventArgs e )
 	{
+		// KAN-406: the installer sets up the database; no window, the exit code tells the installer what happened
+		var provision = Array.FindIndex( e.Args, a => string.Equals( a, DatabaseProvisioner.Argument, StringComparison.OrdinalIgnoreCase ) );
+		if ( provision >= 0 )
+		{
+			ShutdownMode = ShutdownMode.OnExplicitShutdown;
+			var result = await DatabaseProvisioner.RunFromFileAsync( provision + 1 < e.Args.Length ? e.Args [ provision + 1 ] : null );
+			Shutdown( ( int ) result );
+			return;
+		}
+
 		// KAN-422: --setup opens the setup window in any version, so it can be tried next to an existing database
 		var setupRequested = e.Args.Any( a => string.Equals( a, SetupArgument, StringComparison.OrdinalIgnoreCase ) );
 
