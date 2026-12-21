@@ -37,3 +37,12 @@ Tracks hours worked on model building projects, split into tasks, and keeps the 
 - Database dumps with data (`Database/dump-*.sql`).
 - License keys and credentials (`docs/SyncfusionLicense.txt`, `Tools/root.txt`). Database passwords come from environment variables.
 - Temporary files (`tmp/`) and IDE settings (`.idea/`).
+## License
+
+The source code of Modelbouwer is released under the MIT License, see [LICENSE](LICENSE).
+
+The MIT License covers this repository's own code only. The packages the app uses keep their own licenses:
+
+- Syncfusion components: the Syncfusion license of the developer (not included in this repository, see above).
+- MySql.Data (MySQL Connector/NET): GPLv2 with Oracle's Universal FOSS Exception, which allows its use in open source software such as this.
+- Other NuGet packages: the license that comes with each package.

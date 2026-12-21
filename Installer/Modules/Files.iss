@@ -6,9 +6,8 @@
 ; Een Syncfusion-licentie en debugsymbolen (pdb) gaan nooit mee, ook niet als ze nog in een oude publish-map staan (KAN-387).
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "\Resources\Config\modelbouwer.config,\Resources\Config\modelbouwer.config.*,SyncfusionLicense*,*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-; Een geïnstalleerde versie verbindt met de NAS. Alleen bij een eerste installatie; een bestaande configuratie
-; (bijvoorbeeld een ander adres) blijft bij een upgrade staan.
-Source: "{#NasConfigFile}"; DestDir: "{app}\Resources\Config"; DestName: "modelbouwer.config"; Flags: onlyifdoesntexist uninsneveruninstall
+; KAN-406: een nieuwe installatie krijgt geen NAS-adres meer; de installer richt de database in (Database.iss).
+; Een bestaande modelbouwer.config blijft bij een upgrade staan: hij wordt niet verwijderd of overschreven.
 
 [InstallDelete]
 ; Snelkoppelingen van de oude installer, die nog Modelbuilder heette (KAN-386).
