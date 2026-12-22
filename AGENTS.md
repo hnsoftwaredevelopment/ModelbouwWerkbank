@@ -16,14 +16,18 @@ Deze app heeft een pagina op de website van HN Software Development. Releasenote
 
 ### Bij een release
 
+De workflow Release kiest het versienummer pas als hij start. Maak daarom eerst de release en daarna de PDF's.
+
 1. Haal in de websiterepository de nieuwste `main` op en maak een branch.
-2. Schrijf `nl.md`, `en.md` en `de.md` in `Releasenotes/bronnen/modelbouwwerkbank/<versie>/`. De versie is de GitHub-tag zonder de `v`. Groepeer per onderdeel, schrijf voor gebruikers en verzin niets.
+2. Schrijf de teksten `nl.md`, `en.md` en `de.md`. Groepeer per onderdeel, schrijf voor gebruikers en verzin niets. Beschrijf alles sinds de vorige gewone release, dus ook de pre-releases ertussen.
 3. Laat de gebruiker de teksten goedkeuren.
-4. Maak de PDF's in PowerShell 7, op een computer met Word:
+4. Start na akkoord de workflow Release met de hand (Actions > Release > Run workflow). Alleen zo ontstaat een gewone release. Lees daarna de tag van die release: dat is de versie voor stap 5 tot en met 7.
+5. Zet de teksten in `Releasenotes/bronnen/modelbouwwerkbank/<versie>/`, met de datum van de release.
+6. Maak de PDF's in PowerShell 7, op een computer met Word:
    `.\Releasenotes\Maak-Releasenotes.ps1 -Project modelbouwwerkbank -Versie <versie>`
-5. Maak na akkoord de release op GitHub: start de workflow Release met de hand (Actions > Release > Run workflow). Alleen zo ontstaat een gewone release.
-   Let op: elke samengevoegde pull request maakt automatisch een pre-release. Voeg dus niets samen zonder akkoord.
-6. Zet na akkoord de PDF's bij de release, met dezelfde opdracht en `-Publiceer`.
+7. Zet na akkoord de PDF's bij de release, met dezelfde opdracht en `-Publiceer`.
+
+Let op: elke samengevoegde pull request maakt automatisch een pre-release. Voeg dus niets samen zonder akkoord.
 
 Versies en downloads komen niet in de JSON. De website haalt ze zelf uit GitHub Releases.
 
