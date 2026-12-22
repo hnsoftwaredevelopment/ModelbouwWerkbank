@@ -164,7 +164,7 @@ public class DatabaseCredentialStoreTests
 	[TestMethod]
 	public void Build_WithSavedSettings_ConnectsToTheSavedServer()
 	{
-		var connection = new MySql.Data.MySqlClient.MySqlConnectionStringBuilder(
+		var connection = new MySqlConnector.MySqlConnectionStringBuilder(
 			DBConnect.Build( name => DBConnect.ReadSetting( name, _ => null, () => Saved ), () => "configured-server" ) );
 
 		Assert.AreEqual( "saved-server", connection.Server );

@@ -7,7 +7,7 @@ using Microsoft.Maui.Storage;
 
 using Modelbouwer.Mobile.Models;
 
-using MySql.Data.MySqlClient;
+using MySqlConnector;
 
 namespace Modelbouwer.Mobile.Services;
 

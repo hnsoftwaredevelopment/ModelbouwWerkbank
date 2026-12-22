@@ -126,14 +126,14 @@ public class TimeRegistrationServiceTests
 	public async Task InsertMaterialUsage_RunsInOneTransaction()
 	{
 		var data = new Mock<GenericDataService>();
-		data.Setup( s => s.ExecuteInTransactionAsync<int>( It.IsAny<Func<MySql.Data.MySqlClient.MySqlConnection, MySql.Data.MySqlClient.MySqlTransaction, Task<int>>>(), CancellationToken.None ) )
+		data.Setup( s => s.ExecuteInTransactionAsync<int>( It.IsAny<Func<MySqlConnector.MySqlConnection, MySqlConnector.MySqlTransaction, Task<int>>>(), CancellationToken.None ) )
 			.ReturnsAsync( 31 );
 		var service = new TimeRegistrationService( data.Object, null! );
 
 		int id = await service.InsertMaterialUsageAsync( new MaterialUsageModel { ProjectId = 4, ProductId = 11, Amount = 1, UsageDate = DateTime.Today } );
 
 		Assert.AreEqual( 31, id );
-		data.Verify( s => s.ExecuteInTransactionAsync<int>( It.IsAny<Func<MySql.Data.MySqlClient.MySqlConnection, MySql.Data.MySqlClient.MySqlTransaction, Task<int>>>(), CancellationToken.None ), Times.Once );
+		data.Verify( s => s.ExecuteInTransactionAsync<int>( It.IsAny<Func<MySqlConnector.MySqlConnection, MySqlConnector.MySqlTransaction, Task<int>>>(), CancellationToken.None ), Times.Once );
 		data.Verify( s => s.ExecuteScalarAsync<uint>( It.IsAny<string>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<CancellationToken>() ), Times.Never,
 			"The usage is not inserted outside the transaction." );
 	}
@@ -142,14 +142,14 @@ public class TimeRegistrationServiceTests
 	public async Task UpdateAndDeleteMaterialUsage_RunInOneTransaction()
 	{
 		var data = new Mock<GenericDataService>();
-		data.Setup( s => s.ExecuteInTransactionAsync( It.IsAny<Func<MySql.Data.MySqlClient.MySqlConnection, MySql.Data.MySqlClient.MySqlTransaction, Task>>(), CancellationToken.None ) )
+		data.Setup( s => s.ExecuteInTransactionAsync( It.IsAny<Func<MySqlConnector.MySqlConnection, MySqlConnector.MySqlTransaction, Task>>(), CancellationToken.None ) )
 			.Returns( Task.CompletedTask );
 		var service = new TimeRegistrationService( data.Object, null! );
 
 		await service.UpdateMaterialUsageAsync( new MaterialUsageModel { ProductUsageId = 30, ProjectId = 4, ProductId = 11, Amount = 2, UsageDate = DateTime.Today } );
 		await service.DeleteMaterialUsageAsync( 30 );
 
-		data.Verify( s => s.ExecuteInTransactionAsync( It.IsAny<Func<MySql.Data.MySqlClient.MySqlConnection, MySql.Data.MySqlClient.MySqlTransaction, Task>>(), CancellationToken.None ), Times.Exactly( 2 ) );
+		data.Verify( s => s.ExecuteInTransactionAsync( It.IsAny<Func<MySqlConnector.MySqlConnection, MySqlConnector.MySqlTransaction, Task>>(), CancellationToken.None ), Times.Exactly( 2 ) );
 		data.Verify( s => s.ExecuteNonQueryAsync( It.IsAny<string>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<CancellationToken>() ), Times.Never );
 	}
 

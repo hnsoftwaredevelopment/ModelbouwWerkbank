@@ -1,6 +1,6 @@
 using System.Reflection;
 
-using MySql.Data.MySqlClient;
+using MySqlConnector;
 
 namespace Modelbouwer.UnitTests.Services;
 

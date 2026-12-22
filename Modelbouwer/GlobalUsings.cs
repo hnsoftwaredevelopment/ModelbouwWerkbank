@@ -23,7 +23,7 @@ global using Modelbouwer.Services;
 global using Modelbouwer.ViewModels;
 global using Modelbouwer.Views;
 
-global using MySql.Data.MySqlClient;
+global using MySqlConnector;
 
 global using Syncfusion.Data.Extensions;
 

@@ -1,6 +1,6 @@
-using MySqlCommand = MySql.Data.MySqlClient.MySqlCommand;
-using MySqlConnection = MySql.Data.MySqlClient.MySqlConnection;
-using MySqlTransaction = MySql.Data.MySqlClient.MySqlTransaction;
+using MySqlCommand = MySqlConnector.MySqlCommand;
+using MySqlConnection = MySqlConnector.MySqlConnection;
+using MySqlTransaction = MySqlConnector.MySqlTransaction;
 
 namespace Modelbouwer.Services;
 
