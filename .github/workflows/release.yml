@@ -1,6 +1,7 @@
 # KAN-301: builds the Modelbouwer installer and publishes it as a GitHub release.
 #
-# - Started by hand (Actions > Release > Run workflow), or automatically when a pull request is merged into master.
+# - Started by hand (Actions > Release > Run workflow): a regular release, the version for users.
+# - Automatically when a pull request is merged into master: a pre-release (KAN-462). The website shows it as a test version.
 # - On an open pull request the same build runs as a check (tests, publish, installer as artifact), without a release.
 # - Version YY.MM.DD.xxx (Dutch date, sequence number per day from the existing tags), see Tools/Get-ReleaseVersion.ps1.
 # - KAN-432: the Syncfusion license key comes from the repository secret SYNCFUSION_LICENSE_KEY. It is compiled into
@@ -30,6 +31,8 @@ jobs:
       contents: write
     env:
       RELEASE: ${{ github.event_name == 'workflow_dispatch' || github.event.action == 'closed' }}
+      # KAN-462: only a run started by hand gives a regular release
+      PRERELEASE: ${{ github.event_name != 'workflow_dispatch' }}
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
 
@@ -139,5 +142,16 @@ jobs:
           $installer = "Builds/Installer/ModelbouwerSetup-$env:TAG.exe"
           if (-not (Test-Path $installer)) { throw "Installer $installer was not built." }
           $checksum = "Builds/Release/ModelbouwerSetup-$env:TAG.exe.sha256"
-          gh release create $env:TAG $installer $checksum --target $env:TARGET --title "Modelbouwer $env:TAG" --generate-notes
+          $options = @('--target', $env:TARGET, '--title', "Modelbouwer $env:TAG", '--generate-notes')
+          if ($env:PRERELEASE -eq 'true') {
+            $options += '--prerelease'
+          }
+          else {
+            # The notes cover everything since the previous regular release, so also the pre-releases in between
+            $previous = gh release list --exclude-pre-releases --exclude-drafts --limit 1 --json tagName --jq '.[].tagName'
+            if ($LASTEXITCODE -ne 0) { throw 'Reading the previous release failed.' }
+            if ($previous) { $options += '--notes-start-tag', $previous }
+            $options += '--latest'
+          }
+          gh release create $env:TAG $installer $checksum @options
           if ($LASTEXITCODE -ne 0) { throw 'Creating the release failed.' }

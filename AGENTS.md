@@ -21,7 +21,8 @@ Deze app heeft een pagina op de website van HN Software Development. Releasenote
 3. Laat de gebruiker de teksten goedkeuren.
 4. Maak de PDF's in PowerShell 7, op een computer met Word:
    `.\Releasenotes\Maak-Releasenotes.ps1 -Project modelbouwwerkbank -Versie <versie>`
-5. Maak na akkoord de release op GitHub. Een tussenversie voor testers markeer je als pre-release.
+5. Maak na akkoord de release op GitHub: start de workflow Release met de hand (Actions > Release > Run workflow). Alleen zo ontstaat een gewone release.
+   Let op: elke samengevoegde pull request maakt automatisch een pre-release. Voeg dus niets samen zonder akkoord.
 6. Zet na akkoord de PDF's bij de release, met dezelfde opdracht en `-Publiceer`.
 
 Versies en downloads komen niet in de JSON. De website haalt ze zelf uit GitHub Releases.
