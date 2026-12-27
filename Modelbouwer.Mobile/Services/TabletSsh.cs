@@ -7,9 +7,15 @@ using Renci.SshNet;
 
 namespace Modelbouwer.Mobile.Services;
 
+internal interface ITabletTunnel : IDisposable
+{
+	Task<uint> ListenAsync( string account, string pem );
+	Task DisconnectAsync();
+}
+
 // One SSH session per device. The server forces an unprivileged byte relay
 // for each command. No shell, generic forwarding or remote command selection.
-internal sealed class TabletSsh : IDisposable
+internal sealed class TabletSsh : ITabletTunnel
 {
 	private const string HostKey = "Kyb1sg62nD6UFucRmPcPbV2WT0CWsYf9i9QR3DPXYLU";
 	private readonly SemaphoreSlim gate = new( 1, 1 );
@@ -37,7 +43,7 @@ internal sealed class TabletSsh : IDisposable
 	internal static bool Trusted( string type, string fingerprint ) =>
 		type == "ssh-ed25519" && string.Equals( fingerprint, HostKey, StringComparison.Ordinal );
 
-	internal async Task<uint> ListenAsync( string account, string pem )
+	public async Task<uint> ListenAsync( string account, string pem )
 	{
 		await gate.WaitAsync().ConfigureAwait( false );
 		try
@@ -58,12 +64,17 @@ internal sealed class TabletSsh : IDisposable
 				await client.ConnectAsync( timeout.Token ).ConfigureAwait( false );
 			}
 			var listener = new TcpListener( IPAddress.Loopback, 0 );
-			listener.Start( 1 );
+			try { listener.Start( 1 ); }
+			catch
+			{
+				listener.Stop();
+				throw;
+			}
 			var port = (uint)( (IPEndPoint)listener.LocalEndpoint ).Port;
 			_ = RelayAsync( listener, client );
 			return port;
 		}
-		catch
+		catch when ( client?.IsConnected != true )
 		{
 			Close();
 			throw;
@@ -105,7 +116,7 @@ internal sealed class TabletSsh : IDisposable
 		file = null;
 	}
 
-	internal async Task DisconnectAsync()
+	public async Task DisconnectAsync()
 	{
 		await gate.WaitAsync().ConfigureAwait( false );
 		try { Close(); }

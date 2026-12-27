@@ -21,7 +21,24 @@ internal static class TabletConnection
 	{
 		if ( !Regex.IsMatch( user, @"\Ambtab_[a-z0-9_]{1,24}\z" ) || string.IsNullOrWhiteSpace( password ) )
 			throw new ArgumentException( "Gebruik de persoonlijke tabletaccount en het bijbehorende wachtwoord." );
+	}
 
+	internal static async Task<MySqlConnection> OpenAsync( ITabletTunnel tunnel, string user, string password, string? pem )
+	{
+		MySqlConnection? connection = null;
+		try
+		{
+			uint port = pem == null ? 43353u : await tunnel.ListenAsync( user, pem );
+			connection = Create( user, password, port );
+			await connection.OpenAsync();
+			return connection;
+		}
+		catch
+		{
+			// Other operations may still be using the same SSH session.
+			if ( connection != null ) await connection.DisposeAsync();
+			throw new InvalidOperationException( "Controleer de SSH-verbinding, het servercertificaat en de toegang onder Verbinding." );
+		}
 	}
 
 	internal static MySqlConnection Create( string user, string password, uint port = 43353 )

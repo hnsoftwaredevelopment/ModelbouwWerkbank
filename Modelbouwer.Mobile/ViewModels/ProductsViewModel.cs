@@ -76,7 +76,8 @@ public partial class ProductsViewModel : BaseViewModel
 				await workspace.AddProductAsync( product );
 			else
 				await workspace.UpdateProductAsync( product );
-			ListSelection = product;
+			if ( ReferenceEquals( SelectedProduct, product ) )
+				ListSelection = product;
 		}, "Product opgeslagen." );
 	}
 

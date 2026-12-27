@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
@@ -10,6 +12,46 @@ namespace Modelbouwer.UnitTests.ViewModels;
 [TestClass]
 public sealed class MobileConnectionTests
 {
+	private sealed class SharedTunnel( uint port ) : ITabletTunnel
+	{
+		public TcpClient ActiveChannel { get; } = new();
+
+		public Task<uint> ListenAsync( string account, string pem ) => Task.FromResult( port );
+
+		public Task DisconnectAsync()
+		{
+			ActiveChannel.Dispose();
+			return Task.CompletedTask;
+		}
+
+		public void Dispose() => ActiveChannel.Dispose();
+	}
+
+	[TestMethod]
+	public async Task RejectedSecondConnectionLeavesFirstQueryRunning()
+	{
+		using var listener = new TcpListener( IPAddress.Loopback, 0 );
+		listener.Start();
+		using var tunnel = new SharedTunnel( (uint)( (IPEndPoint)listener.LocalEndpoint ).Port );
+		using var timeout = new CancellationTokenSource( TimeSpan.FromSeconds( 10 ) );
+		var existing = tunnel.ActiveChannel;
+		await existing.ConnectAsync( (IPEndPoint)listener.LocalEndpoint, timeout.Token );
+		using var firstSocket = await listener.AcceptTcpClientAsync( timeout.Token );
+
+		var opening = TabletConnection.OpenAsync( tunnel, "mbtab_a", Guid.NewGuid().ToString(), "test" );
+		using ( var rejected = await listener.AcceptTcpClientAsync( timeout.Token ) )
+			rejected.Close();
+		await Assert.ThrowsAsync<InvalidOperationException>( () => opening );
+
+		Assert.IsTrue( existing.Connected );
+		await existing.GetStream().WriteAsync( new byte[] { 1 }, timeout.Token );
+		var buffer = new byte[1];
+		await firstSocket.GetStream().ReadExactlyAsync( buffer, timeout.Token );
+		Assert.AreEqual( 1, (int)buffer[0] );
+		await tunnel.DisconnectAsync();
+		Assert.IsFalse( existing.Connected );
+	}
+
 	[TestMethod]
 	public void SshRequiresTheExpectedHostAndKeepsThePrivateKeyLocal()
 	{

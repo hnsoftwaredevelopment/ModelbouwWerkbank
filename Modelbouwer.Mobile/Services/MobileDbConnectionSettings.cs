@@ -10,7 +10,7 @@ public sealed class MobileDbConnectionSettings : IDisposable
 {
 	private const string Key = "modelbouwer.tablet.v1";
 	private const string Identity = "modelbouwer.ssh.v1";
-	private readonly TabletSsh tunnel = new();
+	private readonly ITabletTunnel tunnel = new TabletSsh();
 
 	public async Task<string> PublicKeyAsync()
 	{
@@ -52,20 +52,7 @@ public sealed class MobileDbConnectionSettings : IDisposable
 	{
 		TabletConnection.Validate( user, password );
 		var pem = await SecureStorage.Default.GetAsync( Identity );
-		MySqlConnection? connection = null;
-		try
-		{
-			uint port = pem == null ? 43353u : await tunnel.ListenAsync( user, pem );
-			connection = TabletConnection.Create( user, password, port );
-			await connection.OpenAsync();
-			return connection;
-		}
-		catch
-		{
-			if ( connection != null ) await connection.DisposeAsync();
-			await tunnel.DisconnectAsync();
-			throw new InvalidOperationException( "Controleer de SSH-verbinding, het servercertificaat en de toegang onder Verbinding." );
-		}
+		return await TabletConnection.OpenAsync( tunnel, user, password, pem );
 	}
 
 	public void Dispose() => tunnel.Dispose();
