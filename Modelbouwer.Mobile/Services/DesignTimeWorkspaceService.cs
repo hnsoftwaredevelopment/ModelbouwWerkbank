@@ -38,6 +38,8 @@ public sealed class DesignTimeWorkspaceService : IMobileWorkspaceService
 		new() { Id = 3, Name = "Materiaal", DisplayName = "Materiaal" }
 	];
 
+	public ObservableCollection<ProductChoice> Brands { get; } = [ new( 1, "Voorbeeldmerk" ) ];
+	public ObservableCollection<ProductChoice> Locations { get; } = [ new( 1, "Lade 1" ) ];
 	public ObservableCollection<MobileUnit> Units { get; } =
 	[
 		new() { Id = 1, Name = "ml" },

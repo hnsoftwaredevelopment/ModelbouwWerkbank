@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -27,8 +27,14 @@
   <ItemGroup>
     <Compile Include="..\Modelbouwer.Mobile\Models\MobileModels.cs" Link="Mobile\Models\MobileModels.cs" />
     <Compile Include="..\Modelbouwer.Mobile\Services\IMobileWorkspaceService.cs" Link="Mobile\Services\IMobileWorkspaceService.cs" />
+    <Compile Include="..\Modelbouwer.Mobile\Services\TabletConnection.cs" Link="Mobile\Services\TabletConnection.cs" />
+    <Compile Include="..\Modelbouwer.Mobile\Services\TabletSsh.cs" Link="Mobile\Services\TabletSsh.cs" />
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <Compile Include="..\Modelbouwer.Mobile\Services\DesignTimeWorkspaceService.cs" Link="Mobile\Services\DesignTimeWorkspaceService.cs" />
     <Compile Include="..\Modelbouwer.Mobile\ViewModels\BaseViewModel.cs" Link="Mobile\ViewModels\BaseViewModel.cs" />
     <Compile Include="..\Modelbouwer.Mobile\ViewModels\RegistrationViewModel.cs" Link="Mobile\ViewModels\RegistrationViewModel.cs" />
+    <Compile Include="..\Modelbouwer.Mobile\ViewModels\ProductsViewModel.cs" Link="Mobile\ViewModels\ProductsViewModel.cs" />
   </ItemGroup>
 
   <ItemGroup>

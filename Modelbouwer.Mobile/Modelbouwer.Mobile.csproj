@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android</TargetFrameworks>
@@ -57,7 +57,6 @@
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-android|AnyCPU'">
 	  <Optimize>True</Optimize>
 	  <EmbedAssembliesIntoApk>True</EmbedAssembliesIntoApk>
-	  <AndroidFastDeploymentType>None</AndroidFastDeploymentType>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-maccatalyst|AnyCPU'">
@@ -71,7 +70,6 @@
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-android|ARM64'">
 	  <Optimize>True</Optimize>
 	  <EmbedAssembliesIntoApk>True</EmbedAssembliesIntoApk>
-	  <AndroidFastDeploymentType>None</AndroidFastDeploymentType>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-maccatalyst|ARM64'">
@@ -107,34 +105,14 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-		<MauiAsset Include="..\Modelbouwer\Resources\Config\modelbouwer.config" LogicalName="modelbouwer.config" />
-
-		<!-- Database credentials, generated at build time from environment variables (KAN-78). Never committed. -->
-		<MauiAsset Include="$(ModelbouwerSecretsFile)" LogicalName="modelbouwer.secrets" />
 	</ItemGroup>
-
-	<PropertyGroup>
-		<ModelbouwerSecretsFile>$(BaseIntermediateOutputPath)modelbouwer.secrets</ModelbouwerSecretsFile>
-	</PropertyGroup>
-
-	<!-- Reads MODELBOUWER_DB_PASSWORD, MODELBOUWER_DB_USER and MODELBOUWER_MOBILE_DB_SERVER from the
-	     developer's environment and writes them into the app package. -->
-	<Target Name="WriteModelbouwerSecrets" BeforeTargets="PrepareForBuild">
-		<Warning Condition="'$(MODELBOUWER_DB_PASSWORD)' == ''" Text="MODELBOUWER_DB_PASSWORD is niet ingesteld. De app wordt gebouwd zonder databasewachtwoord en kan geen verbinding maken." />
-		<ItemGroup>
-			<_ModelbouwerSecretLine Include="Password=$([MSBuild]::Escape('$(MODELBOUWER_DB_PASSWORD)'))" />
-			<_ModelbouwerSecretLine Include="User=$([MSBuild]::Escape('$(MODELBOUWER_DB_USER)'))" />
-			<_ModelbouwerSecretLine Include="Server=$([MSBuild]::Escape('$(MODELBOUWER_MOBILE_DB_SERVER)'))" />
-		</ItemGroup>
-		<MakeDir Directories="$(BaseIntermediateOutputPath)" />
-		<WriteLinesToFile File="$(ModelbouwerSecretsFile)" Lines="@(_ModelbouwerSecretLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
-	</Target>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
-		<PackageReference Include="MySql.Data" Version="9.5.0" />
+		<PackageReference Include="MySqlConnector" Version="2.6.2" />
+		<PackageReference Include="SSH.NET" Version="2026.0.1" />
 	</ItemGroup>
 
 </Project>

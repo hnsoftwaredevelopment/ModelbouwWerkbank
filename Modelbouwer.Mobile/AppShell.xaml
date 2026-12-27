@@ -24,5 +24,6 @@
             Title="Projecten"
             Route="projects"
             ContentTemplate="{DataTemplate views:ProjectsPage}" />
+        <ShellContent Title="Verbinding" Route="connection" ContentTemplate="{DataTemplate views:ConnectionPage}" />
     </TabBar>
 </Shell>

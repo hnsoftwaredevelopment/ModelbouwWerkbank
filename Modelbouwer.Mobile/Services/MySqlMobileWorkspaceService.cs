@@ -7,7 +7,7 @@ using Microsoft.Maui.Storage;
 
 using Modelbouwer.Mobile.Models;
 
-using MySql.Data.MySqlClient;
+using MySqlConnector;
 
 namespace Modelbouwer.Mobile.Services;
 
@@ -20,6 +20,8 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 	public ObservableCollection<MobileProduct> Products { get; } = [ ];
 	public ObservableCollection<MobileWorkType> WorkTypes { get; } = [ ];
 	public ObservableCollection<MobileCategory> Categories { get; } = [ ];
+	public ObservableCollection<ProductChoice> Brands { get; } = [ ];
+	public ObservableCollection<ProductChoice> Locations { get; } = [ ];
 	public ObservableCollection<MobileUnit> Units { get; } = [ ];
 	public ObservableCollection<MobileTimeEntry> TimeEntries { get; } = [ ];
 	public ObservableCollection<MobileMaterialEntry> MaterialEntries { get; } = [ ];
@@ -45,7 +47,7 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 
 		var products = await QueryAsync(
 			"""
-            SELECT p.Id, p.Code, p.Name, p.Category_Id, p.Unit_Id, p.MinimalStock, p.Price,
+            SELECT p.Id, p.Code, p.Name, p.Brand_Id, p.Storage_Id, p.Category_Id, p.Unit_Id, p.MinimalStock, p.Price,
                    IFNULL(c.Name, '') AS CategoryName,
                    IFNULL(u.Name, '') AS UnitName,
                    IFNULL(stock.InventoryAmount, 0) AS InventoryAmount
@@ -65,6 +67,8 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 				Id = GetInt(reader["Id"]),
 				Code = GetString(reader["Code"]),
 				Name = GetString(reader["Name"]),
+				BrandId = GetInt(reader["Brand_Id"]),
+				StorageId = GetInt(reader["Storage_Id"]),
 				CategoryId = GetInt(reader["Category_Id"]),
 				UnitId = GetInt(reader["Unit_Id"]),
 				Category = GetString(reader["CategoryName"]),
@@ -92,6 +96,13 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 				Name = GetString(reader["Name"])
 			}));
 
+		var brands = await QueryAsync(
+			"SELECT Id, Name FROM modelbuilder.brand ORDER BY Name;",
+			reader => new ProductChoice( GetInt(reader["Id"]), GetString(reader["Name"]) ) );
+		var locations = await QueryAsync(
+			"SELECT Id, CONCAT(COALESCE(NULLIF(FullPath,''), Name, ''), ' (#', Id, ')') AS Label FROM modelbuilder.storage ORDER BY Label;",
+			reader => new ProductChoice( GetInt(reader["Id"]), GetString(reader["Label"]) ) );
+
 		var units = await QueryAsync(
 			"SELECT Id, Name FROM modelbuilder.unit ORDER BY Name ASC;",
 			reader => new MobileUnit
@@ -104,6 +115,8 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 		Replace( Products, products );
 		Replace( WorkTypes, workTypes );
 		Replace( Categories, categories );
+		Replace( Brands, brands );
+		Replace( Locations, locations );
 		Replace( Units, units );
 
 		await ReloadRecentRegistrationsAsync();
@@ -158,20 +171,21 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 
 	public async Task AddProductAsync( MobileProduct product )
 	{
-		product.CategoryId = product.CategoryId == 0 ? Categories.FirstOrDefault()?.Id ?? await GetFirstIdAsync( "category" ) : product.CategoryId;
-		product.UnitId = product.UnitId == 0 ? Units.FirstOrDefault()?.Id ?? await GetFirstIdAsync( "unit" ) : product.UnitId;
+		ValidateProduct( product );
 
 		const string sql =
 			"""
             INSERT INTO modelbuilder.product
             (Brand_Id, Category_Id, Code, Dimensions, Hide, Image, ImageRotationAngle, MinimalStock, Name, Price, ProjectCosts, StandardOrderQuantity, Storage_Id, Unit_Id)
             VALUES
-            (0, @CategoryId, @Code, '', 0, NULL, 0, @MinimalStock, @Name, @Price, 0, 1, 0, @UnitId);
+            (@BrandId, @CategoryId, @Code, '', 0, NULL, 0, @MinimalStock, @Name, @Price, 0, 1, @StorageId, @UnitId);
             SELECT LAST_INSERT_ID();
             """;
 
 		product.Id = await ExecuteScalarIntAsync( sql, new()
 		{
+			[ "@BrandId" ] = product.BrandId,
+			[ "@StorageId" ] = product.StorageId,
 			[ "@CategoryId" ] = product.CategoryId,
 			[ "@Code" ] = product.Code,
 			[ "@Memo" ] = string.Empty,
@@ -184,12 +198,21 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 		Products.Add( product );
 	}
 
+	private void ValidateProduct( MobileProduct product )
+	{
+		if ( !Brands.Any( x => x.Id == product.BrandId ) || !Locations.Any( x => x.Id == product.StorageId )
+			|| !Units.Any( x => x.Id == product.UnitId ) || !Categories.Any( x => x.Id == product.CategoryId ) )
+			throw new InvalidOperationException( "Controleer merk, opslaglocatie, categorie en eenheid." );
+	}
+
 	public Task UpdateProductAsync( MobileProduct product )
 	{
+		ValidateProduct( product );
 		const string sql =
 			"""
             UPDATE modelbuilder.product
             SET Code = @Code,
+                Brand_Id = @BrandId, Storage_Id = @StorageId,
                 Category_Id = @CategoryId,
                 Unit_Id = @UnitId,
                 MinimalStock = @MinimalStock,
@@ -201,6 +224,8 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 		return ExecuteNonQueryAsync( sql, new()
 		{
 			[ "@Id" ] = product.Id,
+			[ "@BrandId" ] = product.BrandId,
+			[ "@StorageId" ] = product.StorageId,
 			[ "@CategoryId" ] = product.CategoryId,
 			[ "@UnitId" ] = product.UnitId,
 			[ "@Code" ] = product.Code,
@@ -460,17 +485,7 @@ public sealed class MySqlMobileWorkspaceService : IMobileWorkspaceService
 		return Convert.ToInt32( value, CultureInfo.InvariantCulture );
 	}
 
-	private async Task<MySqlConnection> OpenConnectionAsync()
-	{
-		var connection = new MySqlConnection(await settings.GetConnectionStringAsync());
-		await connection.OpenAsync();
-		return connection;
-	}
-
-	private Task<int> GetFirstIdAsync( string table )
-	{
-		return ExecuteScalarIntAsync( $"SELECT Id FROM modelbuilder.{table} ORDER BY Id LIMIT 1;", [ ] );
-	}
+	private Task<MySqlConnection> OpenConnectionAsync() => settings.OpenAsync();
 
 	private static void AddParameters( MySqlCommand command, Dictionary<string, object?>? parameters )
 	{

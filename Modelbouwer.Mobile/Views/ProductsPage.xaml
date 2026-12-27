@@ -13,7 +13,7 @@
         </Grid>
         <Grid Grid.Row="1" ColumnDefinitions="2*,3*" ColumnSpacing="14">
             <Border Style="{StaticResource Panel}">
-                <CollectionView ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}" SelectionMode="Single">
+                <CollectionView ItemsSource="{Binding Products}" SelectedItem="{Binding ListSelection}" SelectionMode="Single">
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
                             <Grid Padding="0,10" RowDefinitions="Auto,Auto">
@@ -32,6 +32,10 @@
                         <Entry Text="{Binding SelectedProduct.Code}" />
                         <Label Text="Naam" Style="{StaticResource FieldLabel}" />
                         <Entry Text="{Binding SelectedProduct.Name}" />
+                        <Label Text="Merk" Style="{StaticResource FieldLabel}" />
+                        <Picker Title="Kies een merk" ItemsSource="{Binding Brands}" ItemDisplayBinding="{Binding Name}" SelectedItem="{Binding SelectedBrand}" />
+                        <Label Text="Opslaglocatie" Style="{StaticResource FieldLabel}" />
+                        <Picker Title="Kies een opslaglocatie" ItemsSource="{Binding Locations}" ItemDisplayBinding="{Binding Name}" SelectedItem="{Binding SelectedLocation}" />
                         <Label Text="Categorie" Style="{StaticResource FieldLabel}" />
                         <Picker ItemsSource="{Binding Categories}" ItemDisplayBinding="{Binding DisplayName}" SelectedItem="{Binding SelectedCategory}" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="12">

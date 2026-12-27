@@ -92,6 +92,8 @@ public sealed class MobileRegistrationTimerViewModelTests
 		];
 
 		public ObservableCollection<MobileCategory> Categories { get; } = [ ];
+		public ObservableCollection<ProductChoice> Brands { get; } = [ ];
+		public ObservableCollection<ProductChoice> Locations { get; } = [ ];
 		public ObservableCollection<MobileUnit> Units { get; } = [ ];
 		public ObservableCollection<MobileTimeEntry> TimeEntries { get; } = [ ];
 		public ObservableCollection<MobileMaterialEntry> MaterialEntries { get; } = [ ];

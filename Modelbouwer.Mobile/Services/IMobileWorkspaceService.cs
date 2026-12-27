@@ -10,6 +10,8 @@ public interface IMobileWorkspaceService
 	ObservableCollection<MobileProduct> Products { get; }
 	ObservableCollection<MobileWorkType> WorkTypes { get; }
 	ObservableCollection<MobileCategory> Categories { get; }
+	ObservableCollection<ProductChoice> Brands { get; }
+	ObservableCollection<ProductChoice> Locations { get; }
 	ObservableCollection<MobileUnit> Units { get; }
 	ObservableCollection<MobileTimeEntry> TimeEntries { get; }
 	ObservableCollection<MobileMaterialEntry> MaterialEntries { get; }

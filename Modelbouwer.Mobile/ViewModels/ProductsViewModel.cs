@@ -13,6 +13,11 @@ public partial class ProductsViewModel : BaseViewModel
 	private readonly IMobileWorkspaceService workspace;
 
 	[ObservableProperty] private MobileProduct? selectedProduct;
+	[ObservableProperty] private MobileProduct? listSelection;
+	[ObservableProperty] private ProductChoice? selectedBrand;
+	[ObservableProperty] private ProductChoice? selectedLocation;
+	public ObservableCollection<ProductChoice> Brands => workspace.Brands;
+	public ObservableCollection<ProductChoice> Locations => workspace.Locations;
 	[ObservableProperty] private MobileCategory? selectedCategory;
 	[ObservableProperty] private MobileUnit? selectedUnit;
 
@@ -32,50 +37,72 @@ public partial class ProductsViewModel : BaseViewModel
 		return RunBusyAsync( async () =>
 		{
 			await workspace.LoadAsync();
-			SelectedProduct ??= Products.FirstOrDefault();
-			SyncSelectionsFromProduct();
+
+			// A list reset can clear ListSelection. The editor still holds the
+			// latest choice, including changes made while the load was pending.
+			var current = SelectedProduct;
+			if ( current is not { Id: 0 } )
+			{
+				ListSelection = Products.FirstOrDefault( p => p.Id == current?.Id ) ?? Products.FirstOrDefault();
+				SelectedProduct = ListSelection;
+			}
+
+			// Refresh pickers even when the editor kept the same product.
+			if ( ReferenceEquals( current, SelectedProduct ) )
+				SyncSelectionsFromProduct();
 		}, "Database geladen." );
 	}
 
 	[RelayCommand]
-	private async Task NewProductAsync()
+	private void NewProduct()
 	{
-		var category = SelectedCategory ?? Categories.FirstOrDefault();
-		var unit = SelectedUnit ?? Units.FirstOrDefault();
-		var product = new MobileProduct
-		{
-			Code = "NIEUW",
-			Name = "Nieuw product",
-			CategoryId = category?.Id ?? 0,
-			Category = category?.Name ?? string.Empty,
-			UnitId = unit?.Id ?? 0,
-			Unit = unit?.Name ?? string.Empty
-		};
-		await RunBusyAsync( async () =>
-		{
-			await workspace.AddProductAsync( product );
-			SelectedProduct = product;
-		}, "Nieuw product toegevoegd." );
+		if ( IsBusy ) return;
+		ListSelection = null;
+		SelectedProduct = new MobileProduct();
+		StatusText = "Vul de productgegevens in en kies Opslaan.";
+	}
+
+	partial void OnListSelectionChanged( MobileProduct? value )
+	{
+		if ( value != null ) SelectedProduct = value;
 	}
 
 	[RelayCommand]
 	private Task SaveProductAsync()
 	{
+		var product = SelectedProduct;
+		if ( product is null || string.IsNullOrWhiteSpace( product.Code ) || string.IsNullOrWhiteSpace( product.Name )
+			|| SelectedBrand is null || SelectedLocation is null || SelectedCategory is null || SelectedUnit is null )
+		{
+			StatusText = "Vul code en naam in en kies merk, opslaglocatie, categorie en eenheid.";
+			return Task.CompletedTask;
+		}
 		return RunBusyAsync( async () =>
 		{
-			if ( SelectedProduct is null )
-			{
-				StatusText = "Kies een product.";
-				return;
-			}
-
-			await workspace.UpdateProductAsync( SelectedProduct );
-		}, "Productgegevens bijgewerkt." );
+			if ( product.Id == 0 )
+				await workspace.AddProductAsync( product );
+			else
+				await workspace.UpdateProductAsync( product );
+			if ( ReferenceEquals( SelectedProduct, product ) )
+				ListSelection = product;
+		}, "Product opgeslagen." );
 	}
 
 	partial void OnSelectedProductChanged( MobileProduct? value )
 	{
 		SyncSelectionsFromProduct();
+	}
+
+	partial void OnSelectedBrandChanged( ProductChoice? value )
+	{
+		if ( SelectedProduct != null && value != null )
+			SelectedProduct.BrandId = value.Id;
+	}
+
+	partial void OnSelectedLocationChanged( ProductChoice? value )
+	{
+		if ( SelectedProduct != null && value != null )
+			SelectedProduct.StorageId = value.Id;
 	}
 
 	partial void OnSelectedCategoryChanged( MobileCategory? value )
@@ -98,10 +125,10 @@ public partial class ProductsViewModel : BaseViewModel
 
 	private void SyncSelectionsFromProduct()
 	{
-		if ( SelectedProduct is null )
-			return;
-
-		SelectedCategory = Categories.FirstOrDefault( category => category.Id == SelectedProduct.CategoryId );
-		SelectedUnit = Units.FirstOrDefault( unit => unit.Id == SelectedProduct.UnitId );
+		var product = SelectedProduct;
+		SelectedBrand = Brands.FirstOrDefault( x => x.Id == product?.BrandId );
+		SelectedLocation = Locations.FirstOrDefault( x => x.Id == product?.StorageId );
+		SelectedCategory = Categories.FirstOrDefault( category => category.Id == product?.CategoryId );
+		SelectedUnit = Units.FirstOrDefault( unit => unit.Id == product?.UnitId );
 	}
 }
