@@ -13,6 +13,8 @@ public sealed class LazyMobileWorkspaceService : IMobileWorkspaceService
 	public ObservableCollection<MobileProduct> Products { get; } = [ ];
 	public ObservableCollection<MobileWorkType> WorkTypes { get; } = [ ];
 	public ObservableCollection<MobileCategory> Categories { get; } = [ ];
+	public ObservableCollection<ProductChoice> Brands { get; } = [ ];
+	public ObservableCollection<ProductChoice> Locations { get; } = [ ];
 	public ObservableCollection<MobileUnit> Units { get; } = [ ];
 	public ObservableCollection<MobileTimeEntry> TimeEntries { get; } = [ ];
 	public ObservableCollection<MobileMaterialEntry> MaterialEntries { get; } = [ ];
@@ -43,7 +45,7 @@ public sealed class LazyMobileWorkspaceService : IMobileWorkspaceService
 	public async Task AddProductAsync( MobileProduct product )
 	{
 		await GetInner().AddProductAsync( product );
-		CopyFromInner();
+		Products.Add( product );
 	}
 
 	public async Task UpdateProductAsync( MobileProduct product )
@@ -92,6 +94,8 @@ public sealed class LazyMobileWorkspaceService : IMobileWorkspaceService
 		Replace( Products, inner.Products );
 		Replace( WorkTypes, inner.WorkTypes );
 		Replace( Categories, inner.Categories );
+		Replace( Brands, inner.Brands );
+		Replace( Locations, inner.Locations );
 		Replace( Units, inner.Units );
 		Replace( TimeEntries, inner.TimeEntries );
 		Replace( MaterialEntries, inner.MaterialEntries );

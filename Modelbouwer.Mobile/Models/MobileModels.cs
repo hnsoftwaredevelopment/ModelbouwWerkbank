@@ -12,10 +12,14 @@ public partial class MobileProject : ObservableObject
 	[ObservableProperty] private bool isClosed;
 }
 
+public sealed record ProductChoice( int Id, string Name );
+
 public partial class MobileProduct : ObservableObject
 {
 	[ObservableProperty] private int id;
 	[ObservableProperty] private int categoryId;
+	[ObservableProperty] private int brandId;
+	[ObservableProperty] private int storageId;
 	[ObservableProperty] private int unitId;
 	[ObservableProperty] private string code = string.Empty;
 	[ObservableProperty] private string name = string.Empty;

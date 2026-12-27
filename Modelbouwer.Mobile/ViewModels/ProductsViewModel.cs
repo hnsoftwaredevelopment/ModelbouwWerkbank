@@ -13,6 +13,11 @@ public partial class ProductsViewModel : BaseViewModel
 	private readonly IMobileWorkspaceService workspace;
 
 	[ObservableProperty] private MobileProduct? selectedProduct;
+	[ObservableProperty] private MobileProduct? listSelection;
+	[ObservableProperty] private ProductChoice? selectedBrand;
+	[ObservableProperty] private ProductChoice? selectedLocation;
+	public ObservableCollection<ProductChoice> Brands => workspace.Brands;
+	public ObservableCollection<ProductChoice> Locations => workspace.Locations;
 	[ObservableProperty] private MobileCategory? selectedCategory;
 	[ObservableProperty] private MobileUnit? selectedUnit;
 
@@ -31,46 +36,48 @@ public partial class ProductsViewModel : BaseViewModel
 	{
 		return RunBusyAsync( async () =>
 		{
+			var id = SelectedProduct?.Id;
 			await workspace.LoadAsync();
-			SelectedProduct ??= Products.FirstOrDefault();
+			ListSelection = Products.FirstOrDefault( p => p.Id == id ) ?? Products.FirstOrDefault();
+			SelectedProduct = ListSelection;
 			SyncSelectionsFromProduct();
 		}, "Database geladen." );
 	}
 
 	[RelayCommand]
-	private async Task NewProductAsync()
+	private void NewProduct()
 	{
-		var category = SelectedCategory ?? Categories.FirstOrDefault();
-		var unit = SelectedUnit ?? Units.FirstOrDefault();
-		var product = new MobileProduct
-		{
-			Code = "NIEUW",
-			Name = "Nieuw product",
-			CategoryId = category?.Id ?? 0,
-			Category = category?.Name ?? string.Empty,
-			UnitId = unit?.Id ?? 0,
-			Unit = unit?.Name ?? string.Empty
-		};
-		await RunBusyAsync( async () =>
-		{
-			await workspace.AddProductAsync( product );
-			SelectedProduct = product;
-		}, "Nieuw product toegevoegd." );
+		if ( IsBusy ) return;
+		ListSelection = null;
+		SelectedProduct = new MobileProduct();
+		StatusText = "Vul de productgegevens in en kies Opslaan.";
+	}
+
+	partial void OnListSelectionChanged( MobileProduct? value )
+	{
+		if ( value != null ) SelectedProduct = value;
 	}
 
 	[RelayCommand]
 	private Task SaveProductAsync()
 	{
+		var product = SelectedProduct;
+		if ( product is null || string.IsNullOrWhiteSpace( product.Code ) || string.IsNullOrWhiteSpace( product.Name )
+			|| SelectedBrand is null || SelectedLocation is null || SelectedCategory is null || SelectedUnit is null )
+		{
+			StatusText = "Vul code en naam in en kies merk, opslaglocatie, categorie en eenheid.";
+			return Task.CompletedTask;
+		}
+		product.BrandId = SelectedBrand.Id;
+		product.StorageId = SelectedLocation.Id;
 		return RunBusyAsync( async () =>
 		{
-			if ( SelectedProduct is null )
-			{
-				StatusText = "Kies een product.";
-				return;
-			}
-
-			await workspace.UpdateProductAsync( SelectedProduct );
-		}, "Productgegevens bijgewerkt." );
+			if ( product.Id == 0 )
+				await workspace.AddProductAsync( product );
+			else
+				await workspace.UpdateProductAsync( product );
+			ListSelection = product;
+		}, "Product opgeslagen." );
 	}
 
 	partial void OnSelectedProductChanged( MobileProduct? value )
@@ -101,6 +108,8 @@ public partial class ProductsViewModel : BaseViewModel
 		if ( SelectedProduct is null )
 			return;
 
+		SelectedBrand = Brands.FirstOrDefault( x => x.Id == SelectedProduct.BrandId );
+		SelectedLocation = Locations.FirstOrDefault( x => x.Id == SelectedProduct.StorageId );
 		SelectedCategory = Categories.FirstOrDefault( category => category.Id == SelectedProduct.CategoryId );
 		SelectedUnit = Units.FirstOrDefault( unit => unit.Id == SelectedProduct.UnitId );
 	}

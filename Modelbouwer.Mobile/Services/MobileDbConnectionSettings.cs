@@ -1,97 +1,72 @@
-using MySql.Data.MySqlClient;
+using System.Text.Json;
+
+using Microsoft.Maui.Storage;
+
+using MySqlConnector;
 
 namespace Modelbouwer.Mobile.Services;
 
-/// <summary>
-/// Connection settings for the tablet app. Credentials are not in the repository: the build writes
-/// them from the developer's environment variables into the app package (modelbouwer.secrets, see the csproj).
-/// </summary>
-public sealed class MobileDbConnectionSettings
+public sealed class MobileDbConnectionSettings : IDisposable
 {
-	public const string SecretsFileName = "modelbouwer.secrets";
-	private const string DefaultEncodedIp = "3444, 4920, 5328, 3696";
-	private string? connectionString;
+	private const string Key = "modelbouwer.tablet.v1";
+	private const string Identity = "modelbouwer.ssh.v1";
+	private readonly TabletSsh tunnel = new();
 
-	public string Database { get; init; } = "modelbuilder";
-	public uint Port { get; init; } = 3306;
-
-	public async Task<string> GetConnectionStringAsync()
+	public async Task<string> PublicKeyAsync()
 	{
-		if ( connectionString is not null )
-			return connectionString;
-
-		var secrets = ParseSecrets( await ReadPackageFileAsync( SecretsFileName ) );
-		if ( !secrets.TryGetValue( "Password", out var password ) || string.IsNullOrWhiteSpace( password ) )
-			throw new InvalidOperationException(
-				"Er is geen databasewachtwoord meegebouwd. Zet MODELBOUWER_DB_PASSWORD op de ontwikkellaptop en bouw de app opnieuw." );
-
-		var encodedIp = await ReadPackageFileAsync( "modelbouwer.config" );
-		var server = secrets.TryGetValue( "Server", out var serverOverride ) && !string.IsNullOrWhiteSpace( serverOverride )
-			? serverOverride
-			: DecodeServer( string.IsNullOrWhiteSpace( encodedIp ) ? DefaultEncodedIp : encodedIp.Trim() );
-
-		var builder = new MySqlConnectionStringBuilder
+		var pem = await SecureStorage.Default.GetAsync( Identity );
+		if ( pem is null )
 		{
-			Server = server,
-			Port = Port,
-			Database = Database,
-			UserID = secrets.TryGetValue( "User", out var user ) && !string.IsNullOrWhiteSpace( user ) ? user : "root",
-			Password = password,
-			SslMode = MySqlSslMode.Disabled,
-			ConnectionTimeout = 8,
-			DefaultCommandTimeout = 20
-		};
-
-		connectionString = builder.ConnectionString;
-		return connectionString;
-	}
-
-	/// <summary>
-	/// Parses "Key=Value" lines. Only the first '=' separates key and value, so a password may contain '='.
-	/// </summary>
-	public static Dictionary<string, string> ParseSecrets( string? content )
-	{
-		var result = new Dictionary<string, string>( StringComparer.OrdinalIgnoreCase );
-		if ( string.IsNullOrEmpty( content ) )
-			return result;
-
-		foreach ( var line in content.Split( [ "\r\n", "\n" ], StringSplitOptions.RemoveEmptyEntries ) )
-		{
-			var separator = line.IndexOf( '=' );
-			if ( separator <= 0 )
-				continue;
-
-			result [ line [ ..separator ].Trim() ] = line [ ( separator + 1 ).. ];
+			pem = await Task.Run( TabletSsh.NewKey );
+			await SecureStorage.Default.SetAsync( Identity, pem );
+			await tunnel.DisconnectAsync();
 		}
-
-		return result;
+		return TabletSsh.PublicKey( pem );
 	}
 
-	public static string DecodeServer( string encoded )
+	public async Task ConfigureAsync( string user, string password )
 	{
-		var parts = encoded
-			.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-			.Select(value => ((int.Parse(value, System.Globalization.CultureInfo.InvariantCulture) / 2) - 1200) / 6)
-			.ToArray();
-
-		if ( parts.Length != 4 )
-			throw new InvalidOperationException( "De databaseconfiguratie bevat geen geldig IP-adres." );
-
-		return string.Join( ".", parts );
+		await tunnel.DisconnectAsync();
+		await using var connection = await ConnectAsync( user, password );
+		await using var command = new MySqlCommand( "SELECT 1 FROM modelbuilder.project LIMIT 1", connection );
+		await command.ExecuteScalarAsync();
+		await SecureStorage.Default.SetAsync( Key, JsonSerializer.Serialize( new[] { user, password } ) );
 	}
 
-	private static async Task<string?> ReadPackageFileAsync( string fileName )
+	public async Task ForgetAsync()
 	{
+		await tunnel.DisconnectAsync();
+		SecureStorage.Default.Remove( Key );
+		SecureStorage.Default.Remove( Identity );
+	}
+
+	public async Task<MySqlConnection> OpenAsync()
+	{
+		var value = await SecureStorage.Default.GetAsync( Key );
+		if ( value is null || JsonSerializer.Deserialize<string[]>( value ) is not { Length: 2 } credentials )
+			throw new InvalidOperationException( "Stel eerst de tablet in onder Verbinding." );
+		return await ConnectAsync( credentials[0], credentials[1] );
+	}
+
+	private async Task<MySqlConnection> ConnectAsync( string user, string password )
+	{
+		TabletConnection.Validate( user, password );
+		var pem = await SecureStorage.Default.GetAsync( Identity );
+		MySqlConnection? connection = null;
 		try
 		{
-			await using var stream = await FileSystem.OpenAppPackageFileAsync( fileName );
-			using var reader = new StreamReader( stream );
-			return await reader.ReadToEndAsync();
+			uint port = pem == null ? 43353u : await tunnel.ListenAsync( user, pem );
+			connection = TabletConnection.Create( user, password, port );
+			await connection.OpenAsync();
+			return connection;
 		}
-		catch ( Exception )
+		catch
 		{
-			// Missing asset: Android and Windows throw different exception types.
-			return null;
+			if ( connection != null ) await connection.DisposeAsync();
+			await tunnel.DisconnectAsync();
+			throw new InvalidOperationException( "Controleer de SSH-verbinding, het servercertificaat en de toegang onder Verbinding." );
 		}
 	}
+
+	public void Dispose() => tunnel.Dispose();
 }
