@@ -20,9 +20,6 @@ updates:
       # Major versions follow the .NET version of the app; moving to .NET 11 is a choice of its own
       - dependency-name: "Microsoft.Extensions.*"
         update-types: ["version-update:semver-major"]
-      # The database connector is chosen first (KAN-440: MySql.Data or MySqlConnector)
-      - dependency-name: "MySql.Data"
-        update-types: ["version-update:semver-major"]
     groups:
       nuget-minor-and-patch:
         update-types:

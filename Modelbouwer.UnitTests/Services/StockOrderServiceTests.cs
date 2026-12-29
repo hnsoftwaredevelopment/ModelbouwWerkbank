@@ -1,8 +1,8 @@
 using System.Data.Common;
 using System.Reflection;
 
-using MySqlConnection = MySql.Data.MySqlClient.MySqlConnection;
-using MySqlTransaction = MySql.Data.MySqlClient.MySqlTransaction;
+using MySqlConnection = MySqlConnector.MySqlConnection;
+using MySqlTransaction = MySqlConnector.MySqlTransaction;
 
 namespace Modelbouwer.UnitTests.Services;
 
