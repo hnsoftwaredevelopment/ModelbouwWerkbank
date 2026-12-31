@@ -98,7 +98,7 @@
                     SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
                     SelectionMode="Single"
                     SelectionUnit="Row"
-                    ShowColumnWhenGrouped="True"
+                    ShowColumnWhenGrouped="False"
                     ShowGroupDropArea="True"
                     SortClickAction="SingleClick">
 

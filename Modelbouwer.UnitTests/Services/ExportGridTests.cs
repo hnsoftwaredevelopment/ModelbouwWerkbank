@@ -135,6 +135,49 @@ public class ExportGridTests
 
 	#region Data grid
 	[TestMethod]
+	public void FixedGroup_StaysHiddenWhenRestoringVisibleColumn() => RunSta( () =>
+	{
+		var grid = DataGrid( Items() );
+		grid.AllowGrouping = false;
+		grid.ShowColumnWhenGrouped = false;
+		var adapter = new DataGridColumnsAdapter( grid );
+		var layout = adapter.Read();
+		grid.GroupColumnDescriptions.Add( new GroupColumnDescription { ColumnName = nameof( Item.Code ) } );
+		grid.UpdateLayout();
+		adapter.Apply( layout );
+		grid.UpdateLayout();
+		Assert.IsTrue( grid.Columns [ 0 ].IsHidden );
+		Assert.IsFalse( adapter.Read().Columns.First( c => c.Name == nameof( Item.Code ) ).Visible );
+		Assert.AreEqual( 1, grid.GroupColumnDescriptions.Count );
+	} );
+
+	[TestMethod]
+	public void GroupedColumns_HideTemporarilyAndSurviveLayoutRoundTrip() => RunSta( () =>
+	{
+		var grid = DataGrid( Items() );
+		grid.AllowGrouping = true;
+		grid.ShowColumnWhenGrouped = false;
+		var adapter = new DataGridColumnsAdapter( grid );
+		var original = adapter.Read();
+		var grouped = adapter.Read();
+		grouped.Groups.Add( nameof( Item.Code ) );
+		grouped.Groups.Add( nameof( Item.Name ) );
+		adapter.Apply( grouped );
+		grid.UpdateLayout();
+		Assert.IsTrue( grid.Columns [ 0 ].IsHidden && grid.Columns [ 1 ].IsHidden );
+		var saved = adapter.Read();
+		Assert.IsTrue( saved.Columns.First( c => c.Name == nameof( Item.Code ) ).Visible );
+		adapter.Apply( original );
+		adapter.Apply( saved );
+		grid.UpdateLayout();
+		Assert.IsTrue( grid.Columns [ 0 ].IsHidden && grid.Columns [ 1 ].IsHidden );
+		grid.GroupColumnDescriptions.Clear();
+		grid.UpdateLayout();
+		Assert.IsFalse( grid.Columns [ 0 ].IsHidden || grid.Columns [ 1 ].IsHidden );
+		Assert.IsTrue( grid.Columns [ 3 ].IsHidden );
+	} );
+
+	[TestMethod]
 	public void DataGrid_VisibleColumnsOnly_WithoutTheWhereUsedColumn()
 	{
 		RunSta( () =>

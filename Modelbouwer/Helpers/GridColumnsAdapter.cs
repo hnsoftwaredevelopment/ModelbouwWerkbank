@@ -78,9 +78,14 @@ public sealed class DataGridColumnsAdapter : IGridColumnsAdapter
 	public IReadOnlyList<GridColumnInfo> Columns =>
 		grid.Columns.Where( IsChooseable ).Select( c => new GridColumnInfo( c.MappingName, c.HeaderText, c.AllowSorting ) ).ToList();
 
+	// A grouped column is temporarily hidden by Syncfusion. Persisting that as a
+	// user choice would remove the group when the column chooser is accepted.
+	private bool IsVisibleInLayout( GridColumn column ) =>
+		!column.IsHidden || ( grid.AllowGrouping && !grid.ShowColumnWhenGrouped && grid.GroupColumnDescriptions.Any( g => g.ColumnName == column.MappingName ) );
+
 	public GridLayout Read() => new()
 	{
-		Columns = grid.Columns.Where( IsChooseable ).Select( c => new GridColumnState( c.MappingName, !c.IsHidden, _widths.Get( c ) ) ).ToList(),
+		Columns = grid.Columns.Where( IsChooseable ).Select( c => new GridColumnState( c.MappingName, IsVisibleInLayout( c ), _widths.Get( c ) ) ).ToList(),
 		Sort = grid.SortColumnDescriptions
 			.Select( s => new GridSortState( s.ColumnName, s.SortDirection == ListSortDirection.Descending ) ).ToList(),
 		Groups = grid.GroupColumnDescriptions.Select( g => g.ColumnName ).ToList()
@@ -97,10 +102,17 @@ public sealed class DataGridColumnsAdapter : IGridColumnsAdapter
 	private void ApplyColumns( GridLayout layout )
 	{
 
+		if ( grid.AllowGrouping )
+			grid.GroupColumnDescriptions.Clear();
+
 		foreach ( var column in grid.Columns.Where( IsChooseable ) )
 		{
 			var state = layout.Columns.FirstOrDefault( c => c.Name == column.MappingName );
-			if ( state != null && column.IsHidden == state.Visible )
+			var fixedGroup = !grid.AllowGrouping && !grid.ShowColumnWhenGrouped
+				&& grid.GroupColumnDescriptions.Any( g => g.ColumnName == column.MappingName );
+			if ( fixedGroup )
+				column.IsHidden = true;
+			else if ( state != null && column.IsHidden == state.Visible )
 				column.IsHidden = !state.Visible;
 			_widths.Apply( column, state?.Width );
 		}
@@ -116,7 +128,6 @@ public sealed class DataGridColumnsAdapter : IGridColumnsAdapter
 		if ( !grid.AllowGrouping )
 			return;
 
-		grid.GroupColumnDescriptions.Clear();
 		foreach ( var group in layout.Groups )
 			grid.GroupColumnDescriptions.Add( new GroupColumnDescription { ColumnName = group } );
 	}

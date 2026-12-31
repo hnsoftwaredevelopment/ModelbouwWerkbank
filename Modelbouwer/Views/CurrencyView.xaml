@@ -80,6 +80,7 @@
             RowSelectionBrush="{DynamicResource App.AccentSoft}"
             AllowDraggingColumns="True"
             AllowGrouping="True"
+            ShowColumnWhenGrouped="False"
             AllowSorting="True"
             AllowTriStateSorting="True"
             AutoGenerateColumns="False"

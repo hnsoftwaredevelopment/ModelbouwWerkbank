@@ -53,6 +53,13 @@ public class ByteToImageConverter : IValueConverter
 		if ( imageData == null || imageData.Length == 0 )
 			return null;
 
+		// A compressed image can contain a coincidental BMP signature ("BM").
+		// WebP and ISO media files (AVIF, HEIF) already have their own header.
+		if ( imageData.Length >= 12 && (
+			imageData.AsSpan( 4 ).StartsWith( "ftyp"u8 ) ||
+			( imageData.AsSpan().StartsWith( "RIFF"u8 ) && imageData.AsSpan( 8 ).StartsWith( "WEBP"u8 ) ) ) )
+			return imageData;
+
 		var offset = FindImageStartOffset( imageData );
 		if ( offset <= 0 )
 			return imageData;

@@ -392,6 +392,7 @@ public class ProductFromUrlTests
 		await vm.ApplyProductFromUrlAsync( result, CancellationToken.None );
 
 		var product = vm.SelectedItem!;
+		Assert.AreSame( result.Image, product.ProductImage );
 		Assert.AreEqual( 0, product.ProductId, "New and not saved yet." );
 		Assert.AreEqual( "AMTECH-F1100", product.ProductCode );
 		Assert.AreEqual( 70, product.ProductBrandId, "Amtech was created." );
@@ -404,6 +405,9 @@ public class ProductFromUrlTests
 		suppliers.Verify( s => s.UpsertProductSupplierAsync( It.IsAny<Modelbouwer.Model.ProductSupplierModel>(), It.IsAny<CancellationToken>() ), Times.Never, "Waits for the product." );
 
 		await vm.SaveProductCommand.ExecuteAsync( null );
+		products.Verify( service => service.InsertNewProductAsync(
+			It.Is<Dictionary<string, object?>>( values => ReferenceEquals( values [ "@Image" ], result.Image ) ),
+			It.IsAny<CancellationToken>() ), Times.Once );
 
 		suppliers.Verify( s => s.UpsertProductSupplierAsync( It.Is<Modelbouwer.Model.ProductSupplierModel>( l => l.ProductId == 500 && l.ProductNumber == "AM-F1100" ), It.IsAny<CancellationToken>() ), Times.Once );
 	}
