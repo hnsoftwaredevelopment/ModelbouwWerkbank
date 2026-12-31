@@ -465,6 +465,7 @@
             AllowResizingColumns="True"
             AllowDraggingColumns="True"
             AllowGrouping="True"
+            ShowColumnWhenGrouped="False"
             AllowSorting="True"
             AllowTriStateSorting="True"
             AutoGenerateColumns="False"

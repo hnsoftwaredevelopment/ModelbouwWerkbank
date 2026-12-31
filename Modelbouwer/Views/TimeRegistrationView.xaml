@@ -35,6 +35,7 @@
             <Setter Property="HeaderRowHeight" Value="36" />
             <Setter Property="RowHeight" Value="34" />
             <Setter Property="RowSelectionBrush" Value="{DynamicResource App.AccentSoft}" />
+            <Setter Property="ShowColumnWhenGrouped" Value="False" />
             <Setter Property="ShowGroupDropArea" Value="True" />
         </Style>
 

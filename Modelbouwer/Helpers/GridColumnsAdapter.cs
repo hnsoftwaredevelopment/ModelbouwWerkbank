@@ -78,9 +78,14 @@ public sealed class DataGridColumnsAdapter : IGridColumnsAdapter
 	public IReadOnlyList<GridColumnInfo> Columns =>
 		grid.Columns.Where( IsChooseable ).Select( c => new GridColumnInfo( c.MappingName, c.HeaderText, c.AllowSorting ) ).ToList();
 
+	// A grouped column is temporarily hidden by Syncfusion. Persisting that as a
+	// user choice would remove the group when the column chooser is accepted.
+	private bool IsVisibleInLayout( GridColumn column ) =>
+		!column.IsHidden || ( !grid.ShowColumnWhenGrouped && grid.GroupColumnDescriptions.Any( g => g.ColumnName == column.MappingName ) );
+
 	public GridLayout Read() => new()
 	{
-		Columns = grid.Columns.Where( IsChooseable ).Select( c => new GridColumnState( c.MappingName, !c.IsHidden, _widths.Get( c ) ) ).ToList(),
+		Columns = grid.Columns.Where( IsChooseable ).Select( c => new GridColumnState( c.MappingName, IsVisibleInLayout( c ), _widths.Get( c ) ) ).ToList(),
 		Sort = grid.SortColumnDescriptions
 			.Select( s => new GridSortState( s.ColumnName, s.SortDirection == ListSortDirection.Descending ) ).ToList(),
 		Groups = grid.GroupColumnDescriptions.Select( g => g.ColumnName ).ToList()
@@ -96,6 +101,9 @@ public sealed class DataGridColumnsAdapter : IGridColumnsAdapter
 
 	private void ApplyColumns( GridLayout layout )
 	{
+
+		if ( grid.AllowGrouping )
+			grid.GroupColumnDescriptions.Clear();
 
 		foreach ( var column in grid.Columns.Where( IsChooseable ) )
 		{
@@ -116,7 +124,6 @@ public sealed class DataGridColumnsAdapter : IGridColumnsAdapter
 		if ( !grid.AllowGrouping )
 			return;
 
-		grid.GroupColumnDescriptions.Clear();
 		foreach ( var group in layout.Groups )
 			grid.GroupColumnDescriptions.Add( new GroupColumnDescription { ColumnName = group } );
 	}
