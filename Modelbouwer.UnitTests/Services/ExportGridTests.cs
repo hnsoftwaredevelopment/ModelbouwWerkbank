@@ -135,6 +135,23 @@ public class ExportGridTests
 
 	#region Data grid
 	[TestMethod]
+	public void FixedGroup_StaysHiddenWhenRestoringVisibleColumn() => RunSta( () =>
+	{
+		var grid = DataGrid( Items() );
+		grid.AllowGrouping = false;
+		grid.ShowColumnWhenGrouped = false;
+		var adapter = new DataGridColumnsAdapter( grid );
+		var layout = adapter.Read();
+		grid.GroupColumnDescriptions.Add( new GroupColumnDescription { ColumnName = nameof( Item.Code ) } );
+		grid.UpdateLayout();
+		adapter.Apply( layout );
+		grid.UpdateLayout();
+		Assert.IsTrue( grid.Columns [ 0 ].IsHidden );
+		Assert.IsFalse( adapter.Read().Columns.First( c => c.Name == nameof( Item.Code ) ).Visible );
+		Assert.AreEqual( 1, grid.GroupColumnDescriptions.Count );
+	} );
+
+	[TestMethod]
 	public void GroupedColumns_HideTemporarilyAndSurviveLayoutRoundTrip() => RunSta( () =>
 	{
 		var grid = DataGrid( Items() );

@@ -81,7 +81,7 @@ public sealed class DataGridColumnsAdapter : IGridColumnsAdapter
 	// A grouped column is temporarily hidden by Syncfusion. Persisting that as a
 	// user choice would remove the group when the column chooser is accepted.
 	private bool IsVisibleInLayout( GridColumn column ) =>
-		!column.IsHidden || ( !grid.ShowColumnWhenGrouped && grid.GroupColumnDescriptions.Any( g => g.ColumnName == column.MappingName ) );
+		!column.IsHidden || ( grid.AllowGrouping && !grid.ShowColumnWhenGrouped && grid.GroupColumnDescriptions.Any( g => g.ColumnName == column.MappingName ) );
 
 	public GridLayout Read() => new()
 	{
@@ -108,7 +108,11 @@ public sealed class DataGridColumnsAdapter : IGridColumnsAdapter
 		foreach ( var column in grid.Columns.Where( IsChooseable ) )
 		{
 			var state = layout.Columns.FirstOrDefault( c => c.Name == column.MappingName );
-			if ( state != null && column.IsHidden == state.Visible )
+			var fixedGroup = !grid.AllowGrouping && !grid.ShowColumnWhenGrouped
+				&& grid.GroupColumnDescriptions.Any( g => g.ColumnName == column.MappingName );
+			if ( fixedGroup )
+				column.IsHidden = true;
+			else if ( state != null && column.IsHidden == state.Visible )
 				column.IsHidden = !state.Visible;
 			_widths.Apply( column, state?.Width );
 		}
